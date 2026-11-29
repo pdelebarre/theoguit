@@ -1,6 +1,6 @@
 # Theoguit — Design
 
-*Date: 2026-11-29 · Status: draft for approval*
+*Date: 2026-11-29 · Status: approved (owner delegated remaining choices)*
 
 A free, playful, Duolingo-style web app that teaches guitar players music
 theory, from absolute beginner to advanced, in seven languages, with an
@@ -303,31 +303,51 @@ four goals; split into paths is a call]**
 - **Privacy-friendly analytics** (no ad trackers) to see lesson
   completion and where people drop. **[builder: pick the tool]**
 
-## 7. First release (proposed scope) **[call]**
+## 7. Release plan: staged MVP **[decided: owner delegated, "as suggested / as you see fit for an MVP"]**
 
-The full curriculum is large; the first release proves the loop end to end.
+The full scope is large, so it ships in stages. The code supports all 7
+languages, mic mode and accounts from day one (i18n, tier flags, storage
+behind an interface), but each stage only turns on what is ready.
 
-**In the first release:**
-- All 7 languages for the UI and all released content; note-name settings.
-- Theory and Guitar tracks, **levels 1–2 complete**.
-- Placement test for levels 1–2 (and "test out" per unit).
-- All exercise types except "Order it" if time is short.
-- XP, streaks, streak freezes, mastery with decay, Review, a first set of
-  achievements.
-- Mic mode (beta): tuner, calibration, single notes, and open/power chords.
-- Guest mode + accounts with sync.
-- Playful visual identity with mascot, light/dark themes.
+**Stage 1 — MVP (first public release)**
+- Languages: **English and French** (UI + content), note-name settings
+  for both (C D E / Do Ré Mi).
+- Theory and Guitar tracks, **levels 1–2**.
+- Placement test for levels 1–2, and "test out" per unit.
+- Exercise types 1–6 (tap modes; no mic).
+- XP, streaks, earned streak freezes, mastery with decay, Review, a first
+  set of achievements, end-of-session "what you learned" screen.
+- **Guest mode only**: progress saved on the device (behind a storage
+  interface so stage 2 can sync it).
+- Playful identity: vector mascot (guitar pick), light/dark themes,
+  sampled guitar playback.
+- Installable PWA, works offline, hosted on Netlify.
 
-**Next releases, in order:** levels 3 → 4 → 5 (placement extended as
-levels ship), barre and seventh chords in mic mode, then application
-paths, then social features (leagues), then freemium if wanted.
+**Stage 2**
+- Mic mode (beta): tuner, calibration, single notes, open and power chords.
+- Accounts (email magic link, Google) via Supabase, with guest-progress
+  merge and cross-device sync; GDPR export/delete.
 
-## 8. Open questions for the owner
+**Stage 3**
+- Add NL, DE, ES, IT, PT (marked beta unless a reviewer is found).
 
-1. Who reviews the NL, DE, ES, IT, PT translations, or do they launch as
-   beta? (Owner to confirm they review FR and EN.)
-2. Is the first-release scope in §7 the right cut?
-3. Mascot: is a guitar-pick character OK, or is there another idea?
+**Later, in order:** levels 3 → 4 → 5 (placement extended as levels
+ship), barre and seventh chords in mic mode, application paths, social
+features (leagues), freemium if wanted.
+
+## 8. Resolved questions
+
+- **Content authoring [decided: as suggested]:** Claude drafts all content
+  (explanation cards, exercise templates, glossary, translations). Theory
+  in exercises is checked automatically by the engine. The owner reviews
+  English and French content for clarity.
+- **Translation review [decided: as suggested]:** NL, DE, ES, IT, PT
+  launch as beta with a "suggest a better translation" link unless a
+  reviewer turns up.
+- **Art and sound [decided: as suggested]:** mascot and UI graphics as
+  simple vector art made in-house; guitar sounds from free, openly
+  licensed sample sets (licenses recorded in the repo).
+- **Timeline:** no fixed date; staged releases above.
 
 ## 9. Left to the builder
 
