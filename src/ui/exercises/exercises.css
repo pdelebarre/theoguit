@@ -1,4 +1,4 @@
-.exercise { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 640px; margin: 0 auto; }
+.exercise { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 640px; margin: 0 auto; min-width: 0; width: 100%; box-sizing: border-box; }
 .prompt__text { margin: 0 0 8px; font-size: 1.25rem; }
 .prompt__media { overflow-x: auto; }
 .options, .order__row { display: flex; flex-wrap: wrap; gap: 8px; }
