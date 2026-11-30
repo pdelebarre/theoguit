@@ -5,3 +5,4 @@ export * from './key';
 export * from './chord';
 export * from './rhythm';
 export * from './format';
+export * from './fretboard';
