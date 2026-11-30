@@ -3,7 +3,28 @@
     "name": "Theoguit"
   },
   "onboarding": {},
-  "home": {},
+  "home": {
+    "review": "Réviser",
+    "reviewCount": "{{count}} compétences à réviser",
+    "nothingToReview": "Rien à réviser — bravo !",
+    "goBackTitle": "À revoir",
+    "goBackHint": "Ces leçons sont encore délicates. Un petit rappel va aider.",
+    "tracks": "Parcours",
+    "track": {
+      "theory": "Théorie",
+      "guitar": "Guitare"
+    },
+    "testOut": "Passer le test",
+    "learnFirst": "Comprends l'idée d'abord → {{unit}}",
+    "locked": "Verrouillé",
+    "start": "Commencer",
+    "goal": "Objectif du jour : {{xp}} / {{goal}} XP",
+    "medal": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or"
+    }
+  },
   "lesson": {
     "check": "Vérifier",
     "continue": "Continuer",

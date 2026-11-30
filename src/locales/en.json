@@ -3,7 +3,28 @@
     "name": "Theoguit"
   },
   "onboarding": {},
-  "home": {},
+  "home": {
+    "review": "Review",
+    "reviewCount": "{{count}} skills to review",
+    "nothingToReview": "Nothing to review — nice!",
+    "goBackTitle": "Worth another look",
+    "goBackHint": "These lessons are still tricky. A quick redo will help.",
+    "tracks": "Tracks",
+    "track": {
+      "theory": "Theory",
+      "guitar": "Guitar"
+    },
+    "testOut": "Test out",
+    "learnFirst": "Learn the idea first → {{unit}}",
+    "locked": "Locked",
+    "start": "Start",
+    "goal": "Daily goal: {{xp}} / {{goal}} XP",
+    "medal": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    }
+  },
   "lesson": {
     "check": "Check",
     "continue": "Continue",
