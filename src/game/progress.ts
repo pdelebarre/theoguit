@@ -29,6 +29,8 @@ export interface ItemStat {
   seen: number;
   correct: number;
   lastSeen: DayKey;
+  /** Skill the item was practised in (set by recordItem). */
+  skillId?: string;
 }
 
 export interface ProgressState {
