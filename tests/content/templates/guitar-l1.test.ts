@@ -367,6 +367,20 @@ describe('cards, titles and units', () => {
   });
 });
 
+describe('card G2-1 lists the real natural notes of strings 6 and 5', () => {
+  for (const [name, data] of [['en', en], ['fr', fr]] as const) {
+    it(name, () => {
+      const text = (data.card as Record<string, string>)['G2-1'] as string;
+      expect(text).not.toMatch(/same pattern|même schéma/);
+      const tokens = (text.match(/\{\{[A-G]\}\}/g) ?? []).join('');
+      const s6 = '{{E}}{{F}}{{G}}{{A}}{{B}}{{C}}{{D}}{{E}}';
+      const s5 = '{{A}}{{B}}{{C}}{{D}}{{E}}{{F}}{{G}}{{A}}';
+      expect(tokens).toBe(s6 + s5);
+      expect(text).toContain('{{B}} (2), {{C}} (3), {{D}} (5), {{E}} (7), {{F}} (8), {{G}} (10)');
+    });
+  }
+});
+
 describe('guitar L1 cards use tokens, not literal note names', () => {
   const ids = ['G1-1', 'G1-2', 'G1-3', 'G2-1', 'G2-2', 'G2-3', 'G3-1', 'G3-2', 'G3-3', 'G4-1', 'G4-2', 'G4-3'];
   const tokenCards = ['G1-1', 'G2-1', 'G2-2', 'G2-3', 'G3-1', 'G3-2'];
