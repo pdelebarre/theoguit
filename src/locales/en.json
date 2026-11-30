@@ -96,7 +96,10 @@
     "G1": "Strings & frets",
     "G2": "Notes on strings 6 & 5",
     "G3": "Open chords",
-    "G4": "Tab & diagrams"
+    "G4": "Tab & diagrams",
+    "T4": "Intervals",
+    "T5": "The major scale",
+    "T6": "Keys & key signatures"
   },
   "card": {
     "T1-1": "Music uses just seven note names: {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. After {{B}}, the pattern starts over at {{C}}, and the same names come back one octave higher. Pick any note name and count forward to find its neighbours.",
@@ -119,7 +122,16 @@
     "G3-3": "An X above a string means do not play it, and a small circle means play it open. Only strum the strings shown: {{C}} and {{A}} start from string 5, and {{D}} starts from string 4. Press close to the fret bar and let every string ring clearly.",
     "G4-1": "Tablature, or tab, shows the six strings as six lines. The top line is string 1, the thinnest, and the bottom line is string 6. Each number on a line tells you which fret to press, and 0 means an open string. Read from left to right, like text.",
     "G4-2": "Chord diagrams show the neck standing up. The vertical lines are the strings, with string 6 on the left. The horizontal lines are the frets, with the nut at the top. Each dot is a finger, an X is a muted string, and a circle is an open string.",
-    "G4-3": "Tab and chord diagrams show the same neck in different ways. Tab is read in time, note after note, while a diagram shows all the notes of a chord at once. Together, they tell you exactly where to put your fingers."
+    "G4-3": "Tab and chord diagrams show the same neck in different ways. Tab is read in time, note after note, while a diagram shows all the notes of a chord at once. Together, they tell you exactly where to put your fingers.",
+    "T4-1": "An interval is the distance between two notes, counted in half steps (semitones). On the guitar, one half step is one fret. Here they are in half steps: minor 2nd 1, major 2nd 2 (a whole step), minor 3rd 3, major 3rd 4, perfect 4th 5, tritone 6, perfect 5th 7. Then come the minor 6th (8), major 6th (9), minor 7th (10), major 7th (11) and the octave (12).",
+    "T4-2": "To name an interval, count note names for its number and half steps for its quality. From {{C}} to {{E}} is a 3rd (three names: {{C}} {{D}} {{E}}) of 4 half steps, so a major 3rd. From {{D}} to {{F}} is also a 3rd, but only 3 half steps, so a minor 3rd. To find the note above, count the half steps and check that the note name fits the interval number.",
+    "T4-3": "Each interval has its own sound. The major 3rd sounds bright and the minor 3rd sounds darker. The perfect 5th sounds open and stable, and the perfect 4th is its close neighbour. The octave sounds like the same note, only higher, while the 2nds sound tight and tense.",
+    "T5-1": "The major scale has seven notes and always follows the same pattern of steps: whole, whole, half, whole, whole, whole, half (W W H W W W H). The two half steps fall between degrees 3 and 4, and between 7 and 8. Starting on {{C}}, this pattern gives {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}, the white keys of the piano.",
+    "T5-2": "Each note of the scale is a degree, numbered 1 to 7 from the tonic, the note that names the key. Build the scale with W W H W W W H and count up to the degree you need. In {{D}} major the notes are {{D}} {{E}} {{Fs}} {{G}} {{A}} {{B}} {{Cs}}, so the 6th degree is {{B}}. Each note name is used once, which is why {{Fs}} major ends on {{Es}} and not on {{F}}.",
+    "T5-3": "To spell a major scale, stack the steps one after the other: tonic, then whole step, whole step, half step, and so on, using each note name once. In {{G}} major the notes are {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. The last step back up to the tonic must be a half step: {{Fs}} to {{G}} is one, whereas {{F}} to {{G}} would be a whole step.",
+    "T6-1": "The key signature is the group of sharps or flats written at the start of the staff, and it tells you the key. {{C}} major has none. Going up by perfect 5ths adds one sharp each time: {{G}} has 1, {{D}} 2, {{A}} 3, {{E}} 4, {{B}} 5 and {{Fs}} 6. Going up by perfect 4ths adds one flat each time: {{F}} has 1, {{Bb}} 2, {{Eb}} 3, {{Ab}} 4, {{Db}} 5 and {{Gb}} 6.",
+    "T6-2": "Sharps always come in this order: {{F}} {{C}} {{G}} {{D}} {{A}} {{E}} {{B}}, and flats in the opposite order: {{B}} {{E}} {{A}} {{D}} {{G}} {{C}} {{F}}. With sharps, the key is a half step above the last sharp: with {{Fs}} and {{Cs}}, the last one is {{Cs}}, so the key is {{D}} major. With flats, the key is the second-to-last flat: with {{Bb}} {{Eb}} {{Ab}}, it is {{Eb}} major. One flat ({{Bb}}) is the exception: that is {{F}} major.",
+    "T6-3": "The circle of fifths places the keys on a circle: each step clockwise goes up a perfect 5th and adds one sharp, and each step counter-clockwise goes up a perfect 4th and adds one flat. At the bottom, {{Fs}} major (6 sharps) and {{Gb}} major (6 flats) sound the same with two different names. Neighbouring keys on the circle differ by only one note."
   },
   "ex": {
     "findNote": "Find {{note}} on string {{string}}",
@@ -140,7 +152,15 @@
       "muted": "Muted (not played)",
       "chord": "{{chord}}",
       "major": "Major",
-      "minor": "Minor"
+      "minor": "Minor",
+      "interval": "{{interval}}",
+      "semitones_one": "{{count}} half step",
+      "semitones_other": "{{count}} half steps",
+      "sharps_one": "{{count}} sharp",
+      "sharps_other": "{{count}} sharps",
+      "flats_one": "{{count}} flat",
+      "flats_other": "{{count}} flats",
+      "noAccidentals": "No sharps or flats"
     },
     "alphabet-next": {
       "one": "Which letter comes right after {{note}} in the musical alphabet?",
@@ -198,6 +218,37 @@
     },
     "diagram-read": {
       "prompt": "In this {{chord}} chord diagram, what do you play on string {{string}}?"
+    },
+    "interval-semitones": {
+      "prompt": "How many half steps are in this interval: {{interval}}?"
+    },
+    "interval-name": {
+      "prompt": "What is the interval from {{a}} up to {{b}}?"
+    },
+    "interval-above": {
+      "prompt": "Which note is the {{interval}} above {{note}}?"
+    },
+    "interval-ear": {
+      "prompt": "Listen to the two notes. Which interval do you hear?"
+    },
+    "scale-step": {
+      "prompt": "In a major scale, is the step from degree {{from}} to degree {{to}} a whole step or a half step?"
+    },
+    "scale-degree": {
+      "prompt": "Which note is degree {{deg}} of the {{tonic}} major scale?"
+    },
+    "scale-order": {
+      "prompt": "Put the notes of the {{tonic}} major scale in order, starting from {{tonic}}."
+    },
+    "key-sig-count": {
+      "prompt": "How many sharps or flats does {{tonic}} major have?"
+    },
+    "key-from-sig": {
+      "sharps_one": "Which major key has {{count}} sharp?",
+      "sharps_other": "Which major key has {{count}} sharps?",
+      "flats_one": "Which major key has {{count}} flat?",
+      "flats_other": "Which major key has {{count}} flats?",
+      "none": "Which major key has no sharps or flats?"
     }
   },
   "interval": {
@@ -279,6 +330,15 @@
     "G3-3": "Playing open chords",
     "G4-1": "Reading tab",
     "G4-2": "Reading chord diagrams",
-    "G4-3": "Tab and diagrams together"
+    "G4-3": "Tab and diagrams together",
+    "T4-1": "Counting half steps",
+    "T4-2": "Naming intervals",
+    "T4-3": "Hearing intervals",
+    "T5-1": "The major scale pattern",
+    "T5-2": "Scale degrees",
+    "T5-3": "Building a major scale",
+    "T6-1": "Sharps and flats in a key",
+    "T6-2": "Finding the key",
+    "T6-3": "The circle of fifths"
   }
 }

@@ -7,7 +7,7 @@ import fr from '../../src/locales/fr.json';
 describe('noteTokens', () => {
   it('formats in letter naming', () => {
     const t = noteTokens((n) => formatNote(n, { naming: 'letter', locale: 'en', form: 'short' }));
-    expect(Object.keys(t).sort()).toEqual(['A', 'Ab', 'As', 'B', 'Bb', 'C', 'Cs', 'D', 'Db', 'Ds', 'E', 'Eb', 'F', 'Fs', 'G', 'Gb', 'Gs'].sort());
+    expect(Object.keys(t).sort()).toEqual(['A', 'Ab', 'As', 'B', 'Bb', 'C', 'Cb', 'Cs', 'D', 'Db', 'Ds', 'E', 'Eb', 'Es', 'F', 'Fs', 'G', 'Gb', 'Gs'].sort());
     expect(t.C).toBe('C');
     expect(t.Cs).toBe('C♯');
     expect(t.Db).toBe('D♭');
