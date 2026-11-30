@@ -8,6 +8,7 @@ import { initialState, localDay } from '../game/progress';
 import type { DayKey, ProgressState } from '../game/progress';
 import { detectLocale } from '../i18n';
 import { addXp, lessonXp } from '../game/xp';
+import { TESTOUT_PASS } from '../ui/lesson/runner';
 import { LocalProgressStore } from './progressStore';
 import type { ProgressStore } from './progressStore';
 
@@ -32,8 +33,6 @@ export interface AppState {
   markTestOut(unitId: string): void;
   resetProgress(): void;
 }
-
-const TESTOUT_PASS = 7;
 
 function completeLessons(p: ProgressState, lessonIds: string[], today: DayKey): ProgressState {
   const skills = { ...p.skills };

@@ -10,6 +10,11 @@ import {
   runnerReducer,
   type RunnerState,
 } from '../../../src/ui/lesson/runner';
+import { createAppStore } from '../../../src/store/appStore';
+import { initialState, localDay } from '../../../src/game/progress';
+import type { ProgressState } from '../../../src/game/progress';
+import { isDecayed } from '../../../src/game/mastery';
+import { selectReviewItems } from '../../../src/game/review';
 
 const mk = (id: string, itemId = id, skillId = 'L1'): Exercise => ({
   id,
@@ -108,5 +113,59 @@ describe('builders', () => {
     expect(new Set(ex.map((e) => e.skillId))).toEqual(new Set(['L1', 'L2']));
     expect(new Set(ex.map((e) => e.id)).size).toBe(8);
     expect(TESTOUT_PASS).toBe(7);
+  });
+});
+
+describe('skill stamping (C1)', () => {
+  // A "mixed" lesson reuses templates whose own skillId is another lesson's.
+  const mixed: Lesson = { id: 'X-3', unitId: 'X', templates: [{ templateId: 'ta', count: 3 }, { templateId: 'tb', count: 3 }] };
+
+  it('lesson exercises carry the lesson id, not the template skill id', () => {
+    registerTemplates([fixtureTemplate('ta', 'X-1', 4), fixtureTemplate('tb', 'X-2', 4)]);
+    const ex = buildLessonExercises(mixed, createRng(5));
+    expect(ex.every((e) => e.skillId === 'X-3')).toBe(true);
+  });
+
+  it('review exercises carry the slot skill id', () => {
+    registerTemplates([fixtureTemplate('ta', 'X-1', 4), fixtureTemplate('tb', 'X-2', 4)]);
+    const ex = buildReviewExercises([{ skillId: 'X-3' }, { skillId: 'X-3', itemId: 'ta:1' }], createRng(2), () => mixed);
+    expect(ex.map((e) => e.skillId)).toEqual(['X-3', 'X-3']);
+  });
+
+  it('test-out exercises carry the id of the lesson they were drawn from', () => {
+    registerTemplates([fixtureTemplate('ta', 'other', 5), fixtureTemplate('tb', 'other', 5)]);
+    const unit: Unit = {
+      id: 'X', track: 'theory', level: 1, titleKey: 'unit.X',
+      lessons: [
+        { id: 'X-1', unitId: 'X', templates: [{ templateId: 'ta', count: 2 }] },
+        { id: 'X-2', unitId: 'X', templates: [{ templateId: 'tb', count: 2 }] },
+      ],
+    };
+    const ex = buildTestOutExercises(unit, createRng(3));
+    for (const e of ex) expect(e.skillId).toBe(e.itemId.startsWith('ta') ? 'X-1' : 'X-2');
+  });
+
+  it('a perfect review of a decayed X-3 skill makes it fresh (lastPracticed=today, not decayed)', () => {
+    registerTemplates([fixtureTemplate('ta', 'X-1', 4), fixtureTemplate('tb', 'X-2', 4)]);
+    const units: Unit[] = [{ id: 'X', track: 'theory', level: 1, titleKey: 'unit.X', lessons: [mixed] }];
+    const now = new Date(2026, 5, 20, 12);
+    const today = localDay(now);
+    const start: ProgressState = {
+      ...initialState('en'),
+      skills: { 'X-3': { level: 1, lastPracticed: '2026-06-10', intervalDays: 1, lowReviews: 0 } },
+    };
+    expect(isDecayed(start.skills['X-3']!, today)).toBe(true);
+    const store = createAppStore({ load: () => start, save: () => {}, clear: () => {} }, () => now, () => units);
+    const slots = selectReviewItems(start, today);
+    const ex = buildReviewExercises(slots, createRng(9), (id) => (id === 'X-3' ? mixed : undefined));
+    expect(ex.length).toBeGreaterThan(0);
+    store.getState().finishLesson({
+      lessonId: 'review',
+      mode: 'review',
+      results: ex.map((e) => ({ itemId: e.itemId, skillId: e.skillId, firstTry: true })),
+    });
+    const sk = store.getState().progress.skills['X-3']!;
+    expect(sk.lastPracticed).toBe(today);
+    expect(isDecayed(sk, today)).toBe(false);
   });
 });

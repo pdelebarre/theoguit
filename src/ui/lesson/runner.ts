@@ -73,7 +73,7 @@ export function buildLessonExercises(lesson: Lesson, rng: Rng): Exercise[] {
   const all: Exercise[] = [];
   for (const { templateId, count } of lesson.templates) {
     const t = getTemplate(templateId);
-    for (let i = 0; i < count; i++) all.push(t.generate(rng));
+    for (let i = 0; i < count; i++) all.push({ ...t.generate(rng), skillId: lesson.id });
   }
   return uniqueIds(spreadItems(rng.shuffle(all)));
 }
@@ -98,22 +98,26 @@ export function buildReviewExercises(
       }
     }
     const ex = found ?? last;
-    if (ex) out.push(ex);
+    if (ex) out.push({ ...ex, skillId: slot.skillId });
   }
   return uniqueIds(spreadItems(out));
 }
 
 export function buildTestOutExercises(unit: Unit, rng: Rng, n: number = TESTOUT_TOTAL): Exercise[] {
-  const ids = rng.shuffle([...new Set(unit.lessons.flatMap((l) => l.templates.map((t) => t.templateId)))]);
+  // Each template is credited to the first lesson of the unit that uses it.
+  const lessonOf = new Map<string, string>();
+  for (const l of unit.lessons) for (const t of l.templates) if (!lessonOf.has(t.templateId)) lessonOf.set(t.templateId, l.id);
+  const ids = rng.shuffle([...lessonOf.keys()]);
   if (ids.length === 0) return [];
   const out: Exercise[] = [];
   const used = new Set<string>();
   for (let i = 0; i < n; i++) {
-    const t = getTemplate(ids[i % ids.length]!);
+    const id = ids[i % ids.length]!;
+    const t = getTemplate(id);
     let ex = t.generate(rng);
     for (let tries = 0; tries < 10 && used.has(ex.itemId); tries++) ex = t.generate(rng);
     used.add(ex.itemId);
-    out.push(ex);
+    out.push({ ...ex, skillId: lessonOf.get(id)! });
   }
   return uniqueIds(spreadItems(rng.shuffle(out)));
 }
