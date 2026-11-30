@@ -39,7 +39,9 @@ export function Fretboard({
   const frets = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   const width = frets.length * CELL;
   const height = rows.length * CELL;
-  const [active, setActive] = useState<FretPos>({ string: rows[0] ?? 1, fret: min });
+  const [activeRaw, setActive] = useState<FretPos>({ string: rows[0] ?? 1, fret: min });
+  const inGrid = rows.includes(activeRaw.string) && activeRaw.fret >= min && activeRaw.fret <= max;
+  const active: FretPos = inGrid ? activeRaw : { string: rows[0] ?? 1, fret: min };
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const key = (p: FretPos) => `${p.string}:${p.fret}`;
   const cx = (fret: number) => (fret - min) * CELL + CELL / 2;
@@ -79,7 +81,7 @@ export function Fretboard({
           {wires.map((f) => (
             <line
               key={f}
-              className={f === 1 && min === 0 ? 'fretboard__nut' : 'fretboard__fret'}
+              className={f === 1 && min <= 1 ? 'fretboard__nut' : 'fretboard__fret'}
               x1={(f - min) * CELL}
               x2={(f - min) * CELL}
               y1={0}

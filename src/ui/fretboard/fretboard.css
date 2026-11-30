@@ -14,7 +14,9 @@
 .fretboard__mark--correct circle { fill: var(--c-success); stroke: #2b2140; stroke-width: 2; }
 .fretboard__mark--wrong circle { fill: var(--c-error); stroke: #2b2140; stroke-width: 2; }
 .fretboard__marktext { font-size: 13px; font-weight: 700; fill: #fff; }
-.fretboard__mark--root .fretboard__marktext { fill: #2b2140; }
+.fretboard__mark--root .fretboard__marktext,
+.fretboard__mark--correct .fretboard__marktext,
+.fretboard__mark--wrong .fretboard__marktext { fill: #2b2140; font-size: 17px; }
 .fretboard__cell {
   position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
   -webkit-tap-highlight-color: transparent;

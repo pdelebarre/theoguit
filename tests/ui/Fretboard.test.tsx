@@ -37,6 +37,20 @@ describe('Fretboard', () => {
     expect(cell(5, 3).tabIndex).toBe(0);
   });
 
+  it('keeps exactly one tabbable cell when fretRange changes', () => {
+    const { rerender } = render(<Fretboard fretRange={[0, 12]} />);
+    cell(6, 9).focus();
+    rerender(<Fretboard fretRange={[0, 5]} />);
+    expect(screen.getAllByRole('button').filter((b) => b.tabIndex === 0)).toHaveLength(1);
+    rerender(<Fretboard fretRange={[2, 5]} strings={[3, 2]} />);
+    expect(screen.getAllByRole('button').filter((b) => b.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('draws the nut at the left edge of fret 1 when min is 1', () => {
+    const { container } = render(<Fretboard fretRange={[1, 4]} />);
+    expect(container.querySelectorAll('.fretboard__nut')).toHaveLength(1);
+  });
+
   it('does not move past the range edges', () => {
     render(<Fretboard fretRange={[0, 12]} />);
     cell(1, 0).focus();
@@ -62,6 +76,8 @@ describe('Fretboard', () => {
     expect(container.querySelector('[data-mark="wrong"]')).not.toBeNull();
     expect(container.querySelector('[data-mark="correct"]')).not.toBeNull();
     expect(screen.getByText('G')).toBeInTheDocument();
+    expect(screen.getByText('✓')).toBeInTheDocument();
+    expect(screen.getByText('×')).toBeInTheDocument();
   });
 
   it('marks selected cells with a ring and aria-pressed', () => {
