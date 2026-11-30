@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "Theoguit"
+  },
+  "onboarding": {},
+  "home": {},
+  "lesson": {},
+  "end": {},
+  "settings": {},
+  "achievement": {},
+  "unit": {},
+  "card": {},
+  "ex": {
+    "findNote": "Find {{note}} on string {{string}}"
+  },
+  "interval": {
+    "P1": "unison",
+    "m2": "minor 2nd",
+    "M2": "major 2nd",
+    "m3": "minor 3rd",
+    "M3": "major 3rd",
+    "P4": "perfect 4th",
+    "TT": "tritone",
+    "P5": "perfect 5th",
+    "m6": "minor 6th",
+    "M6": "major 6th",
+    "m7": "minor 7th",
+    "M7": "major 7th",
+    "P8": "octave"
+  },
+  "chord": {
+    "suffix": {
+      "maj": "",
+      "min": "m",
+      "5": "5"
+    }
+  },
+  "mascot": {}
+}

@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "Theoguit"
+  },
+  "onboarding": {},
+  "home": {},
+  "lesson": {},
+  "end": {},
+  "settings": {},
+  "achievement": {},
+  "unit": {},
+  "card": {},
+  "ex": {
+    "findNote": "Trouve {{note}} sur la corde {{string}}"
+  },
+  "interval": {
+    "P1": "unisson",
+    "m2": "seconde mineure",
+    "M2": "seconde majeure",
+    "m3": "tierce mineure",
+    "M3": "tierce majeure",
+    "P4": "quarte juste",
+    "TT": "triton",
+    "P5": "quinte juste",
+    "m6": "sixte mineure",
+    "M6": "sixte majeure",
+    "m7": "septième mineure",
+    "M7": "septième majeure",
+    "P8": "octave"
+  },
+  "chord": {
+    "suffix": {
+      "maj": "",
+      "min": "m",
+      "5": "5"
+    }
+  },
+  "mascot": {}
+}
