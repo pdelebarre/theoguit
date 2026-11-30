@@ -17,14 +17,18 @@ const def = (id: string, test: Achievement['test']): Achievement => ({
   test,
 });
 
+/** Frets 0-12 of string 6 (low E) that sound a natural note: E F G A B C D E. */
+const STRING_6_NATURAL_FRETS = [0, 1, 3, 5, 7, 8, 10, 12];
+
 export const ACHIEVEMENTS: Achievement[] = [
   def('first-lesson', (s) => Object.values(s.skills).some((k) => k.level >= 1)),
   def('streak-3', (s) => s.streak.best >= 3),
   def('streak-7', (s) => s.streak.best >= 7),
   def('xp-100', (s) => s.xpTotal >= 100),
   def('xp-1000', (s) => s.xpTotal >= 1000),
+  // String 6 is only drilled on natural notes (G2), so only its natural frets count.
   def('string-6-master', (s) =>
-    Array.from({ length: 13 }, (_, fret) => s.items[`note-on-string:6:${fret}`]).every(
+    STRING_6_NATURAL_FRETS.map((fret) => s.items[`note-on-string:6:${fret}`]).every(
       (it) => it !== undefined && it.seen > 0 && it.correct >= 1 && it.correct / it.seen >= 0.8,
     ),
   ),

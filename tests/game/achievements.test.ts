@@ -3,6 +3,8 @@ import { ACHIEVEMENTS, newAchievements } from '../../src/game/achievements';
 import { initialState } from '../../src/game/progress';
 import type { ProgressState } from '../../src/game/progress';
 import type { Unit } from '../../src/content/types';
+import { TEMPLATES } from '../../src/content/templates';
+import { createRng } from '../../src/content/rng';
 
 const unit = (id: string, track: 'theory' | 'guitar', level: 1 | 2, n = 2): Unit => ({
   id,
@@ -51,9 +53,9 @@ describe('achievements', () => {
     expect(ach('streak-7').test(s, units)).toBe(true);
   });
 
-  it('string-6-master needs frets 0-12 each correct with accuracy >= 0.8', () => {
+  it('string-6-master needs the natural frets 0,1,3,5,7,8,10,12 each correct with accuracy >= 0.8', () => {
     const s = fresh();
-    for (let f = 0; f <= 12; f++) s.items[`note-on-string:6:${f}`] = { seen: 5, correct: 4, lastSeen: '2026-01-01' };
+    for (const f of [0, 1, 3, 5, 7, 8, 10, 12]) s.items[`note-on-string:6:${f}`] = { seen: 5, correct: 4, lastSeen: '2026-01-01' };
     expect(ach('string-6-master').test(s, units)).toBe(true);
     s.items['note-on-string:6:7'] = { seen: 5, correct: 3, lastSeen: '2026-01-01' };
     expect(ach('string-6-master').test(s, units)).toBe(false);
@@ -61,6 +63,16 @@ describe('achievements', () => {
     expect(ach('string-6-master').test(s, units)).toBe(false);
     delete s.items['note-on-string:6:7'];
     expect(ach('string-6-master').test(s, units)).toBe(false);
+  });
+
+  it('item-based achievements are reachable from the item ids the templates actually generate', () => {
+    const generated = new Set<string>();
+    const rng = createRng(42);
+    for (const t of Object.values(TEMPLATES)) for (let i = 0; i < 400; i++) generated.add(t.generate(rng).itemId);
+    const s = fresh();
+    for (const id of generated) s.items[id] = { seen: 1, correct: 1, lastSeen: '2026-01-01' };
+    expect(ach('string-6-master').test(s, units)).toBe(true);
+    expect(ach('first-interval-ear').test(s, units)).toBe(true);
   });
 
   it('first-interval-ear needs a correct interval-ear item', () => {
