@@ -86,5 +86,17 @@
     "xp_other": "{{count}} XP au total",
     "xpUnit": "XP",
     "settings": "Réglages"
+  },
+  "fretboard": {
+    "cell": "Corde {{string}}, case {{fret}}",
+    "label": "Manche de guitare",
+    "chord": "Diagramme d'accord",
+    "tab": "Tablature de guitare",
+    "rhythm": "Rythme",
+    "whole": "ronde",
+    "half": "blanche",
+    "quarter": "noire",
+    "eighth": "croche",
+    "timeSig": "mesure à 4/4"
   }
 }

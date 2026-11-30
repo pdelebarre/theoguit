@@ -86,5 +86,17 @@
     "xp_other": "{{count}} XP in total",
     "xpUnit": "XP",
     "settings": "Settings"
+  },
+  "fretboard": {
+    "cell": "String {{string}}, fret {{fret}}",
+    "label": "Guitar fretboard",
+    "chord": "Chord diagram",
+    "tab": "Guitar tab",
+    "rhythm": "Rhythm",
+    "whole": "whole note",
+    "half": "half note",
+    "quarter": "quarter note",
+    "eighth": "eighth note",
+    "timeSig": "4/4 time"
   }
 }
