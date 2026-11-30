@@ -1,10 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
+import { initI18n } from '../src/i18n';
 
 describe('App', () => {
-  it('renders the root element', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  it('renders the root element with the home route', () => {
     render(<App />);
     expect(screen.getByTestId('app-root')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
   });
 });

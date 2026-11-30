@@ -1,0 +1,119 @@
+import { getTemplate } from '../../content/templates';
+import type { Rng } from '../../content/rng';
+import type { Exercise, Lesson, Unit } from '../../content/types';
+import type { ReviewSlot } from '../../game/review';
+
+/** First-try correct answers needed (out of TESTOUT_TOTAL) to pass a unit test-out. */
+export const TESTOUT_PASS = 7;
+export const TESTOUT_TOTAL = 8;
+
+export interface RunnerState {
+  queue: Exercise[];
+  index: number;
+  /** Keyed by exercise id. */
+  results: Map<string, { itemId: string; firstTry: boolean }>;
+  done: boolean;
+}
+
+export type RunnerAction = { type: 'answer'; correct: boolean } | { type: 'continue' };
+
+export function initRunner(queue: Exercise[]): RunnerState {
+  return { queue, index: 0, results: new Map(), done: queue.length === 0 };
+}
+
+/**
+ * `answer` consumes the current exercise: a wrong one is appended to the end of
+ * the queue. `continue` is a UI acknowledgement and leaves the state untouched.
+ */
+export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerState {
+  if (action.type === 'continue' || state.done) return state;
+  const ex = state.queue[state.index];
+  if (!ex) return { ...state, done: true };
+  const results = new Map(state.results);
+  const prev = results.get(ex.id);
+  results.set(ex.id, { itemId: ex.itemId, firstTry: (prev ? prev.firstTry : true) && action.correct });
+  const queue = action.correct ? state.queue : [...state.queue, ex];
+  const index = state.index + 1;
+  return { queue, index, results, done: index >= queue.length };
+}
+
+/** Make ids unique (same template can repeat an item) so results can be keyed by id. */
+function uniqueIds(list: Exercise[]): Exercise[] {
+  const seen = new Map<string, number>();
+  return list.map((ex) => {
+    const n = seen.get(ex.id) ?? 0;
+    seen.set(ex.id, n + 1);
+    return n === 0 ? ex : { ...ex, id: `${ex.id}#${n}` };
+  });
+}
+
+/** Reorder so no two neighbours share an itemId (best effort): always place the most frequent remaining item that differs from the previous one. */
+function spreadItems(list: Exercise[]): Exercise[] {
+  const rest = [...list];
+  const out: Exercise[] = [];
+  while (rest.length > 0) {
+    const prev = out[out.length - 1]?.itemId;
+    const count = (id: string) => rest.filter((e) => e.itemId === id).length;
+    let best = -1;
+    let bestCount = -1;
+    rest.forEach((e, i) => {
+      if (e.itemId === prev) return;
+      const c = count(e.itemId);
+      if (c > bestCount) {
+        best = i;
+        bestCount = c;
+      }
+    });
+    out.push(...rest.splice(best === -1 ? 0 : best, 1));
+  }
+  return out;
+}
+
+export function buildLessonExercises(lesson: Lesson, rng: Rng): Exercise[] {
+  const all: Exercise[] = [];
+  for (const { templateId, count } of lesson.templates) {
+    const t = getTemplate(templateId);
+    for (let i = 0; i < count; i++) all.push(t.generate(rng));
+  }
+  return uniqueIds(spreadItems(rng.shuffle(all)));
+}
+
+export function buildReviewExercises(
+  slots: ReviewSlot[],
+  rng: Rng,
+  lookup: (skillId: string) => Lesson | undefined,
+): Exercise[] {
+  const out: Exercise[] = [];
+  for (const slot of slots) {
+    const lesson = lookup(slot.skillId);
+    if (!lesson || lesson.templates.length === 0) continue;
+    const ids = lesson.templates.map((t) => t.templateId);
+    let found: Exercise | undefined;
+    let last: Exercise | undefined;
+    for (let i = 0; i < 20; i++) {
+      last = getTemplate(rng.pick(ids)).generate(rng);
+      if (!slot.itemId || last.itemId === slot.itemId) {
+        found = last;
+        break;
+      }
+    }
+    const ex = found ?? last;
+    if (ex) out.push(ex);
+  }
+  return uniqueIds(spreadItems(out));
+}
+
+export function buildTestOutExercises(unit: Unit, rng: Rng, n: number = TESTOUT_TOTAL): Exercise[] {
+  const ids = rng.shuffle([...new Set(unit.lessons.flatMap((l) => l.templates.map((t) => t.templateId)))]);
+  if (ids.length === 0) return [];
+  const out: Exercise[] = [];
+  const used = new Set<string>();
+  for (let i = 0; i < n; i++) {
+    const t = getTemplate(ids[i % ids.length]!);
+    let ex = t.generate(rng);
+    for (let tries = 0; tries < 10 && used.has(ex.itemId); tries++) ex = t.generate(rng);
+    used.add(ex.itemId);
+    out.push(ex);
+  }
+  return uniqueIds(spreadItems(rng.shuffle(out)));
+}

@@ -8,11 +8,15 @@ import '@fontsource/nunito/latin-ext-800.css';
 import './ui/theme.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { detectLocale, initI18n } from './i18n';
+import { appStore } from './store/appStore';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found');
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void initI18n(detectLocale([appStore.getState().progress.settings.locale])).then(() => {
+  createRoot(container).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

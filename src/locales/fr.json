@@ -19,9 +19,37 @@
       "3": "En plein dans le mille !",
       "4": "Ça déchire !",
       "5": "Parfait !"
-    }
+    },
+    "start": "Commencer",
+    "close": "Fermer la leçon",
+    "progress": "Progression de la leçon",
+    "quitTitle": "Quitter cette leçon ?",
+    "quitBody": "Ta progression dans cette leçon sera perdue.",
+    "keepGoing": "Continuer",
+    "quit": "Quitter",
+    "notFound": "Cette leçon est introuvable.",
+    "nothingToReview": "Rien à réviser"
   },
-  "end": {},
+  "end": {
+    "title": "Leçon terminée !",
+    "xp": "XP gagnés",
+    "xpBreakdown": "{{base}} + {{bonus}} de bonus parfait",
+    "accuracy": "Précision",
+    "streak": "Série",
+    "streakDays_one": "{{count}} jour",
+    "streakDays_other": "{{count}} jours",
+    "newAchievements": "Nouveaux succès",
+    "learned": "Ce que tu as appris",
+    "strengthened": "Compétences renforcées",
+    "medal": {
+      "1": "Médaille de bronze",
+      "2": "Médaille d'argent",
+      "3": "Médaille d'or"
+    },
+    "testoutPassed": "Unité réussie !",
+    "testoutFailed": "Pas cette fois",
+    "home": "Retour à l'accueil"
+  },
   "settings": {},
   "achievement": {
     "first-lesson": {
@@ -114,5 +142,14 @@
     "quarter": "noire",
     "eighth": "croche",
     "timeSig": "mesure à 4/4"
+  },
+  "screens": {
+    "home": "Accueil",
+    "onboarding": "Bienvenue",
+    "placement": "Test de niveau",
+    "settings": "Réglages",
+    "achievements": "Succès",
+    "about": "À propos",
+    "backHome": "Retour à l'accueil"
   }
 }

@@ -19,9 +19,37 @@
       "3": "Spot on!",
       "4": "Rock on!",
       "5": "Perfect!"
-    }
+    },
+    "start": "Start",
+    "close": "Close lesson",
+    "progress": "Lesson progress",
+    "quitTitle": "Quit this lesson?",
+    "quitBody": "Your progress in this lesson will be lost.",
+    "keepGoing": "Keep going",
+    "quit": "Quit",
+    "notFound": "We could not find this lesson.",
+    "nothingToReview": "Nothing to review"
   },
-  "end": {},
+  "end": {
+    "title": "Lesson complete!",
+    "xp": "XP earned",
+    "xpBreakdown": "{{base}} + {{bonus}} perfect bonus",
+    "accuracy": "Accuracy",
+    "streak": "Streak",
+    "streakDays_one": "{{count}} day",
+    "streakDays_other": "{{count}} days",
+    "newAchievements": "New achievements",
+    "learned": "What you learned",
+    "strengthened": "Skills strengthened",
+    "medal": {
+      "1": "Bronze medal",
+      "2": "Silver medal",
+      "3": "Gold medal"
+    },
+    "testoutPassed": "Unit passed!",
+    "testoutFailed": "Not this time",
+    "home": "Back to home"
+  },
   "settings": {},
   "achievement": {
     "first-lesson": {
@@ -114,5 +142,14 @@
     "quarter": "quarter note",
     "eighth": "eighth note",
     "timeSig": "4/4 time"
+  },
+  "screens": {
+    "home": "Home",
+    "onboarding": "Welcome",
+    "placement": "Placement test",
+    "settings": "Settings",
+    "achievements": "Achievements",
+    "about": "About",
+    "backHome": "Back to home"
   }
 }
