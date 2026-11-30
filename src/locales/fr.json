@@ -95,11 +95,11 @@
     "T3": "Bases du rythme"
   },
   "card": {
-    "T1-1": "La musique n'utilise que sept lettres : C D E F G A B (do ré mi fa sol la si). Après B, l'alphabet recommence à C, et les mêmes noms reviennent une octave plus haut. Choisis une lettre et compte vers l'avant pour trouver ses voisines.",
-    "T1-2": "Un dièse (♯) monte une note d'un demi-ton, et un bémol (♭) la descend d'un demi-ton. La plupart des notes ont un dièse ou un bémol entre elles, mais de E à F et de B à C il n'y a déjà qu'un demi-ton.",
-    "T1-3": "Certaines notes ont deux noms : C♯ et D♭ sont exactement le même son, et la même touche de piano. On dit qu'elles sont enharmoniques. Le nom choisi dépend de la tonalité dans laquelle on joue.",
-    "T2-1": "Le plus petit pas en musique est le demi-ton, soit une case sur la guitare. Deux demi-tons font un ton, soit deux cases. Entre E et F, ou B et C, il n'y a qu'un demi-ton.",
-    "T2-2": "Pour monter d'un ton, avance de deux demi-tons. Pour monter d'un demi-ton, avance d'un seul. N'oublie pas que E vers F et B vers C ne font qu'un demi-ton, sans dièse entre les deux.",
+    "T1-1": "La musique n'utilise que sept noms de notes : {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. Après {{B}}, on recommence à {{C}}, et les mêmes noms reviennent une octave plus haut. Choisis une note et compte vers l'avant pour trouver ses voisines.",
+    "T1-2": "Un dièse (♯) monte une note d'un demi-ton, et un bémol (♭) la descend d'un demi-ton. La plupart des notes ont un dièse ou un bémol entre elles, mais de {{E}} à {{F}} et de {{B}} à {{C}} il n'y a déjà qu'un demi-ton.",
+    "T1-3": "Certaines notes ont deux noms : {{Cs}} et {{Db}} sont exactement le même son, et la même touche de piano. On dit qu'elles sont enharmoniques. Le nom choisi dépend de la tonalité dans laquelle on joue.",
+    "T2-1": "Le plus petit pas en musique est le demi-ton, soit une case sur la guitare. Deux demi-tons font un ton, soit deux cases. Entre {{E}} et {{F}}, ou {{B}} et {{C}}, il n'y a qu'un demi-ton.",
+    "T2-2": "Pour monter d'un ton, avance de deux demi-tons. Pour monter d'un demi-ton, avance d'un seul. N'oublie pas que {{E}} vers {{F}} et {{B}} vers {{C}} ne font qu'un demi-ton, sans dièse entre les deux.",
     "T2-3": "Tu peux aussi descendre : on compte alors les demi-tons dans l'autre sens. En descendant, on écrit généralement des bémols. Compte les demi-tons un par un et tu ne te perdras pas.",
     "T3-1": "Le rythme dit combien de temps dure chaque note. À 4/4, une noire dure 1 temps, une blanche 2 temps et une ronde 4 temps. La croche est courte : il en faut deux pour faire un temps.",
     "T3-2": "La musique est découpée en mesures. À 4/4, chaque mesure contient exactement 4 temps. Additionne les temps de chaque note : si tu arrives à 4, la mesure est complète.",
@@ -120,7 +120,7 @@
     },
     "alphabet-next": {
       "one": "Quelle note vient juste après {{note}} dans l'alphabet musical ?",
-      "many": "Pars de {{note}} et avance de {{n}} lettres. Où arrives-tu ?"
+      "many": "Pars de {{note}} et avance de {{n}} notes. Où arrives-tu ?"
     },
     "sharp-flat": {
       "up": "Quelle note est un demi-ton au-dessus de {{note}} ?",
@@ -146,7 +146,7 @@
     },
     "rhythm-bar": {
       "complete": "Cette mesure à 4/4 est-elle complète ?",
-      "count": "Combien de temps y a-t-il dans cette mesure ?"
+      "count": "Combien de temps compte cette mesure ?"
     }
   },
   "interval": {

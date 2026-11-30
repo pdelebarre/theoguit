@@ -209,7 +209,7 @@ function brokenBar(rng: Rng): NoteValue[] {
 function wholeBeatBar(rng: Rng): NoteValue[] {
   for (;;) {
     const bar = Array.from({ length: rng.int(2, 5) }, () => rng.pick(VALUES));
-    if (Number.isInteger(total(bar))) return bar;
+    if (Number.isInteger(total(bar)) && total(bar) <= 8) return bar;
   }
 }
 

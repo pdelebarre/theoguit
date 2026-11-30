@@ -95,11 +95,11 @@
     "T3": "Rhythm basics"
   },
   "card": {
-    "T1-1": "Music uses just seven letters: C D E F G A B. After B, the alphabet starts over at C, and the same letters come back one octave higher. Pick any letter and count forward to find its neighbours.",
-    "T1-2": "A sharp (♯) raises a note by one half step, and a flat (♭) lowers it by one half step. Most notes have a sharp or flat in between, but E to F and B to C are already a half step apart.",
-    "T1-3": "Some notes have two names: C♯ and D♭ are the same pitch, and the same key on a piano. These twin names are called enharmonic notes. Which one you use depends on the key you are playing in.",
-    "T2-1": "The smallest step in music is the half step, one fret on the guitar. Two half steps make a whole step, two frets. Between E and F or B and C there is only a half step.",
-    "T2-2": "To move up a whole step, go two half steps higher. To move up a half step, go just one. Remember that E to F and B to C are only a half step, so no sharp in between.",
+    "T1-1": "Music uses just seven note names: {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. After {{B}}, the pattern starts over at {{C}}, and the same names come back one octave higher. Pick any note name and count forward to find its neighbours.",
+    "T1-2": "A sharp (♯) raises a note by one half step, and a flat (♭) lowers it by one half step. Most notes have a sharp or flat in between, but {{E}} to {{F}} and {{B}} to {{C}} are already a half step apart.",
+    "T1-3": "Some notes have two names: {{Cs}} and {{Db}} are the same pitch, and the same key on a piano. These twin names are called enharmonic notes. Which one you use depends on the key you are playing in.",
+    "T2-1": "The smallest step in music is the half step, one fret on the guitar. Two half steps make a whole step, two frets. Between {{E}} and {{F}} or {{B}} and {{C}} there is only a half step.",
+    "T2-2": "To move up a whole step, go two half steps higher. To move up a half step, go just one. Remember that {{E}} to {{F}} and {{B}} to {{C}} are only a half step, so no sharp in between.",
     "T2-3": "You can also move down: going below a note means counting half steps the other way. When we go down, we usually write flats. Count the half steps one at a time and you will not get lost.",
     "T3-1": "Rhythm tells you how long each note lasts. In 4/4, a quarter note gets 1 beat, a half note gets 2, and a whole note gets 4. An eighth note is short: two of them fit in one beat.",
     "T3-2": "Music is split into bars. In 4/4, every bar holds exactly 4 beats. Add up the beats of each note: if you reach 4, the bar is complete.",
@@ -120,7 +120,7 @@
     },
     "alphabet-next": {
       "one": "Which letter comes right after {{note}} in the musical alphabet?",
-      "many": "Start on {{note}} and move {{n}} letters forward. Where do you land?"
+      "many": "Start on {{note}} and move {{n}} notes forward. Where do you land?"
     },
     "sharp-flat": {
       "up": "Which note is a half step above {{note}}?",

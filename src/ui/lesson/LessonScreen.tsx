@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { checkAnswer } from '../../content/check';
 import type { Answer, Exercise } from '../../content/types';
 import { useAudio } from '../../audio/engine';
+import { noteTokens } from '../../i18n/noteTokens';
+import { useNoteFormatter } from '../../i18n/useNoteFormatter';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { ExerciseView } from '../exercises/ExerciseView';
@@ -40,6 +42,7 @@ function ConfirmQuit({ onKeep, onQuit }: { onKeep: () => void; onQuit: () => voi
 export function LessonScreen({ lessonId, exercises, mode, unitId, cardKey }: LessonScreenProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const fmtNote = useNoteFormatter();
   const audio = useAudio();
   const [state, dispatch] = useReducer(runnerReducer, exercises, initRunner);
   const [showCard, setShowCard] = useState(!!cardKey);
@@ -110,7 +113,7 @@ export function LessonScreen({ lessonId, exercises, mode, unitId, cardKey }: Les
       {showCard && cardKey ? (
         <div className="lesson__card">
           <Mascot mood="idle" size={96} />
-          <p>{t(cardKey)}</p>
+          <p>{t(cardKey, noteTokens((n) => fmtNote(n)))}</p>
           <Button size="lg" onClick={() => { unlockAudio(); setShowCard(false); }}>{t('lesson.start')}</Button>
         </div>
       ) : current ? (
