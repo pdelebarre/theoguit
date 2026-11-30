@@ -3,9 +3,12 @@ import type { AudioCue } from '../content/types';
 import { midi } from '../theory';
 
 export interface AudioEngine {
+  /** Call from a user gesture: unlocks (or re-resumes) the audio context. */
   ensureStarted(): Promise<boolean>;
-  play(cue: AudioCue): Promise<void>;
+  /** Explicit playback (e.g. a Play button): plays even when sound effects are muted. Resolves false if audio is unavailable. */
+  play(cue: AudioCue): Promise<boolean>;
   sfx(kind: 'correct' | 'wrong' | 'complete'): void;
+  /** Mutes sound effects only. */
   setMuted(m: boolean): void;
 }
 
@@ -45,13 +48,39 @@ export function createToneEngine(): AudioEngine {
   let muted = false;
   let starting: Promise<Started | null> | null = null;
   let started: Started | null = null;
+  let tone: ToneModule | null = null;
+  let loading: Promise<ToneModule> | null = null;
+
+  function load(): Promise<ToneModule> {
+    loading ??= import('tone').then(
+      (m) => (tone = m),
+      (err: unknown) => {
+        loading = null; // allow a retry (e.g. the chunk was not cached yet)
+        throw err;
+      },
+    );
+    return loading;
+  }
+  // Load Tone as soon as the engine exists, so a later gesture can resume the context synchronously (iOS).
+  load().catch(() => undefined);
+
+  /** Resume a suspended/interrupted context synchronously, inside the user gesture, once Tone is loaded. */
+  function kick(): Promise<void> | undefined {
+    if (!tone) return undefined;
+    try {
+      if (tone.getContext().state !== 'running') return tone.start();
+    } catch {
+      /* fall through to the async path */
+    }
+    return undefined;
+  }
 
   async function boot(): Promise<Started | null> {
     try {
-      const tone = await import('tone');
-      await tone.start();
+      const t = await load();
+      if (t.getContext().state !== 'running') await t.start();
       const sampler = await new Promise<InstanceType<ToneModule['Sampler']>>((resolve, reject) => {
-        const s: InstanceType<ToneModule['Sampler']> = new tone.Sampler({
+        const s: InstanceType<ToneModule['Sampler']> = new t.Sampler({
           urls: SAMPLE_URLS,
           baseUrl: `${import.meta.env.BASE_URL}samples/guitar-acoustic/`,
           onload: () => resolve(s),
@@ -59,23 +88,33 @@ export function createToneEngine(): AudioEngine {
         });
         s.toDestination();
       });
-      const synth = new tone.Synth({
+      const synth = new t.Synth({
         oscillator: { type: 'triangle' },
         envelope: { attack: 0.005, decay: 0.1, sustain: 0.2, release: 0.2 },
       }).toDestination();
-      started = { tone, sampler, synth };
+      started = { tone: t, sampler, synth };
       return started;
     } catch {
       return null;
     }
   }
 
-  function ensure(): Promise<Started | null> {
+  /** Synchronous part first (gesture), then boot or wait for the resume. */
+  async function ensure(): Promise<Started | null> {
+    const resumed = kick();
     starting ??= boot().then((r) => {
       if (!r) starting = null; // allow a retry on the next user gesture
       return r;
     });
-    return starting;
+    const s = await starting;
+    if (s && resumed) {
+      try {
+        await resumed;
+      } catch {
+        return null;
+      }
+    }
+    return s;
   }
 
   return {
@@ -83,17 +122,18 @@ export function createToneEngine(): AudioEngine {
       return (await ensure()) !== null;
     },
     async play(cue) {
-      if (muted) return;
       const s = await ensure();
-      if (!s || muted) return;
+      if (!s) return false;
       try {
         const t0 = s.tone.now();
         const gap = cue.type === 'chord' ? STRUM_GAP_S : cue.type === 'notes-seq' ? SEQ_GAP_S : 0;
         const notes = cue.type === 'note' ? [cue.note] : cue.notes;
         const sorted = cue.type === 'chord' ? [...notes].sort((a, b) => midi(a) - midi(b)) : notes;
         sorted.forEach((note, i) => s.sampler.triggerAttackRelease(freq(note), NOTE_LEN_S, t0 + i * gap));
+        return true;
       } catch {
         /* audio failure must never break a lesson */
+        return false;
       }
     },
     sfx(kind) {
@@ -114,7 +154,7 @@ export function createToneEngine(): AudioEngine {
 export function createSilentEngine(): AudioEngine {
   return {
     ensureStarted: () => Promise.resolve(false),
-    play: () => Promise.resolve(),
+    play: () => Promise.resolve(false),
     sfx: () => undefined,
     setMuted: () => undefined,
   };

@@ -6,10 +6,12 @@ const h = vi.hoisted(() => ({
   sampler: { triggerAttackRelease: vi.fn(), toDestination: vi.fn() },
   synth: { triggerAttackRelease: vi.fn(), toDestination: vi.fn() },
   samplerCtor: vi.fn(),
+  ctx: { state: 'suspended' as string },
 }));
 
 vi.mock('tone', () => ({
   start: h.start,
+  getContext: () => h.ctx,
   now: () => 10,
   Sampler: function (opts: { onload?: () => void }) {
     h.samplerCtor(opts);
@@ -27,7 +29,11 @@ const n = (letter: Note['letter'], acc: Note['acc'], octave: number): Note => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.start.mockResolvedValue(undefined);
+  h.ctx.state = 'suspended';
+  h.start.mockImplementation(() => {
+    h.ctx.state = 'running';
+    return Promise.resolve();
+  });
   h.sampler.toDestination.mockReturnValue(h.sampler);
   h.synth.toDestination.mockReturnValue(h.synth);
 });
@@ -45,7 +51,7 @@ describe('tone engine', () => {
     h.start.mockRejectedValue(new Error('blocked'));
     const e = createToneEngine();
     expect(await e.ensureStarted()).toBe(false);
-    await expect(e.play({ type: 'note', note: n('C', 0, 4) })).resolves.toBeUndefined();
+    await expect(e.play({ type: 'note', note: n('C', 0, 4) })).resolves.toBe(false);
     expect(h.sampler.triggerAttackRelease).not.toHaveBeenCalled();
   });
 
@@ -86,14 +92,48 @@ describe('tone engine', () => {
     expect(times[1]! - times[0]!).toBeCloseTo(0.5, 5);
   });
 
-  it('muted engine does not call the sampler or sfx synth', async () => {
+  it('mute silences sound effects only: an explicit play() still plays', async () => {
     const e = createToneEngine();
     await e.ensureStarted();
     e.setMuted(true);
-    await e.play({ type: 'note', note: n('C', 0, 4) });
+    expect(await e.play({ type: 'note', note: n('C', 0, 4) })).toBe(true);
     e.sfx('correct');
-    expect(h.sampler.triggerAttackRelease).not.toHaveBeenCalled();
+    expect(h.sampler.triggerAttackRelease).toHaveBeenCalledTimes(1);
     expect(h.synth.triggerAttackRelease).not.toHaveBeenCalled();
+  });
+
+  it('play() resolves false when audio cannot start', async () => {
+    h.start.mockRejectedValue(new Error('blocked'));
+    const e = createToneEngine();
+    expect(await e.play({ type: 'note', note: n('C', 0, 4) })).toBe(false);
+  });
+
+  it('suspended context: play() calls start() again, synchronously within the gesture', async () => {
+    const e = createToneEngine();
+    expect(await e.ensureStarted()).toBe(true);
+    expect(h.start).toHaveBeenCalledTimes(1);
+    h.ctx.state = 'suspended'; // e.g. iOS after the app was backgrounded
+    const p = e.play({ type: 'note', note: n('C', 0, 4) });
+    expect(h.start).toHaveBeenCalledTimes(2); // before any await
+    expect(await p).toBe(true);
+    expect(h.sampler.triggerAttackRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it('a running context is not restarted', async () => {
+    const e = createToneEngine();
+    await e.ensureStarted();
+    await e.play({ type: 'note', note: n('C', 0, 4) });
+    await e.ensureStarted();
+    expect(h.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads Tone eagerly at creation, so the first gesture starts the context synchronously', async () => {
+    const e = createToneEngine();
+    await new Promise((r) => setTimeout(r, 0)); // let the eager import settle
+    expect(h.start).not.toHaveBeenCalled();
+    const p = e.ensureStarted();
+    expect(h.start).toHaveBeenCalledTimes(1);
+    expect(await p).toBe(true);
   });
 
   it('sfx uses the synth once started', async () => {
@@ -113,7 +153,7 @@ describe('silent engine', () => {
   it('does nothing and never throws', async () => {
     const e = createSilentEngine();
     expect(await e.ensureStarted()).toBe(false);
-    await expect(e.play({ type: 'note', note: n('C', 0, 4) })).resolves.toBeUndefined();
+    await expect(e.play({ type: 'note', note: n('C', 0, 4) })).resolves.toBe(false);
     expect(() => { e.sfx('correct'); e.setMuted(true); }).not.toThrow();
   });
 });

@@ -80,11 +80,13 @@ export function SettingsScreen() {
 
       <div className="settings__group">
         <h2 id="set-sound">{t('settings.soundTitle')}</h2>
+        <p className="settings__hint" id="set-sound-hint">{t('settings.soundHint')}</p>
         <button
           type="button"
           role="switch"
           aria-checked={settings.soundOn}
           aria-labelledby="set-sound"
+          aria-describedby="set-sound-hint"
           className="settings__switch"
           onClick={() => set({ soundOn: !settings.soundOn })}
         >

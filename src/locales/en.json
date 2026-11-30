@@ -57,6 +57,7 @@
     "check": "Check",
     "continue": "Continue",
     "play": "Play",
+    "audioFailed": "Couldn't play audio",
     "wrong": "Not quite",
     "yourAnswer": "Your answer",
     "correctAnswer": "Correct answer",
@@ -110,7 +111,8 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "soundTitle": "Sound",
+    "soundTitle": "Sound effects",
+    "soundHint": "Chimes for right and wrong answers. Play buttons always play.",
     "sound": "Sound",
     "on": "On",
     "off": "Off",

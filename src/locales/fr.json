@@ -57,6 +57,7 @@
     "check": "Vérifier",
     "continue": "Continuer",
     "play": "Écouter",
+    "audioFailed": "Impossible de lire le son",
     "wrong": "Pas tout à fait",
     "yourAnswer": "Ta réponse",
     "correctAnswer": "Bonne réponse",
@@ -110,7 +111,8 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "soundTitle": "Son",
+    "soundTitle": "Effets sonores",
+    "soundHint": "Les sons des bonnes et mauvaises réponses. Les boutons Écouter jouent toujours.",
     "sound": "Son",
     "on": "Activé",
     "off": "Désactivé",

@@ -122,7 +122,7 @@ describe('ExerciseView', () => {
   });
 
   it('audio prompt: Play button starts the engine then plays the cue', async () => {
-    const engine = { ...createSilentEngine(), ensureStarted: vi.fn().mockResolvedValue(true), play: vi.fn().mockResolvedValue(undefined) };
+    const engine = { ...createSilentEngine(), ensureStarted: vi.fn().mockResolvedValue(true), play: vi.fn().mockResolvedValue(true) };
     const cue = { type: 'note' as const, note: { letter: 'A' as const, acc: 0 as const, octave: 4 } };
     const ex: Exercise = { ...choice, id: 'a1', prompt: { text: T('ex.findNote'), media: { kind: 'audio', cue } } };
     render(
@@ -133,6 +133,20 @@ describe('ExerciseView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     await vi.waitFor(() => expect(engine.play).toHaveBeenCalledWith(cue));
     expect(engine.ensureStarted).toHaveBeenCalled();
+    expect(screen.queryByText("Couldn't play audio")).toBeNull();
+  });
+
+  it('audio prompt: shows a hint when audio could not start', async () => {
+    const engine = { ...createSilentEngine(), ensureStarted: vi.fn().mockResolvedValue(false), play: vi.fn().mockResolvedValue(false) };
+    const cue = { type: 'note' as const, note: { letter: 'A' as const, acc: 0 as const, octave: 4 } };
+    const ex: Exercise = { ...choice, id: 'a2', prompt: { text: T('ex.findNote'), media: { kind: 'audio', cue } } };
+    render(
+      <AudioProvider engine={engine}>
+        <ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} />
+      </AudioProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(await screen.findByText("Couldn't play audio")).toBeInTheDocument();
   });
 });
 

@@ -20,3 +20,5 @@
 .feedback[data-correct='true'] { border-color: var(--c-success); background: color-mix(in srgb, var(--c-success) 18%, var(--c-surface)); }
 .feedback p { margin: 0; }
 .feedback__title { font-weight: 800; font-size: 1.125rem; }
+.audio-play { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.audio-play__hint { margin: 0; font-size: 0.9rem; color: var(--c-muted); }

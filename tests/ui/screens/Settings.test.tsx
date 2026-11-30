@@ -54,7 +54,7 @@ describe('Settings', () => {
     expect(appStore.getState().progress.settings.dailyGoalXp).toBe(100);
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
     expect(appStore.getState().progress.settings.theme).toBe('dark');
-    fireEvent.click(screen.getByRole('switch', { name: 'Sound' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Sound effects' }));
     expect(appStore.getState().progress.settings.soundOn).toBe(false);
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'Français' }));

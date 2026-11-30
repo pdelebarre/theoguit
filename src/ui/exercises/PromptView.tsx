@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAudio } from '../../audio/engine';
 import { useText } from '../../i18n';
@@ -13,14 +14,19 @@ import './exercises.css';
 function AudioPlay({ cue }: { cue: Extract<Media, { kind: 'audio' }>['cue'] }) {
   const { t } = useTranslation();
   const audio = useAudio();
+  const [failed, setFailed] = useState(false);
   const play = async () => {
-    await audio.ensureStarted();
-    await audio.play(cue);
+    // ensureStarted() resumes the audio context synchronously inside this tap (iOS).
+    const ok = (await audio.ensureStarted()) && (await audio.play(cue));
+    setFailed(!ok);
   };
   return (
-    <Button variant="secondary" onClick={() => void play()}>
-      <span aria-hidden="true">▶</span> {t('lesson.play')}
-    </Button>
+    <div className="audio-play">
+      <Button variant="secondary" onClick={() => void play()}>
+        <span aria-hidden="true">▶</span> {t('lesson.play')}
+      </Button>
+      {failed && <p className="audio-play__hint" role="status">{t('lesson.audioFailed')}</p>}
+    </div>
   );
 }
 
