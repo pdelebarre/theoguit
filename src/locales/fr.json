@@ -72,5 +72,19 @@
       "5": "5"
     }
   },
-  "mascot": {}
+  "mascot": {
+    "idle": "Plec le médiator, en attente",
+    "happy": "Plec le médiator, tout sourire",
+    "encourage": "Plec le médiator, qui t'encourage",
+    "celebrate": "Plec le médiator, en pleine fête",
+    "thinking": "Plec le médiator, qui réfléchit"
+  },
+  "shell": {
+    "streak_one": "Série : {{count}} jour",
+    "streak_other": "Série : {{count}} jours",
+    "xp_one": "{{count}} XP au total",
+    "xp_other": "{{count}} XP au total",
+    "xpUnit": "XP",
+    "settings": "Réglages"
+  }
 }

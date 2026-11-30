@@ -72,5 +72,19 @@
       "5": "5"
     }
   },
-  "mascot": {}
+  "mascot": {
+    "idle": "Plec the guitar pick, waiting",
+    "happy": "Plec the guitar pick, smiling",
+    "encourage": "Plec the guitar pick, cheering you on",
+    "celebrate": "Plec the guitar pick, celebrating",
+    "thinking": "Plec the guitar pick, thinking"
+  },
+  "shell": {
+    "streak_one": "Streak: {{count}} day",
+    "streak_other": "Streak: {{count}} days",
+    "xp_one": "{{count}} XP in total",
+    "xp_other": "{{count}} XP in total",
+    "xpUnit": "XP",
+    "settings": "Settings"
+  }
 }
