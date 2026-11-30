@@ -1,0 +1,492 @@
+{
+  "app": {
+    "name": "Theoguit"
+  },
+  "onboarding": {
+    "next": "Next",
+    "language": {
+      "greeting": "Hi, I'm Plec! Which language do you prefer?",
+      "en": "English",
+      "fr": "Français"
+    },
+    "naming": {
+      "greeting": "How do you name your notes?",
+      "letter": "Letters",
+      "solfege": "Solfège",
+      "german": "German",
+      "dutch": "Dutch"
+    },
+    "goal": {
+      "greeting": "How much do you want to practise each day?",
+      "casual": "Casual",
+      "regular": "Regular",
+      "serious": "Serious",
+      "xp": "{{xp}} XP a day"
+    },
+    "level": {
+      "greeting": "Nearly there! Where are you starting from?",
+      "new": "New to guitar theory?",
+      "some": "I know some stuff",
+      "newHint": "Start from the very beginning.",
+      "someHint": "A short quiz finds your level. You never lose progress."
+    }
+  },
+  "home": {
+    "review": "Review",
+    "reviewCount": "{{count}} skills to review",
+    "nothingToReview": "Nothing to review — nice!",
+    "goBackTitle": "Worth another look",
+    "goBackHint": "These lessons are still tricky. A quick redo will help.",
+    "tracks": "Tracks",
+    "track": {
+      "theory": "Theory",
+      "guitar": "Guitar"
+    },
+    "testOut": "Test out",
+    "learnFirst": "Learn the idea first → {{unit}}",
+    "locked": "Locked",
+    "start": "Start",
+    "goal": "Daily goal: {{xp}} / {{goal}} XP",
+    "medal": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    }
+  },
+  "lesson": {
+    "check": "Check",
+    "continue": "Continue",
+    "play": "Play",
+    "audioFailed": "Couldn't play audio",
+    "wrong": "Not quite",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "missing": "Missing: {{notes}}",
+    "praise": {
+      "0": "Nice!",
+      "1": "Great job!",
+      "2": "You nailed it!",
+      "3": "Spot on!",
+      "4": "Rock on!",
+      "5": "Perfect!"
+    },
+    "start": "Start",
+    "close": "Close lesson",
+    "progress": "Lesson progress",
+    "quitTitle": "Quit this lesson?",
+    "quitBody": "Your progress in this lesson will be lost.",
+    "keepGoing": "Keep going",
+    "quit": "Quit",
+    "notFound": "We could not find this lesson.",
+    "nothingToReview": "Nothing to review"
+  },
+  "end": {
+    "title": "Lesson complete!",
+    "xp": "XP earned",
+    "xpBreakdown": "{{base}} + {{bonus}} perfect bonus",
+    "accuracy": "Accuracy",
+    "streak": "Streak",
+    "streakDays_one": "{{count}} day",
+    "streakDays_other": "{{count}} days",
+    "newAchievements": "New achievements",
+    "learned": "What you learned",
+    "strengthened": "Skills strengthened",
+    "medal": {
+      "1": "Bronze medal",
+      "2": "Silver medal",
+      "3": "Gold medal"
+    },
+    "testoutPassed": "Unit passed!",
+    "testoutFailed": "Not this time",
+    "home": "Back to home",
+    "testoutFailedHint": "Every try makes you stronger, and nothing you've learned is lost. Practise the lessons and try again whenever you like."
+  },
+  "settings": {
+    "language": "Language",
+    "naming": "Note names",
+    "goal": "Daily goal",
+    "theme": "Theme",
+    "themes": {
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "soundTitle": "Sound effects",
+    "soundHint": "Chimes for right and wrong answers. Play buttons always play.",
+    "sound": "Sound",
+    "on": "On",
+    "off": "Off",
+    "placementTitle": "Placement",
+    "placement": "Retake placement test",
+    "placementHint": "Find your level again. Your progress is never lowered.",
+    "resetTitle": "Reset",
+    "reset": "Reset progress",
+    "resetHint": "Erase your XP, streak and lessons on this device.",
+    "resetConfirmTitle": "Reset all progress?",
+    "resetConfirmBody": "This erases your XP, streak, lessons and achievements. It cannot be undone.",
+    "resetConfirm": "Yes, reset everything",
+    "resetCancel": "Keep my progress"
+  },
+  "achievement": {
+    "first-lesson": {
+      "title": "First steps",
+      "desc": "Complete your first lesson."
+    },
+    "streak-3": {
+      "title": "On a roll",
+      "desc": "Reach a 3-day streak."
+    },
+    "streak-7": {
+      "title": "Week warrior",
+      "desc": "Reach a 7-day streak."
+    },
+    "xp-100": {
+      "title": "100 XP",
+      "desc": "Earn 100 XP in total."
+    },
+    "xp-1000": {
+      "title": "1,000 XP",
+      "desc": "Earn 1,000 XP in total."
+    },
+    "string-6-master": {
+      "title": "String 6 master",
+      "desc": "Know every natural note on string 6, frets 0 to 12."
+    },
+    "first-interval-ear": {
+      "title": "Good ear",
+      "desc": "Name your first interval by ear."
+    },
+    "level-1-complete": {
+      "title": "Level 1 complete",
+      "desc": "Finish every level 1 lesson in Theory and Guitar."
+    },
+    "placement-done": {
+      "title": "Placed",
+      "desc": "Take a placement test."
+    }
+  },
+  "unit": {
+    "T1": "Note names & octaves",
+    "T2": "Half & whole steps",
+    "T3": "Rhythm basics",
+    "G1": "Strings & frets",
+    "G2": "Notes on strings 6 & 5",
+    "G3": "Open chords",
+    "G4": "Tab & diagrams",
+    "T4": "Intervals",
+    "T5": "The major scale",
+    "T6": "Keys & key signatures",
+    "G5": "All notes on the neck",
+    "G6": "Interval shapes",
+    "G7": "Major scale in one position",
+    "G8": "Power chords & roots"
+  },
+  "card": {
+    "T1-1": "Music uses just seven note names: {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. After {{B}}, the pattern starts over at {{C}}, and the same names come back one octave higher. Pick any note name and count forward to find its neighbours.",
+    "T1-2": "A sharp (♯) raises a note by one half step, and a flat (♭) lowers it by one half step. Most notes have a sharp or flat in between, but {{E}} to {{F}} and {{B}} to {{C}} are already a half step apart.",
+    "T1-3": "Some notes have two names: {{Cs}} and {{Db}} are the same pitch, and the same key on a piano. These twin names are called enharmonic notes. Which one you use depends on the key you are playing in.",
+    "T2-1": "The smallest step in music is the half step, one fret on the guitar. Two half steps make a whole step, two frets. Between {{E}} and {{F}} or {{B}} and {{C}} there is only a half step.",
+    "T2-2": "To move up a whole step, go two half steps higher. To move up a half step, go just one. Remember that {{E}} to {{F}} and {{B}} to {{C}} are only a half step, so no sharp in between.",
+    "T2-3": "You can also move down: going below a note means counting half steps the other way. When we go down, we usually write flats. Count the half steps one at a time and you will not get lost.",
+    "T3-1": "Rhythm tells you how long each note lasts. In 4/4, a quarter note gets 1 beat, a half note gets 2, and a whole note gets 4. An eighth note is short: two of them fit in one beat.",
+    "T3-2": "Music is split into bars. In 4/4, every bar holds exactly 4 beats. Add up the beats of each note: if you reach 4, the bar is complete.",
+    "T3-3": "Eighth notes are half a beat each, so you need two of them to make one beat. Add them in pairs and keep counting up to 4. Take your time, the maths is easy once you pair them off.",
+    "G1-1": "Guitars have 6 strings. String 1 is the thinnest and highest sounding, string 6 is the thickest and lowest. In standard tuning, from string 6 to string 1, the open strings are {{E}} {{A}} {{D}} {{G}} {{B}} {{E}}.",
+    "G1-2": "Frets are the metal bars along the neck. Playing a string with no finger on it is called an open string, or fret 0. Frets are counted from the nut, the strip near the tuning pegs: the first fret is the closest one. Each fret you go up raises the sound by one half step.",
+    "G1-3": "To point to any spot on the neck, give the string and the fret, like string 3, fret 2. Press just behind the fret bar, not on top of it. Remember that string 1 is the thinnest, and fret 1 is the one nearest the nut.",
+    "G2-1": "Start on an open string and climb one fret at a time. String 6 has the natural notes {{E}} (open), {{F}} (fret 1), {{G}} (3), {{A}} (5), {{B}} (7), {{C}} (8), {{D}} (10) and {{E}} again at fret 12. String 5 has {{A}} (open), {{B}} (2), {{C}} (3), {{D}} (5), {{E}} (7), {{F}} (8), {{G}} (10) and {{A}} again at fret 12. Fret 12 is the same note as the open string, one octave higher.",
+    "G2-2": "To name a marked note, find the nearest note you know and count frets from it. Fret 5 on string 6 is {{A}}, which is also the open string 5. So the open strings can help you: fret 5 on string 5 is {{D}}, the same note as open string 4. Remember that {{E}} to {{F}} and {{B}} to {{C}} are only one fret apart.",
+    "G2-3": "Time to put it all together on strings 6 and 5. Use landmarks to go fast: the open strings, fret 12 (the open note again) and the one-fret gaps between {{E}} and {{F}} and between {{B}} and {{C}}. Take your time first, then try to answer a little quicker each round.",
+    "G3-1": "An open chord uses open strings together with a few fingered notes. The chord diagram shows the neck standing up: the left line is string 6, the right line is string 1. The common open chords are {{C}}, {{A}}, {{G}}, {{E}} and {{D}}, plus the minor chords {{A}}m, {{E}}m and {{D}}m.",
+    "G3-2": "Chords come in two main flavours. Major chords sound bright and happy, minor chords sound darker and more serious. {{A}} and {{A}}m differ by only one finger, and so do {{E}} and {{E}}m, and {{D}} and {{D}}m. Listen for the mood to tell major from minor.",
+    "G3-3": "An X above a string means do not play it, and a small circle means play it open. Only strum the strings shown: {{C}} and {{A}} start from string 5, and {{D}} starts from string 4. Press close to the fret bar and let every string ring clearly.",
+    "G4-1": "Tablature, or tab, shows the six strings as six lines. The top line is string 1, the thinnest, and the bottom line is string 6. Each number on a line tells you which fret to press, and 0 means an open string. Read from left to right, like text.",
+    "G4-2": "Chord diagrams show the neck standing up. The vertical lines are the strings, with string 6 on the left. The horizontal lines are the frets, with the nut at the top. Each dot is a finger, an X is a muted string, and a circle is an open string.",
+    "G4-3": "Tab and chord diagrams show the same neck in different ways. Tab is read in time, note after note, while a diagram shows all the notes of a chord at once. Together, they tell you exactly where to put your fingers.",
+    "T4-1": "An interval is the distance between two notes, counted in half steps (semitones). On the guitar, one half step is one fret. Here they are in half steps: minor 2nd 1, major 2nd 2 (a whole step), minor 3rd 3, major 3rd 4, perfect 4th 5, tritone 6, perfect 5th 7. Then come the minor 6th (8), major 6th (9), minor 7th (10), major 7th (11) and the octave (12).",
+    "T4-2": "To name an interval, count note names for its number and half steps for its quality. From {{C}} to {{E}} is a 3rd (three names: {{C}} {{D}} {{E}}) of 4 half steps, so a major 3rd. From {{D}} to {{F}} is also a 3rd, but only 3 half steps, so a minor 3rd. To find the note above, count the half steps and check that the note name fits the interval number.",
+    "T4-3": "Each interval has its own sound. The major 3rd sounds bright and the minor 3rd sounds darker. The perfect 5th sounds open and stable, and the perfect 4th is its close neighbour. The octave sounds like the same note, only higher, while the 2nds sound tight and tense.",
+    "T5-1": "The major scale has seven notes and always follows the same pattern of steps: whole, whole, half, whole, whole, whole, half (W W H W W W H). The two half steps fall between degrees 3 and 4, and between 7 and 8. Starting on {{C}}, this pattern gives {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}, the white keys of the piano.",
+    "T5-2": "Each note of the scale is a degree, numbered 1 to 7 from the tonic, the note that names the key. Build the scale with W W H W W W H and count up to the degree you need. In {{D}} major the notes are {{D}} {{E}} {{Fs}} {{G}} {{A}} {{B}} {{Cs}}, so the 6th degree is {{B}}. Each note name is used once, which is why {{Fs}} major ends on {{Es}} and not on {{F}}. Likewise, in {{Gb}} major the 4th degree is spelled {{Cb}}: it is played like {{B}}, but each letter appears only once.",
+    "T5-3": "To spell a major scale, stack the steps one after the other: tonic, then whole step, whole step, half step, and so on, using each note name once. In {{G}} major the notes are {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. The last step back up to the tonic must be a half step: {{Fs}} to {{G}} is one, whereas {{F}} to {{G}} would be a whole step.",
+    "T6-1": "The key signature is the group of sharps or flats written at the start of the staff, and it tells you the key. {{C}} major has none. Going up by perfect 5ths adds one sharp each time: {{G}} has 1, {{D}} 2, {{A}} 3, {{E}} 4, {{B}} 5 and {{Fs}} 6. Going up by perfect 4ths adds one flat each time: {{F}} has 1, {{Bb}} 2, {{Eb}} 3, {{Ab}} 4, {{Db}} 5 and {{Gb}} 6.",
+    "T6-2": "Sharps always come in this order: {{F}} {{C}} {{G}} {{D}} {{A}} {{E}} {{B}}, and flats in the opposite order: {{B}} {{E}} {{A}} {{D}} {{G}} {{C}} {{F}}. With sharps, the key is a half step above the last sharp: with {{Fs}} and {{Cs}}, the last one is {{Cs}}, so the key is {{D}} major. With flats, the key is the second-to-last flat: with {{Bb}} {{Eb}} {{Ab}}, it is {{Eb}} major. One flat ({{Bb}}) is the exception: that is {{F}} major.",
+    "T6-3": "The circle of fifths places the keys on a circle: each step clockwise goes up a perfect 5th and adds one sharp, and each step counter-clockwise goes up a perfect 4th and adds one flat. At the bottom, {{Fs}} major (6 sharps) and {{Gb}} major (6 flats) sound the same with two different names. Neighbouring keys on the circle differ by only one note.",
+    "G5-1": "Strings 4, 3, 2 and 1 are tuned to {{D}}, {{G}}, {{B}} and {{E}}. Count frets from the open string as before: on string 4, {{E}} is at fret 2 and {{F}} at fret 3. Between most natural notes sits a sharp or a flat, so fret 2 on string 1 is {{Fs}}, which is also called {{Gb}}. String 1 has the same notes as string 6, two octaves higher.",
+    "G5-2": "The same note appears in several places on the neck. In the first five frets, {{E}} is on string 6 (fret 0), string 4 (fret 2), string 2 (fret 5) and string 1 (fret 0). To find a note on the next thinner string, go five frets lower. The exception is from string 3 to string 2, where you go only four frets lower.",
+    "G5-3": "Now use everything together: the open strings, the landmarks and the five-fret jump between neighbouring strings (four between strings 3 and 2). Find a note on one string, then look for the same note on the others. Remember that sharps and flats are the frets between the natural notes.",
+    "G6-1": "Take {{A}} on string 6, fret 5: the same fret on string 5 is {{D}}, a perfect 4th (5 half steps). Two frets higher, string 5, fret 7 is {{E}}, a perfect 5th (7 half steps). Two strings up and two frets higher, string 4, fret 7 is {{A}}, an octave. Between strings 3 and 2 these shapes need one fret more, because that pair of strings is a major 3rd apart.",
+    "G6-2": "Count half steps: a major 3rd is 4, a minor 3rd is 3 and a major 2nd is 2. On the same string, just count the frets. Starting from {{A}} on string 6, fret 5, the next string up has the major 3rd {{Cs}} at fret 4 (one fret below the perfect 4th), the minor 3rd {{C}} at fret 3 and the major 2nd {{B}} at fret 2. Between strings 3 and 2 the shapes sit one fret higher: from {{C}} on string 3, fret 5, the major 3rd {{E}} is on string 2, fret 5, the same fret.",
+    "G6-3": "Interval shapes move with the root: slide a shape up or down the neck and the interval stays the same. If a note is not where you expect, count the half steps on the same string. Remember the strings are tuned in perfect 4ths, except for the major 3rd between strings 3 and 2.",
+    "G7-1": "To play a major scale in one position, put the root on string 6 and stay between one fret below the root and three frets above it, on all six strings. For {{G}} major the root is on string 6, fret 3, so you use frets 2 to 6. There you find all seven notes: {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Follow W W H W W W H to check them.",
+    "G7-2": "Learn the pattern as a whole so that you notice a gap. The scale notes are the root, then a whole step, a whole step, a half step, a whole step, a whole step, a whole step and a half step. The two half steps are between degrees 3 and 4 and between degrees 7 and 8. Look at the notes you can see and ask which degree is not there.",
+    "G7-3": "The same pattern works for every major key: only the fret of the root changes. The root on string 6, fret 1 gives {{F}} major, fret 3 gives {{G}} major, fret 5 gives {{A}} major and fret 8 gives {{C}} major. Always check the notes with the steps W W H W W W H.",
+    "G8-1": "Power chords have just two notes: the root and the perfect 5th above it. On the guitar, put the root on string 6 or string 5, then add the 5th on the next string up, two frets higher. Adding the octave of the root, two strings up from the root and two frets higher, makes it fuller. With the root {{A}} on string 6, fret 5, the 5th is {{E}} on string 5, fret 7, and the octave is {{A}} on string 4, fret 7.",
+    "G8-2": "Power chords are named after their root, followed by a 5: {{A}}5, {{C}}5. They have no 3rd, so they are neither major nor minor. To name one, find the lowest note, the root, with what you know about strings 6 and 5. For example, string 5, fret 3 is {{C}}, so the chord is {{C}}5.",
+    "G8-3": "The root is the lowest note of a power chord and it gives the chord its name. When you add the octave, the same note sounds again higher up, so both are roots. Slide the shape on string 6: fret 3 is {{G}}5, fret 5 is {{A}}5 and fret 7 is {{B}}5. Usual fingering: index finger on the root, ring finger on the 5th."
+  },
+  "ex": {
+    "findNote": "Find {{note}} on string {{string}}",
+    "common": {
+      "note": "{{note}}",
+      "halfStep": "Half step",
+      "wholeStep": "Whole step",
+      "neither": "Neither",
+      "yes": "Yes",
+      "no": "No",
+      "beats_one": "{{count}} beat",
+      "beats_other": "{{count}} beats",
+      "halfBeat": "Half a beat",
+      "string": "String {{n}}",
+      "stringFret": "String {{string}}, fret {{fret}}",
+      "fret": "Fret {{n}}",
+      "open": "Open string",
+      "muted": "Muted (not played)",
+      "chord": "{{chord}}",
+      "major": "Major",
+      "minor": "Minor",
+      "interval": "{{interval}}",
+      "semitones_one": "{{count}} half step",
+      "semitones_other": "{{count}} half steps",
+      "sharps_one": "{{count}} sharp",
+      "sharps_other": "{{count}} sharps",
+      "flats_one": "{{count}} flat",
+      "flats_other": "{{count}} flats",
+      "noAccidentals": "No sharps or flats"
+    },
+    "alphabet-next": {
+      "one": "Which letter comes right after {{note}} in the musical alphabet?",
+      "many": "Start on {{note}} and move {{n}} notes forward. Where do you land?"
+    },
+    "sharp-flat": {
+      "up": "Which note is a half step above {{note}}?",
+      "down": "Which note is a half step below {{note}}?"
+    },
+    "enharmonic": {
+      "prompt": "Which note sounds the same as {{note}} but has a different name?"
+    },
+    "step-identify": {
+      "prompt": "How far is it from {{a}} up to {{b}}?"
+    },
+    "step-apply": {
+      "wholeUp": "Which note is a whole step above {{note}}?",
+      "wholeDown": "Which note is a whole step below {{note}}?",
+      "halfUp": "Which note is a half step above {{note}}?",
+      "halfDown": "Which note is a half step below {{note}}?"
+    },
+    "rhythm-beats": {
+      "whole": "How many beats does a whole note last in 4/4?",
+      "half": "How many beats does a half note last in 4/4?",
+      "quarter": "How many beats does a quarter note last in 4/4?",
+      "eighth": "How many beats does an eighth note last in 4/4?"
+    },
+    "rhythm-bar": {
+      "complete": "Is this a complete 4/4 bar?",
+      "count": "How many beats are in this bar?"
+    },
+    "string-name": {
+      "which": "Which string is marked? String 1 is the thinnest.",
+      "tap": "Tap the open {{note}} string."
+    },
+    "fret-count": {
+      "prompt": "Which fret is marked?"
+    },
+    "note-on-string": {
+      "prompt": "Tap {{note}} on string {{string}}."
+    },
+    "name-marked-note": {
+      "prompt": "Which note is marked on string {{string}}, fret {{fret}}?"
+    },
+    "open-chord-name": {
+      "prompt": "Which chord does this diagram show?"
+    },
+    "open-chord-ear": {
+      "name": "Listen. Which chord do you hear?",
+      "quality": "Listen. Is this chord major or minor?"
+    },
+    "tab-read": {
+      "where": "Which string and fret does this tab show?",
+      "note": "Which note does this tab play?"
+    },
+    "diagram-read": {
+      "prompt": "In this {{chord}} chord diagram, what do you play on string {{string}}?"
+    },
+    "interval-semitones": {
+      "prompt": "How many half steps are in this interval: {{interval}}?"
+    },
+    "interval-name": {
+      "prompt": "What is the interval from {{a}} up to {{b}}?"
+    },
+    "interval-above": {
+      "prompt": "Which note is the {{interval}} above {{note}}?"
+    },
+    "interval-ear": {
+      "prompt": "Listen to the two notes. Which interval do you hear?"
+    },
+    "scale-step": {
+      "prompt": "In a major scale, is the step from degree {{from}} to degree {{to}} a whole step or a half step?"
+    },
+    "scale-degree": {
+      "prompt": "Which note is degree {{deg}} of the {{tonic}} major scale?"
+    },
+    "scale-order": {
+      "prompt": "Put the notes of the {{tonic}} major scale in order, starting from {{tonic}}."
+    },
+    "key-sig-count": {
+      "prompt": "How many sharps or flats does {{tonic}} major have?"
+    },
+    "key-from-sig": {
+      "sharps_one": "Which major key has {{count}} sharp?",
+      "sharps_other": "Which major key has {{count}} sharps?",
+      "flats_one": "Which major key has {{count}} flat?",
+      "flats_other": "Which major key has {{count}} flats?",
+      "none": "Which major key has no sharps or flats?"
+    },
+    "note-anywhere": {
+      "prompt": "Tap every {{note}} between fret 0 and fret 5, on all six strings."
+    },
+    "interval-shape": {
+      "prompt": "Tap the {{interval}} above the marked root. Look on the same string and on the next strings toward string 1."
+    },
+    "scale-position": {
+      "prompt": "Build the {{tonic}} major scale in the marked frets: tap each of its seven notes at least once, and nothing else."
+    },
+    "scale-position-missing": {
+      "prompt": "This pattern shows the {{tonic}} major scale, but one note is missing. Tap where the missing note belongs."
+    },
+    "power-build": {
+      "prompt": "Build the {{chord}} power chord: tap its root and its 5th. Adding the octave is fine."
+    },
+    "power-name": {
+      "prompt": "Which power chord is this? The lower note is the root."
+    },
+    "root-find": {
+      "prompt": "This is the {{chord}} power chord. Tap its root."
+    }
+  },
+  "interval": {
+    "P1": "unison",
+    "m2": "minor 2nd",
+    "M2": "major 2nd",
+    "m3": "minor 3rd",
+    "M3": "major 3rd",
+    "P4": "perfect 4th",
+    "TT": "tritone",
+    "P5": "perfect 5th",
+    "m6": "minor 6th",
+    "M6": "major 6th",
+    "m7": "minor 7th",
+    "M7": "major 7th",
+    "P8": "octave"
+  },
+  "chord": {
+    "suffix": {
+      "maj": "",
+      "min": "m",
+      "5": "5"
+    }
+  },
+  "mascot": {
+    "idle": "Plec the guitar pick, waiting",
+    "happy": "Plec the guitar pick, smiling",
+    "encourage": "Plec the guitar pick, cheering you on",
+    "celebrate": "Plec the guitar pick, celebrating",
+    "thinking": "Plec the guitar pick, thinking"
+  },
+  "shell": {
+    "streak_one": "Streak: {{count}} day",
+    "streak_other": "Streak: {{count}} days",
+    "xp_one": "{{count}} XP in total",
+    "xp_other": "{{count}} XP in total",
+    "xpUnit": "XP",
+    "settings": "Settings"
+  },
+  "fretboard": {
+    "cell": "String {{string}}, fret {{fret}}",
+    "label": "Guitar fretboard",
+    "chord": "Chord diagram",
+    "tab": "Guitar tab",
+    "rhythm": "Rhythm",
+    "whole": "whole note",
+    "half": "half note",
+    "quarter": "quarter note",
+    "eighth": "eighth note",
+    "timeSig": "4/4 time"
+  },
+  "screens": {
+    "home": "Home",
+    "onboarding": "Welcome",
+    "placement": "Placement test",
+    "settings": "Settings",
+    "achievements": "Achievements",
+    "about": "About",
+    "backHome": "Back to home"
+  },
+  "skill": {
+    "T1-1": "The musical alphabet",
+    "T1-2": "Sharps and flats",
+    "T1-3": "Two names, one note",
+    "T2-1": "Half steps and whole steps",
+    "T2-2": "Moving by steps",
+    "T2-3": "Steps up and down",
+    "T3-1": "How long is a note?",
+    "T3-2": "Counting a bar",
+    "T3-3": "Bars with eighth notes",
+    "G1-1": "The six strings",
+    "G1-2": "Counting frets",
+    "G1-3": "String and fret",
+    "G2-1": "Naturals on strings 6 and 5",
+    "G2-2": "Name the note",
+    "G2-3": "Strings 6 and 5 review",
+    "G3-1": "Your first open chords",
+    "G3-2": "Major or minor?",
+    "G3-3": "Playing open chords",
+    "G4-1": "Reading tab",
+    "G4-2": "Reading chord diagrams",
+    "G4-3": "Tab and diagrams together",
+    "T4-1": "Counting half steps",
+    "T4-2": "Naming intervals",
+    "T4-3": "Hearing intervals",
+    "T5-1": "The major scale pattern",
+    "T5-2": "Scale degrees",
+    "T5-3": "Building a major scale",
+    "T6-1": "Sharps and flats in a key",
+    "T6-2": "Finding the key",
+    "T6-3": "The circle of fifths",
+    "G5-1": "Strings 4 to 1",
+    "G5-2": "One note, many places",
+    "G5-3": "The whole neck review",
+    "G6-1": "Fourths, fifths and octaves",
+    "G6-2": "Thirds and seconds",
+    "G6-3": "Interval shapes review",
+    "G7-1": "A major scale in one position",
+    "G7-2": "Find the missing note",
+    "G7-3": "Scale position review",
+    "G8-1": "Building power chords",
+    "G8-2": "Naming power chords",
+    "G8-3": "Finding the root"
+  },
+  "placement": {
+    "title": "Placement: {{track}}",
+    "intro": "Answer a few questions and I will find your starting point.",
+    "notSure": "I'm not sure",
+    "progress": "Placement progress",
+    "resultTitle": "Your {{track}} result",
+    "startAt": "You start at: {{unit}}",
+    "allDone": "You've placed out of all level 1–2 units!",
+    "continue": "Continue",
+    "finish": "Finish"
+  },
+  "achievements": {
+    "locked": "Locked",
+    "earnedOn": "Earned {{date}}"
+  },
+  "about": {
+    "purpose": "Theoguit is a playful way to learn guitar theory: notes, intervals, rhythm and the fretboard, in short daily lessons. Everything stays on your device.",
+    "creditsTitle": "Credits",
+    "samples": "Guitar sounds: acoustic guitar samples from <src>tonejs-instruments</src> by Nicholas Brosowsky, licensed under <lic>CC BY 3.0</lic>.",
+    "modified": "The samples were shortened, converted to mono and re-encoded for the web.",
+    "madeWith": "Made with React, TypeScript and Vite, and a lot of love for the guitar.",
+    "version": "Version {{version}}"
+  }
+}

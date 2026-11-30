@@ -1,0 +1,16 @@
+.lesson { display: flex; flex-direction: column; gap: 16px; }
+.lesson__top { display: flex; align-items: center; gap: 12px; }
+.lesson__top .progress { flex: 1; }
+.lesson__close {
+  min-width: 44px; min-height: 44px; font-size: 1.25rem; line-height: 1;
+  border: 0; border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer;
+}
+.lesson__mascot { display: flex; justify-content: center; }
+.lesson__card { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+.end { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+.end__stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.end__stats li { display: flex; justify-content: space-between; gap: 12px; }
+.end__bump { display: inline-block; font-weight: 800; animation: end-bump 700ms ease-out; }
+@keyframes end-bump { from { transform: translateY(8px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.end__learned { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .end__bump { animation: none; } }

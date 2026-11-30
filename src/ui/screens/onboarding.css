@@ -1,0 +1,5 @@
+.onboarding { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.onboarding__choices { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.onboarding__preview { color: var(--c-muted); }
+.placement { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+.placement__top { width: 100%; }

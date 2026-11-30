@@ -1,0 +1,492 @@
+{
+  "app": {
+    "name": "Theoguit"
+  },
+  "onboarding": {
+    "next": "Suivant",
+    "language": {
+      "greeting": "Salut, je suis Plec ! Quelle langue préfères-tu ?",
+      "en": "English",
+      "fr": "Français"
+    },
+    "naming": {
+      "greeting": "Comment nommes-tu tes notes ?",
+      "letter": "Lettres",
+      "solfege": "Solfège",
+      "german": "Allemand",
+      "dutch": "Néerlandais"
+    },
+    "goal": {
+      "greeting": "Combien veux-tu t'entraîner chaque jour ?",
+      "casual": "Tranquille",
+      "regular": "Régulier",
+      "serious": "Sérieux",
+      "xp": "{{xp}} XP par jour"
+    },
+    "level": {
+      "greeting": "On y est presque ! D'où pars-tu ?",
+      "new": "Nouveau en théorie de la guitare ?",
+      "some": "J'en connais un peu",
+      "newHint": "Commence tout au début.",
+      "someHint": "Un petit quiz trouve ton niveau. Tu ne perds jamais ta progression."
+    }
+  },
+  "home": {
+    "review": "Réviser",
+    "reviewCount": "{{count}} compétences à réviser",
+    "nothingToReview": "Rien à réviser — bravo !",
+    "goBackTitle": "À revoir",
+    "goBackHint": "Ces leçons sont encore délicates. Un petit rappel va aider.",
+    "tracks": "Parcours",
+    "track": {
+      "theory": "Théorie",
+      "guitar": "Guitare"
+    },
+    "testOut": "Passer le test",
+    "learnFirst": "Comprends l'idée d'abord → {{unit}}",
+    "locked": "Verrouillé",
+    "start": "Commencer",
+    "goal": "Objectif du jour : {{xp}} / {{goal}} XP",
+    "medal": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or"
+    }
+  },
+  "lesson": {
+    "check": "Vérifier",
+    "continue": "Continuer",
+    "play": "Écouter",
+    "audioFailed": "Impossible de lire le son",
+    "wrong": "Pas tout à fait",
+    "yourAnswer": "Ta réponse",
+    "correctAnswer": "Bonne réponse",
+    "missing": "Manquant : {{notes}}",
+    "praise": {
+      "0": "Bien joué !",
+      "1": "Super !",
+      "2": "Tu l'as eu !",
+      "3": "En plein dans le mille !",
+      "4": "Ça déchire !",
+      "5": "Parfait !"
+    },
+    "start": "Commencer",
+    "close": "Fermer la leçon",
+    "progress": "Progression de la leçon",
+    "quitTitle": "Quitter cette leçon ?",
+    "quitBody": "Ta progression dans cette leçon sera perdue.",
+    "keepGoing": "Continuer",
+    "quit": "Quitter",
+    "notFound": "Cette leçon est introuvable.",
+    "nothingToReview": "Rien à réviser"
+  },
+  "end": {
+    "title": "Leçon terminée !",
+    "xp": "XP gagnés",
+    "xpBreakdown": "{{base}} + {{bonus}} de bonus parfait",
+    "accuracy": "Précision",
+    "streak": "Série",
+    "streakDays_one": "{{count}} jour",
+    "streakDays_other": "{{count}} jours",
+    "newAchievements": "Nouveaux succès",
+    "learned": "Ce que tu as appris",
+    "strengthened": "Compétences renforcées",
+    "medal": {
+      "1": "Médaille de bronze",
+      "2": "Médaille d'argent",
+      "3": "Médaille d'or"
+    },
+    "testoutPassed": "Unité réussie !",
+    "testoutFailed": "Pas cette fois",
+    "home": "Retour à l'accueil",
+    "testoutFailedHint": "Chaque essai te rend plus fort, et rien de ce que tu as appris n'est perdu. Révise les leçons et réessaie quand tu veux."
+  },
+  "settings": {
+    "language": "Langue",
+    "naming": "Noms des notes",
+    "goal": "Objectif quotidien",
+    "theme": "Thème",
+    "themes": {
+      "system": "Comme mon appareil",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "soundTitle": "Effets sonores",
+    "soundHint": "Les sons des bonnes et mauvaises réponses. Les boutons Écouter jouent toujours.",
+    "sound": "Son",
+    "on": "Activé",
+    "off": "Désactivé",
+    "placementTitle": "Niveau",
+    "placement": "Refaire le test de niveau",
+    "placementHint": "Retrouve ton niveau. Ta progression n'est jamais diminuée.",
+    "resetTitle": "Réinitialisation",
+    "reset": "Réinitialiser la progression",
+    "resetHint": "Efface ton XP, ta série et tes leçons sur cet appareil.",
+    "resetConfirmTitle": "Tout réinitialiser ?",
+    "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
+    "resetConfirm": "Oui, tout réinitialiser",
+    "resetCancel": "Garder ma progression"
+  },
+  "achievement": {
+    "first-lesson": {
+      "title": "Premiers pas",
+      "desc": "Termine ta première leçon."
+    },
+    "streak-3": {
+      "title": "Sur la lancée",
+      "desc": "Atteins une série de 3 jours."
+    },
+    "streak-7": {
+      "title": "Guerrier de la semaine",
+      "desc": "Atteins une série de 7 jours."
+    },
+    "xp-100": {
+      "title": "100 XP",
+      "desc": "Gagne 100 XP au total."
+    },
+    "xp-1000": {
+      "title": "1 000 XP",
+      "desc": "Gagne 1 000 XP au total."
+    },
+    "string-6-master": {
+      "title": "Maître de la corde 6",
+      "desc": "Connais chaque note naturelle de la corde 6, cases 0 à 12."
+    },
+    "first-interval-ear": {
+      "title": "Bonne oreille",
+      "desc": "Identifie ton premier intervalle à l'oreille."
+    },
+    "level-1-complete": {
+      "title": "Niveau 1 terminé",
+      "desc": "Termine toutes les leçons de niveau 1 en Théorie et en Guitare."
+    },
+    "placement-done": {
+      "title": "Niveau évalué",
+      "desc": "Passe un test de placement."
+    }
+  },
+  "unit": {
+    "T1": "Noms des notes et octaves",
+    "T2": "Demi-tons et tons",
+    "T3": "Bases du rythme",
+    "G1": "Cordes et cases",
+    "G2": "Notes sur les cordes 6 et 5",
+    "G3": "Accords ouverts",
+    "G4": "Tablature et diagrammes",
+    "T4": "Intervalles",
+    "T5": "La gamme majeure",
+    "T6": "Tonalités et armures",
+    "G5": "Toutes les notes du manche",
+    "G6": "Formes d'intervalles",
+    "G7": "Gamme majeure en une position",
+    "G8": "Accords de puissance et fondamentales"
+  },
+  "card": {
+    "T1-1": "La musique n'utilise que sept noms de notes : {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. Après {{B}}, on recommence à {{C}}, et les mêmes noms reviennent une octave plus haut. Choisis une note et compte vers l'avant pour trouver ses voisines.",
+    "T1-2": "Un dièse (♯) monte une note d'un demi-ton, et un bémol (♭) la descend d'un demi-ton. La plupart des notes ont un dièse ou un bémol entre elles, mais de {{E}} à {{F}} et de {{B}} à {{C}} il n'y a déjà qu'un demi-ton.",
+    "T1-3": "Certaines notes ont deux noms : {{Cs}} et {{Db}} sont exactement le même son, et la même touche de piano. On dit qu'elles sont enharmoniques. Le nom choisi dépend de la tonalité dans laquelle on joue.",
+    "T2-1": "Le plus petit pas en musique est le demi-ton, soit une case sur la guitare. Deux demi-tons font un ton, soit deux cases. Entre {{E}} et {{F}}, ou {{B}} et {{C}}, il n'y a qu'un demi-ton.",
+    "T2-2": "Pour monter d'un ton, avance de deux demi-tons. Pour monter d'un demi-ton, avance d'un seul. N'oublie pas que {{E}} vers {{F}} et {{B}} vers {{C}} ne font qu'un demi-ton, sans dièse entre les deux.",
+    "T2-3": "Tu peux aussi descendre : on compte alors les demi-tons dans l'autre sens. En descendant, on écrit généralement des bémols. Compte les demi-tons un par un et tu ne te perdras pas.",
+    "T3-1": "Le rythme dit combien de temps dure chaque note. À 4/4, une noire dure 1 temps, une blanche 2 temps et une ronde 4 temps. La croche est courte : il en faut deux pour faire un temps.",
+    "T3-2": "La musique est découpée en mesures. À 4/4, chaque mesure contient exactement 4 temps. Additionne les temps de chaque note : si tu arrives à 4, la mesure est complète.",
+    "T3-3": "Une croche vaut un demi-temps, il en faut donc deux pour faire un temps. Additionne-les par paires et continue de compter jusqu'à 4. Prends ton temps, c'est facile une fois les croches regroupées.",
+    "G1-1": "Une guitare a 6 cordes : la corde 1 est la plus fine et la plus aiguë, la corde 6 est la plus épaisse et la plus grave. À l'accordage standard, de la corde 6 à la corde 1, les cordes à vide sont {{E}} {{A}} {{D}} {{G}} {{B}} {{E}}.",
+    "G1-2": "Les frettes sont les barres métalliques le long du manche, et une case est l'espace entre deux frettes. Jouer une corde sans poser de doigt, c'est jouer à vide, ou case 0. On compte les cases à partir du sillet, près des mécaniques : la case 1 est la plus proche. Chaque case vers l'aigu monte le son d'un demi-ton.",
+    "G1-3": "Pour désigner un endroit du manche, on donne la corde et la case, par exemple corde 3, case 2. Appuie juste derrière la frette, pas dessus. Souviens-toi : la corde 1 est la plus fine, et la case 1 est la plus proche du sillet.",
+    "G2-1": "Pars d'une corde à vide et monte case par case. Sur la corde 6, on trouve les notes naturelles {{E}} (à vide), {{F}} (case 1), {{G}} (3), {{A}} (5), {{B}} (7), {{C}} (8), {{D}} (10), puis {{E}} à la case 12. Sur la corde 5, on trouve {{A}} (à vide), {{B}} (2), {{C}} (3), {{D}} (5), {{E}} (7), {{F}} (8), {{G}} (10), puis {{A}} à la case 12. À la case 12, on retrouve la note de la corde à vide, une octave plus haut.",
+    "G2-2": "Pour nommer une note repérée, trouve la note connue la plus proche et compte les cases à partir d'elle. Sur la corde 6, la case 5 est {{A}}, comme la corde 5 à vide. Les cordes à vide peuvent donc t'aider : la case 5 de la corde 5 est {{D}}, comme la corde 4 à vide. N'oublie pas que de {{E}} à {{F}} et de {{B}} à {{C}}, il n'y a qu'une case.",
+    "G2-3": "Il est temps de tout rassembler sur les cordes 6 et 5. Utilise des repères pour aller vite : les cordes à vide, la case 12 (la note à vide qui revient) et les écarts d'une seule case entre {{E}} et {{F}}, et entre {{B}} et {{C}}. Prends ton temps d'abord, puis essaie de répondre un peu plus vite à chaque tour.",
+    "G3-1": "Un accord ouvert utilise des cordes à vide avec quelques notes jouées par les doigts. Le diagramme d'accord montre le manche à la verticale : la ligne de gauche est la corde 6, celle de droite la corde 1. Les accords ouverts courants sont {{C}}, {{A}}, {{G}}, {{E}} et {{D}}, plus les accords mineurs {{A}}m, {{E}}m et {{D}}m.",
+    "G3-2": "Les accords ont deux grandes couleurs. Un accord majeur sonne clair et joyeux, un accord mineur sonne plus sombre et plus sérieux. {{A}} et {{A}}m ne diffèrent que d'un doigt, comme {{E}} et {{E}}m, ou {{D}} et {{D}}m. Écoute l'ambiance pour distinguer majeur et mineur.",
+    "G3-3": "Un X au-dessus d'une corde veut dire qu'on ne la joue pas, un petit rond qu'on la joue à vide. Gratte seulement les cordes indiquées : {{C}} et {{A}} commencent à la corde 5, et {{D}} commence à la corde 4. Appuie près de la frette et laisse chaque corde sonner nettement.",
+    "G4-1": "On appelle tablature, ou tab, un schéma où les six cordes sont six lignes. En haut se trouve la corde 1, la plus fine, et en bas la corde 6. Un chiffre sur une ligne indique la case à appuyer, et 0 veut dire corde à vide. On lit de gauche à droite, comme un texte.",
+    "G4-2": "Un diagramme d'accord montre le manche à la verticale. Les lignes verticales sont les cordes, avec la corde 6 à gauche. Les lignes horizontales sont les frettes, avec le sillet en haut. Chaque point est un doigt, un X une corde étouffée, et un rond une corde à vide.",
+    "G4-3": "Tablature et diagramme d'accord montrent le même manche de deux façons. Une tablature se lit dans le temps, note après note, alors que le diagramme montre d'un coup toutes les notes d'un accord. Ensemble, ils disent exactement où placer tes doigts.",
+    "T4-1": "Un intervalle est la distance entre deux notes, comptée en demi-tons. Sur la guitare, un demi-ton correspond à une case. Voici les intervalles en demi-tons : seconde mineure 1, seconde majeure 2 (un ton), tierce mineure 3, tierce majeure 4, quarte juste 5, triton 6, quinte juste 7. Puis viennent la sixte mineure (8), la sixte majeure (9), la septième mineure (10), la septième majeure (11) et l'octave (12).",
+    "T4-2": "Pour nommer un intervalle, compte les noms de notes pour son numéro et les demi-tons pour sa qualité. De {{C}} à {{E}}, c'est une tierce (trois noms : {{C}} {{D}} {{E}}) de 4 demi-tons, donc une tierce majeure. De {{D}} à {{F}}, c'est aussi une tierce, mais de 3 demi-tons seulement : une tierce mineure. Pour trouver la note au-dessus, compte les demi-tons et vérifie que le nom de la note correspond au numéro de l'intervalle.",
+    "T4-3": "Chaque intervalle a sa propre couleur sonore. Une tierce majeure sonne claire et joyeuse, une tierce mineure sonne plus sombre. Une quinte juste sonne ouverte et stable, et une quarte juste lui ressemble. Une octave ressemble à la même note, en plus aigu, alors que les secondes sonnent serrées et tendues.",
+    "T5-1": "Une gamme majeure compte sept notes et suit toujours le même schéma de tons et de demi-tons : ton, ton, demi-ton, ton, ton, ton, demi-ton. Les deux demi-tons se trouvent entre les degrés 3 et 4, puis 7 et 8. En partant de {{C}}, ce schéma donne {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}, soit les touches blanches du piano.",
+    "T5-2": "Chaque note de la gamme est un degré, numéroté de 1 à 7 à partir de la tonique, la note qui donne son nom à la tonalité. Construis la gamme avec ton, ton, demi-ton, ton, ton, ton, demi-ton, puis compte jusqu'au degré voulu. Dans {{D}} majeur, les notes sont {{D}} {{E}} {{Fs}} {{G}} {{A}} {{B}} {{Cs}}, donc le 6e degré est {{B}}. Chaque nom de note est utilisé une seule fois : c'est pourquoi {{Fs}} majeur se termine par {{Es}} et non par {{F}}. De même, dans {{Gb}} majeur, le 4e degré s'écrit {{Cb}} : il se joue comme {{B}}, mais chaque lettre n'apparaît qu'une fois.",
+    "T5-3": "Pour écrire une gamme majeure, empile les pas les uns après les autres : tonique, puis ton, ton, demi-ton, et ainsi de suite, en utilisant chaque nom de note une seule fois. En {{G}} majeur, les notes sont {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Le dernier pas vers la tonique doit être un demi-ton : de {{Fs}} à {{G}}, c'en est un, alors que de {{F}} à {{G}} ce serait un ton.",
+    "T6-1": "L'armure est l'ensemble des dièses ou des bémols écrits au début de la portée, et elle indique la tonalité. {{C}} majeur n'en a aucun. En montant de quinte juste en quinte juste, on ajoute un dièse à chaque fois : {{G}} en a 1, {{D}} 2, {{A}} 3, {{E}} 4, {{B}} 5 et {{Fs}} 6. En montant de quarte juste en quarte juste, on ajoute un bémol à chaque fois : {{F}} en a 1, {{Bb}} 2, {{Eb}} 3, {{Ab}} 4, {{Db}} 5 et {{Gb}} 6.",
+    "T6-2": "Les dièses arrivent toujours dans cet ordre : {{F}} {{C}} {{G}} {{D}} {{A}} {{E}} {{B}}, et les bémols dans l'ordre inverse : {{B}} {{E}} {{A}} {{D}} {{G}} {{C}} {{F}}. Avec des dièses, la tonalité est un demi-ton au-dessus du dernier dièse : avec {{Fs}} et {{Cs}}, le dernier est {{Cs}}, donc la tonalité est {{D}} majeur. Avec des bémols, la tonalité est l'avant-dernier bémol : avec {{Bb}} {{Eb}} {{Ab}}, c'est {{Eb}} majeur. Un seul bémol ({{Bb}}) fait exception : c'est {{F}} majeur.",
+    "T6-3": "Le cycle des quintes place les tonalités sur un cercle : chaque pas dans le sens horaire monte d'une quinte juste et ajoute un dièse, chaque pas dans le sens inverse monte d'une quarte juste et ajoute un bémol. En bas du cercle, {{Fs}} majeur (6 dièses) et {{Gb}} majeur (6 bémols) sonnent pareil, avec deux noms différents. Deux tonalités voisines sur le cycle ne diffèrent que d'une seule note.",
+    "G5-1": "Les cordes 4, 3, 2 et 1 sont accordées en {{D}}, {{G}}, {{B}} et {{E}}. Compte les cases depuis la corde à vide comme avant : sur la corde 4, {{E}} est à la case 2 et {{F}} à la case 3. Entre la plupart des notes naturelles se trouve un dièse ou un bémol, donc la case 2 de la corde 1 est {{Fs}}, aussi appelée {{Gb}}. Sur la corde 1, on retrouve les mêmes notes que sur la corde 6, deux octaves plus haut.",
+    "G5-2": "Une même note se trouve à plusieurs endroits du manche. Dans les cinq premières cases, {{E}} est sur la corde 6 (case 0), la corde 4 (case 2), la corde 2 (case 5) et la corde 1 (case 0). Pour retrouver une note sur la corde plus fine voisine, descends de cinq cases. L'exception est le passage de la corde 3 à la corde 2, où tu descends de quatre cases seulement.",
+    "G5-3": "Utilise maintenant tout ce que tu sais : les cordes à vide, les repères et le saut de cinq cases entre cordes voisines (quatre entre les cordes 3 et 2). Trouve une note sur une corde, puis cherche la même note sur les autres. Rappelle-toi que les dièses et les bémols sont les cases entre les notes naturelles.",
+    "G6-1": "Prends {{A}} sur la corde 6, case 5 : sur la corde 5, la même case donne {{D}}, une quarte juste (5 demi-tons). Deux cases plus haut, la corde 5, case 7 donne {{E}}, une quinte juste (7 demi-tons). Deux cordes plus haut et deux cases plus loin, la corde 4, case 7 donne {{A}}, une octave. Entre les cordes 3 et 2, ces formes demandent une case de plus, car cette paire de cordes est séparée par une tierce majeure.",
+    "G6-2": "Compte les demi-tons : une tierce majeure fait 4, une tierce mineure 3 et une seconde majeure 2. Sur la même corde, il suffit de compter les cases. Depuis {{A}} sur la corde 6, case 5, la corde suivante donne la tierce majeure {{Cs}} à la case 4 (une case sous la quarte juste), la tierce mineure {{C}} à la case 3 et la seconde majeure {{B}} à la case 2. Entre les cordes 3 et 2, les formes sont une case plus haut : depuis {{C}} sur la corde 3, case 5, la tierce majeure {{E}} est sur la corde 2, case 5.",
+    "G6-3": "Les formes d'intervalles suivent la fondamentale : déplace une forme sur le manche et l'intervalle reste le même. Quand une note n'est pas où tu l'attends, compte les demi-tons sur la même corde. Rappelle-toi que les cordes sont accordées en quartes justes, sauf la tierce majeure entre les cordes 3 et 2.",
+    "G7-1": "Pour jouer une gamme majeure en une position, place la fondamentale sur la corde 6 et reste entre une case sous la fondamentale et trois cases au-dessus, sur les six cordes. Pour {{G}} majeur, la fondamentale est sur la corde 6, case 3 : tu utilises donc les cases 2 à 6. Tu y trouves les sept notes : {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Vérifie avec la suite ton, ton, demi-ton, ton, ton, ton, demi-ton.",
+    "G7-2": "Apprends le motif en entier pour repérer un trou. Les notes de la gamme majeure sont la fondamentale, puis un ton, un ton, un demi-ton, un ton, un ton, un ton et un demi-ton. Les deux demi-tons sont entre les degrés 3 et 4 et entre les degrés 7 et 8. Regarde les notes visibles et demande-toi quel degré manque.",
+    "G7-3": "Le même motif fonctionne pour toutes les gammes majeures : seule la case de la fondamentale change. Avec la fondamentale sur la corde 6, case 1, c'est {{F}} majeur ; case 3, {{G}} majeur ; case 5, {{A}} majeur ; case 8, {{C}} majeur. Vérifie toujours les notes avec la suite ton, ton, demi-ton, ton, ton, ton, demi-ton.",
+    "G8-1": "Un accord de puissance (power chord) n'a que deux notes : la fondamentale et la quinte juste au-dessus. À la guitare, place la fondamentale sur la corde 6 ou la corde 5, puis ajoute la quinte sur la corde voisine plus fine, deux cases plus haut. Ajouter l'octave de la fondamentale, deux cordes plus haut et deux cases plus loin, rend l'accord plus plein. Avec {{A}} sur la corde 6, case 5, la quinte est {{E}} sur la corde 5, case 7, et l'octave est {{A}} sur la corde 4, case 7.",
+    "G8-2": "Un accord de puissance porte le nom de sa fondamentale suivi d'un 5 : {{A}}5, {{C}}5. Il n'a pas de tierce, il n'est donc ni majeur ni mineur. Pour le nommer, trouve la note la plus grave, la fondamentale, grâce à ce que tu sais des cordes 6 et 5. Par exemple, la corde 5, case 3 est {{C}}, donc l'accord est {{C}}5.",
+    "G8-3": "Dans un accord de puissance, la fondamentale est la note la plus grave et elle donne son nom à l'accord. Quand tu ajoutes l'octave, la même note sonne plus haut, donc les deux sont des fondamentales. Fais glisser la forme sur la corde 6 : la case 3 donne {{G}}5, la case 5 donne {{A}}5 et la case 7 donne {{B}}5. Doigté habituel : index sur la fondamentale, annulaire sur la quinte."
+  },
+  "ex": {
+    "findNote": "Trouve {{note}} sur la corde {{string}}",
+    "common": {
+      "note": "{{note}}",
+      "halfStep": "Demi-ton",
+      "wholeStep": "Ton",
+      "neither": "Ni l'un ni l'autre",
+      "yes": "Oui",
+      "no": "Non",
+      "beats_one": "{{count}} temps",
+      "beats_other": "{{count}} temps",
+      "halfBeat": "Un demi-temps",
+      "string": "Corde {{n}}",
+      "stringFret": "Corde {{string}}, case {{fret}}",
+      "fret": "Case {{n}}",
+      "open": "Corde à vide",
+      "muted": "Étouffée (non jouée)",
+      "chord": "{{chord}}",
+      "major": "Majeur",
+      "minor": "Mineur",
+      "interval": "{{interval}}",
+      "semitones_one": "{{count}} demi-ton",
+      "semitones_other": "{{count}} demi-tons",
+      "sharps_one": "{{count}} dièse",
+      "sharps_other": "{{count}} dièses",
+      "flats_one": "{{count}} bémol",
+      "flats_other": "{{count}} bémols",
+      "noAccidentals": "Aucun dièse ni bémol"
+    },
+    "alphabet-next": {
+      "one": "Quelle note vient juste après {{note}} dans l'alphabet musical ?",
+      "many": "Pars de {{note}} et avance de {{n}} notes. Où arrives-tu ?"
+    },
+    "sharp-flat": {
+      "up": "Quelle note est un demi-ton au-dessus de {{note}} ?",
+      "down": "Quelle note est un demi-ton en dessous de {{note}} ?"
+    },
+    "enharmonic": {
+      "prompt": "Quelle note sonne comme {{note}} mais porte un autre nom ?"
+    },
+    "step-identify": {
+      "prompt": "Quelle est la distance de {{a}} vers {{b}}, en montant ?"
+    },
+    "step-apply": {
+      "wholeUp": "Quelle note est un ton au-dessus de {{note}} ?",
+      "wholeDown": "Quelle note est un ton en dessous de {{note}} ?",
+      "halfUp": "Quelle note est un demi-ton au-dessus de {{note}} ?",
+      "halfDown": "Quelle note est un demi-ton en dessous de {{note}} ?"
+    },
+    "rhythm-beats": {
+      "whole": "Combien de temps dure une ronde en 4/4 ?",
+      "half": "Combien de temps dure une blanche en 4/4 ?",
+      "quarter": "Combien de temps dure une noire en 4/4 ?",
+      "eighth": "Combien de temps dure une croche en 4/4 ?"
+    },
+    "rhythm-bar": {
+      "complete": "Cette mesure à 4/4 est-elle complète ?",
+      "count": "Combien de temps compte cette mesure ?"
+    },
+    "string-name": {
+      "which": "Quelle corde est marquée ? La corde 1 est la plus fine.",
+      "tap": "Touche la corde {{note}} à vide."
+    },
+    "fret-count": {
+      "prompt": "Quelle case est marquée ?"
+    },
+    "note-on-string": {
+      "prompt": "Touche {{note}} sur la corde {{string}}."
+    },
+    "name-marked-note": {
+      "prompt": "Quelle note est marquée sur la corde {{string}}, case {{fret}} ?"
+    },
+    "open-chord-name": {
+      "prompt": "Quel accord ce diagramme montre-t-il ?"
+    },
+    "open-chord-ear": {
+      "name": "Écoute. Quel accord entends-tu ?",
+      "quality": "Écoute. Cet accord est-il majeur ou mineur ?"
+    },
+    "tab-read": {
+      "where": "Quelle corde et quelle case cette tablature indique-t-elle ?",
+      "note": "Quelle note cette tablature fait-elle jouer ?"
+    },
+    "diagram-read": {
+      "prompt": "Dans ce diagramme d'accord de {{chord}}, que joue-t-on sur la corde {{string}} ?"
+    },
+    "interval-semitones": {
+      "prompt": "Combien de demi-tons y a-t-il dans cet intervalle : {{interval}} ?"
+    },
+    "interval-name": {
+      "prompt": "Quel est l'intervalle de {{a}} à {{b}}, en montant ?"
+    },
+    "interval-above": {
+      "prompt": "Au-dessus de {{note}}, quelle note forme cet intervalle : {{interval}} ?"
+    },
+    "interval-ear": {
+      "prompt": "Écoute les deux notes. Quel intervalle entends-tu ?"
+    },
+    "scale-step": {
+      "prompt": "Dans une gamme majeure, le pas du degré {{from}} au degré {{to}} est-il un ton ou un demi-ton ?"
+    },
+    "scale-degree": {
+      "prompt": "Quelle note est le degré {{deg}} de la gamme de {{tonic}} majeur ?"
+    },
+    "scale-order": {
+      "prompt": "Remets dans l'ordre les notes de la gamme de {{tonic}} majeur, en partant de {{tonic}}."
+    },
+    "key-sig-count": {
+      "prompt": "Combien de dièses ou de bémols compte {{tonic}} majeur ?"
+    },
+    "key-from-sig": {
+      "sharps_one": "Quelle tonalité majeure a {{count}} dièse ?",
+      "sharps_other": "Quelle tonalité majeure a {{count}} dièses ?",
+      "flats_one": "Quelle tonalité majeure a {{count}} bémol ?",
+      "flats_other": "Quelle tonalité majeure a {{count}} bémols ?",
+      "none": "Quelle tonalité majeure n'a ni dièse ni bémol ?"
+    },
+    "note-anywhere": {
+      "prompt": "Touche chaque {{note}} entre la case 0 et la case 5, sur les six cordes."
+    },
+    "interval-shape": {
+      "prompt": "Touche l'intervalle demandé au-dessus de la fondamentale marquée : {{interval}}. Cherche sur la même corde et sur les cordes suivantes vers la corde 1."
+    },
+    "scale-position": {
+      "prompt": "Construis la gamme de {{tonic}} majeur dans les cases marquées : touche chacune de ses sept notes au moins une fois, et rien d'autre."
+    },
+    "scale-position-missing": {
+      "prompt": "Ce motif montre la gamme de {{tonic}} majeur, mais il manque une note. Touche l'endroit où elle se trouve."
+    },
+    "power-build": {
+      "prompt": "Construis l'accord de puissance {{chord}} : touche sa fondamentale et sa quinte. Ajouter l'octave est permis."
+    },
+    "power-name": {
+      "prompt": "Quel est cet accord de puissance ? La note la plus grave est la fondamentale."
+    },
+    "root-find": {
+      "prompt": "Voici l'accord de puissance {{chord}}. Touche sa fondamentale."
+    }
+  },
+  "interval": {
+    "P1": "unisson",
+    "m2": "seconde mineure",
+    "M2": "seconde majeure",
+    "m3": "tierce mineure",
+    "M3": "tierce majeure",
+    "P4": "quarte juste",
+    "TT": "triton",
+    "P5": "quinte juste",
+    "m6": "sixte mineure",
+    "M6": "sixte majeure",
+    "m7": "septième mineure",
+    "M7": "septième majeure",
+    "P8": "octave"
+  },
+  "chord": {
+    "suffix": {
+      "maj": "",
+      "min": "m",
+      "5": "5"
+    }
+  },
+  "mascot": {
+    "idle": "Plec le médiator, en attente",
+    "happy": "Plec le médiator, tout sourire",
+    "encourage": "Plec le médiator, qui t'encourage",
+    "celebrate": "Plec le médiator, en pleine fête",
+    "thinking": "Plec le médiator, qui réfléchit"
+  },
+  "shell": {
+    "streak_one": "Série : {{count}} jour",
+    "streak_other": "Série : {{count}} jours",
+    "xp_one": "{{count}} XP au total",
+    "xp_other": "{{count}} XP au total",
+    "xpUnit": "XP",
+    "settings": "Réglages"
+  },
+  "fretboard": {
+    "cell": "Corde {{string}}, case {{fret}}",
+    "label": "Manche de guitare",
+    "chord": "Diagramme d'accord",
+    "tab": "Tablature de guitare",
+    "rhythm": "Rythme",
+    "whole": "ronde",
+    "half": "blanche",
+    "quarter": "noire",
+    "eighth": "croche",
+    "timeSig": "mesure à 4/4"
+  },
+  "screens": {
+    "home": "Accueil",
+    "onboarding": "Bienvenue",
+    "placement": "Test de niveau",
+    "settings": "Réglages",
+    "achievements": "Succès",
+    "about": "À propos",
+    "backHome": "Retour à l'accueil"
+  },
+  "skill": {
+    "T1-1": "L'alphabet musical",
+    "T1-2": "Dièses et bémols",
+    "T1-3": "Deux noms, une note",
+    "T2-1": "Demi-tons et tons",
+    "T2-2": "Avancer par tons et demi-tons",
+    "T2-3": "Monter et descendre par tons",
+    "T3-1": "Quelle est la durée d'une note ?",
+    "T3-2": "Compter une mesure",
+    "T3-3": "Mesures avec des croches",
+    "G1-1": "Les six cordes",
+    "G1-2": "Compter les cases",
+    "G1-3": "Corde et case",
+    "G2-1": "Notes naturelles sur les cordes 6 et 5",
+    "G2-2": "Nomme la note",
+    "G2-3": "Révision des cordes 6 et 5",
+    "G3-1": "Tes premiers accords ouverts",
+    "G3-2": "Majeur ou mineur ?",
+    "G3-3": "Jouer les accords ouverts",
+    "G4-1": "Lire une tablature",
+    "G4-2": "Lire un diagramme d'accord",
+    "G4-3": "Tablature et diagrammes ensemble",
+    "T4-1": "Compter les demi-tons",
+    "T4-2": "Nommer les intervalles",
+    "T4-3": "Reconnaître les intervalles à l'oreille",
+    "T5-1": "Le schéma de la gamme majeure",
+    "T5-2": "Les degrés de la gamme",
+    "T5-3": "Construire une gamme majeure",
+    "T6-1": "Dièses et bémols d'une tonalité",
+    "T6-2": "Trouver la tonalité",
+    "T6-3": "Le cycle des quintes",
+    "G5-1": "Cordes 4 à 1",
+    "G5-2": "Une note, plusieurs endroits",
+    "G5-3": "Révision du manche entier",
+    "G6-1": "Quartes, quintes et octaves",
+    "G6-2": "Tierces et secondes",
+    "G6-3": "Révision des formes d'intervalles",
+    "G7-1": "Une gamme majeure en une position",
+    "G7-2": "Trouve la note manquante",
+    "G7-3": "Révision des positions de gamme",
+    "G8-1": "Construire des accords de puissance",
+    "G8-2": "Nommer les accords de puissance",
+    "G8-3": "Trouver la fondamentale"
+  },
+  "placement": {
+    "title": "Placement : {{track}}",
+    "intro": "Réponds à quelques questions et je trouve ton point de départ.",
+    "notSure": "Je ne suis pas sûr",
+    "progress": "Progression du placement",
+    "resultTitle": "Ton résultat : {{track}}",
+    "startAt": "Tu commences à : {{unit}}",
+    "allDone": "Tu as validé toutes les unités des niveaux 1 et 2 !",
+    "continue": "Continuer",
+    "finish": "Terminer"
+  },
+  "achievements": {
+    "locked": "Verrouillé",
+    "earnedOn": "Obtenu le {{date}}"
+  },
+  "about": {
+    "purpose": "Theoguit est une façon ludique d'apprendre la théorie de la guitare : notes, intervalles, rythme et manche, en courtes leçons quotidiennes. Tout reste sur ton appareil.",
+    "creditsTitle": "Crédits",
+    "samples": "Sons de guitare : échantillons de guitare acoustique de <src>tonejs-instruments</src> par Nicholas Brosowsky, sous licence <lic>CC BY 3.0</lic>.",
+    "modified": "Les échantillons ont été raccourcis, convertis en mono et ré-encodés pour le web.",
+    "madeWith": "Fait avec React, TypeScript et Vite, et beaucoup d'amour pour la guitare.",
+    "version": "Version {{version}}"
+  }
+}

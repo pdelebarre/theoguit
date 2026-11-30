@@ -1,0 +1,38 @@
+.fretboard { overflow-x: auto; max-width: 100%; padding: 4px 0; -webkit-overflow-scrolling: touch; }
+.fretboard__inner { position: relative; }
+.fretboard__svg { display: block; position: absolute; inset: 0; pointer-events: none; }
+.fretboard__wood { fill: #e9c99a; stroke: var(--c-border); }
+.fretboard__fret { stroke: var(--c-silver); stroke-width: 2; }
+.fretboard__nut { stroke: var(--c-text); stroke-width: 5; }
+.fretboard__string { stroke: #6b5a45; }
+.fretboard__inlay { fill: rgba(43, 33, 64, 0.25); }
+.fretboard__name { font-size: 11px; fill: #2b2140; opacity: 0.8; }
+.fretboard__ring { fill: none; stroke: var(--c-secondary-dark); stroke-width: 3; stroke-dasharray: 5 3; }
+.fretboard__mark--root rect { fill: var(--c-primary); stroke: #2b2140; stroke-width: 2; }
+.fretboard__mark--note circle { fill: var(--c-secondary); stroke: #2b2140; stroke-width: 2; }
+.fretboard__mark--dot circle { fill: #2b2140; }
+.fretboard__mark--correct circle { fill: var(--c-success); stroke: #2b2140; stroke-width: 2; }
+.fretboard__mark--wrong circle { fill: var(--c-error); stroke: #2b2140; stroke-width: 2; }
+.fretboard__marktext { font-size: 13px; font-weight: 700; fill: #fff; }
+.fretboard__mark--root .fretboard__marktext,
+.fretboard__mark--correct .fretboard__marktext,
+.fretboard__mark--wrong .fretboard__marktext { fill: #2b2140; font-size: 17px; }
+.fretboard__cell {
+  position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fretboard__cell:hover { background: rgba(123, 92, 255, 0.12); }
+.fretboard__cell:focus-visible { outline: 3px solid var(--c-secondary-dark); outline-offset: -3px; background: rgba(123, 92, 255, 0.2); }
+
+.chord, .tabview svg, .rhythm svg { display: block; max-width: 100%; }
+.chord__fret, .chord__string, .tabview__line, .rhythm__staff { stroke: var(--c-text); stroke-width: 1.5; }
+.chord__nut { stroke: var(--c-text); stroke-width: 5; }
+.chord__dot { fill: var(--c-secondary); stroke: var(--c-text); stroke-width: 2; }
+.chord__finger { fill: #fff; font-size: 13px; font-weight: 700; }
+.chord__mute, .chord__open, .chord__base { fill: var(--c-text); font-size: 15px; font-weight: 700; }
+.tabview { overflow-x: auto; }
+.tabview__bg { fill: var(--c-surface); }
+.tabview__fret, .rhythm__sig { fill: var(--c-text); font-size: 15px; font-weight: 700; }
+.rhythm__head { fill: var(--c-text); stroke: var(--c-text); stroke-width: 2; }
+.rhythm__head--hollow { fill: var(--c-surface); }
+.rhythm__stem, .rhythm__flag { stroke: var(--c-text); stroke-width: 2; }

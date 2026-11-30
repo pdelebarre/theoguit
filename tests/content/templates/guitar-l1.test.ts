@@ -1,0 +1,406 @@
+import { describe, it, expect } from 'vitest';
+import { createRng } from '../../../src/content/rng';
+import { TEMPLATES, getTemplate } from '../../../src/content/templates';
+import type { Exercise, Option, Param, Text } from '../../../src/content/types';
+import { OPEN_CHORDS, type FretPos, type Note } from '../../../src/theory';
+import en from '../../../src/locales/en.json';
+import fr from '../../../src/locales/fr.json';
+
+const SEEDS = 200;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+/** Independent tuning table: open-string pitch classes (C=0). */
+const OPEN_PC: Record<number, number> = { 6: 4, 5: 9, 4: 2, 3: 7, 2: 11, 1: 4 };
+const pcAt = (p: FretPos) => mod((OPEN_PC[p.string] as number) + p.fret, 12);
+const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const notePc = (n: Note) => mod((LETTER_PC[n.letter] as number) + n.acc, 12);
+const CHORD_PCS: Record<string, number[]> = {
+  C: [0, 4, 7], A: [9, 1, 4], G: [7, 11, 2], E: [4, 8, 11], D: [2, 6, 9], Am: [9, 0, 4], Em: [4, 7, 11], Dm: [2, 5, 9],
+};
+const CHORD_ROOT: Record<string, string> = { C: 'C', A: 'A', G: 'G', E: 'E', D: 'D', Am: 'A', Em: 'E', Dm: 'D' };
+const CHORD_Q: Record<string, string> = { C: 'maj', A: 'maj', G: 'maj', E: 'maj', D: 'maj', Am: 'min', Em: 'min', Dm: 'min' };
+const PARALLEL: Record<string, string> = { A: 'Am', Am: 'A', E: 'Em', Em: 'E', D: 'Dm', Dm: 'D' };
+
+const lookup = (data: unknown, key: string): unknown => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], data);
+const hasKey = (data: unknown, key: string) => ['', '_one', '_other'].some((s) => typeof lookup(data, key + s) === 'string');
+const run = (id: string, seed: number): Exercise => getTemplate(id).generate(createRng(seed));
+
+function choice(ex: Exercise) {
+  if (ex.type !== 'choice') throw new Error('expected choice');
+  return ex;
+}
+function tap(ex: Exercise) {
+  if (ex.type !== 'fret-tap') throw new Error('expected fret-tap');
+  return ex;
+}
+const noteOf = (o: Option): Note => {
+  if (!('text' in o)) throw new Error('text option expected');
+  return (o.text.params?.note as { note: Note }).note;
+};
+const chordOf = (t: Text): { root: Note; q: string } => (t.params?.chord as { chord: { root: Note; q: string } }).chord;
+const optText = (o: Option): Text => {
+  if (!('text' in o)) throw new Error('text option expected');
+  return o.text;
+};
+const correctText = (ex: Exercise): Text => {
+  const c = choice(ex);
+  return optText(c.options[c.correct] as Option);
+};
+const chordName = (c: { root: Note; q: string }) => `${c.root.letter}${c.q === 'min' ? 'm' : ''}`;
+const voicingName = (v: { frets: (number | null)[] }): string => {
+  const hit = Object.entries(OPEN_CHORDS).find(([, o]) => JSON.stringify(o.frets) === JSON.stringify(v.frets));
+  if (!hit) throw new Error('unknown voicing');
+  return hit[0];
+};
+function allTexts(ex: Exercise): Text[] {
+  const out: Text[] = [ex.prompt.text];
+  if (ex.type === 'choice') for (const o of ex.options) if ('text' in o) out.push(o.text);
+  return out;
+}
+
+const IDS = ['string-name', 'fret-count', 'note-on-string', 'name-marked-note', 'open-chord-name', 'open-chord-ear', 'tab-read', 'diagram-read'];
+const SKILLS: Record<string, string> = {
+  'string-name': 'G1-1',
+  'fret-count': 'G1-2',
+  'note-on-string': 'G2-1',
+  'name-marked-note': 'G2-2',
+  'open-chord-name': 'G3-1',
+  'open-chord-ear': 'G3-2',
+  'tab-read': 'G4-1',
+  'diagram-read': 'G4-2',
+};
+const ITEM_RE: Record<string, RegExp> = {
+  'string-name': /^string-name:[1-6]$/,
+  'fret-count': /^fret-count:(?:[1-9]|1[0-2])$/,
+  'note-on-string': /^note-on-string:[56]:(?:\d|1[0-2])$/,
+  'name-marked-note': /^note-on-string:[56]:(?:\d|1[0-2])$/,
+  'open-chord-name': /^open-chord:(?:C|A|G|E|D|Am|Em|Dm)$/,
+  'open-chord-ear': /^open-chord-ear:(?:C|A|G|E|D|Am|Em|Dm)$/,
+  'tab-read': /^tab-read:[1-6]:(?:\d|1[0-2])$/,
+  'diagram-read': /^diagram-read:(?:C|A|G|E|D|Am|Em|Dm):[1-6]$/,
+};
+
+describe('guitar level 1 templates: common contract', () => {
+  for (const id of IDS) {
+    describe(id, () => {
+      it('is registered with the right skillId, item id and exercise id', () => {
+        expect(TEMPLATES[id]).toBeDefined();
+        for (let s = 0; s < SEEDS; s++) {
+          const ex = run(id, s);
+          expect(ex.skillId).toBe(SKILLS[id]);
+          expect(ex.itemId).toMatch(ITEM_RE[id] as RegExp);
+          expect(ex.id.startsWith(`${id}:${ex.itemId}:`)).toBe(true);
+        }
+      });
+      it('has valid options and existing text keys in en and fr', () => {
+        for (let s = 0; s < SEEDS; s++) {
+          const ex = run(id, s);
+          if (ex.type === 'choice') {
+            const json = ex.options.map((o) => JSON.stringify(o));
+            expect(new Set(json).size).toBe(json.length);
+            expect(json.length).toBeGreaterThanOrEqual(ex.prompt.text.key === 'ex.open-chord-ear.quality' ? 2 : 3);
+            expect(ex.correct).toBeGreaterThanOrEqual(0);
+            expect(ex.correct).toBeLessThan(json.length);
+          }
+          for (const t of allTexts(ex)) {
+            expect(hasKey(en, t.key), `en ${t.key}`).toBe(true);
+            expect(hasKey(fr, t.key), `fr ${t.key}`).toBe(true);
+            for (const v of Object.values(t.params ?? {}) as Param[]) {
+              if (typeof v === 'object' && 'note' in v) expect(v.note.octave).toBeUndefined();
+            }
+          }
+        }
+      });
+    });
+  }
+});
+
+describe('string-name', () => {
+  it('names the marked string, or taps the open string by its note', () => {
+    const styles = new Set<string>();
+    const strings = new Set<number>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('string-name', s);
+      const str = Number(ex.itemId.split(':')[1]);
+      strings.add(str);
+      if (ex.type === 'choice') {
+        styles.add('which');
+        expect(ex.prompt.media).toEqual({ kind: 'fretboard', marks: [{ pos: { string: str, fret: 0 }, label: 'dot' }], fretRange: [0, 5] });
+        expect(correctText(ex).params?.n).toBe(str);
+      } else {
+        styles.add('tap');
+        const t = tap(ex);
+        // only strings with a unique open note: 5, 4, 3, 2
+        expect([2, 3, 4, 5]).toContain(str);
+        expect(notePc((ex.prompt.text.params?.note as { note: Note }).note)).toBe(OPEN_PC[str]);
+        expect(t.accept).toEqual([{ string: str, fret: 0 }]);
+        expect(t.fretRange[0]).toBe(0);
+      }
+    }
+    expect(styles.size).toBe(2);
+    expect(strings.size).toBe(6);
+  });
+});
+
+describe('fret-count', () => {
+  it('names the fret of the marked position', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('fret-count', s);
+      const f = Number(ex.itemId.split(':')[1]);
+      const m = ex.prompt.media;
+      expect(m?.kind).toBe('fretboard');
+      if (m?.kind !== 'fretboard') continue;
+      expect(m.marks).toHaveLength(1);
+      expect(m.marks[0]?.pos.fret).toBe(f);
+      expect(m.marks[0]?.label).toBe('dot');
+      expect(m.fretRange).toEqual([0, 12]);
+      expect(correctText(ex).params?.n).toBe(f);
+      const c = choice(ex);
+      c.options.forEach((o, i) => {
+        const n = optText(o).params?.n as number;
+        expect(n).toBeGreaterThanOrEqual(1);
+        expect(n).toBeLessThanOrEqual(12);
+        if (i !== c.correct) expect(n).not.toBe(f);
+      });
+    }
+  });
+});
+
+describe('note-on-string', () => {
+  it('accepts exactly every fret of the string with the asked pitch class', () => {
+    const seen = new Set<string>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = tap(run('note-on-string', s));
+      const [, str, fret] = ex.itemId.split(':').map(Number) as [number, number, number];
+      expect([5, 6]).toContain(str);
+      const note = (ex.prompt.text.params?.note as { note: Note }).note;
+      expect(note.acc).toBe(0); // naturals only
+      expect(ex.prompt.text.params?.string).toBe(str);
+      const pc = notePc(note);
+      expect(pcAt({ string: str as 5, fret })).toBe(pc);
+      const expected: FretPos[] = [];
+      for (let f = 0; f <= 12; f++) if (pcAt({ string: str as 5, fret: f }) === pc) expected.push({ string: str as 5, fret: f });
+      expect(ex.accept).toEqual(expected);
+      expect(ex.accept.length).toBeGreaterThanOrEqual(1);
+      expect(ex.fretRange).toEqual([0, 12]);
+      expect(ex.strings).toEqual([str]);
+      if (note.letter === 'E' && str === 6) {
+        expect(ex.accept.map((p) => p.fret)).toEqual([0, 12]);
+        seen.add('E6');
+      }
+      if (note.letter === 'A' && str === 5) seen.add('A5');
+    }
+    expect(seen.size).toBe(2);
+  });
+  it('factory builds instances for the upper strings with their own id and skill', async () => {
+    const { noteOnString } = await import('../../../src/content/templates/guitar-l1');
+    const t = noteOnString([1, 2, 3, 4], 'G5-1', 'note-on-string-upper');
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = t.generate(createRng(s));
+      expect(ex.skillId).toBe('G5-1');
+      expect(ex.itemId).toMatch(/^note-on-string:[1-4]:(?:\d|1[0-2])$/);
+      expect(ex.id.startsWith(`note-on-string-upper:${ex.itemId}:`)).toBe(true);
+      const e = tap(ex);
+      const str = Number(ex.itemId.split(':')[1]);
+      const pc = notePc((ex.prompt.text.params?.note as { note: Note }).note);
+      expect(e.accept.every((p) => p.string === str && pcAt(p) === pc)).toBe(true);
+      expect(e.accept.length).toBe(Array.from({ length: 13 }, (_, f) => pcAt({ string: str as 1, fret: f })).filter((x) => x === pc).length);
+    }
+  });
+});
+
+describe('name-marked-note', () => {
+  it('names the marked natural note with neighbouring distractors', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('name-marked-note', s);
+      const [, str, fret] = ex.itemId.split(':').map(Number) as [number, number, number];
+      const m = ex.prompt.media;
+      expect(m).toEqual({ kind: 'fretboard', marks: [{ pos: { string: str, fret }, label: 'dot' }], fretRange: [0, 12] });
+      const pc = pcAt({ string: str as 5, fret });
+      const c = choice(ex);
+      const answer = noteOf(c.options[c.correct] as Option);
+      expect(notePc(answer)).toBe(pc);
+      expect(answer.acc).toBe(0);
+      expect(ex.prompt.text.params).toMatchObject({ string: str, fret });
+      const dists = c.options.filter((_, i) => i !== c.correct).map((o) => mod(notePc(noteOf(o)) - pc, 12));
+      for (const d of dists) expect([1, 2, 10, 11]).toContain(d);
+    }
+  });
+});
+
+describe('open-chord-name', () => {
+  it('shows a voicing and names its chord among four, with the parallel chord when it exists', () => {
+    const seen = new Set<string>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('open-chord-name', s);
+      const name = ex.itemId.split(':')[1] as string;
+      seen.add(name);
+      const m = ex.prompt.media;
+      expect(m?.kind).toBe('chord-diagram');
+      if (m?.kind !== 'chord-diagram') continue;
+      expect(voicingName(m.voicing)).toBe(name);
+      const c = choice(ex);
+      expect(c.options).toHaveLength(4);
+      const ct = chordOf(correctText(ex));
+      expect(chordName(ct)).toBe(name);
+      expect(ct.root.letter).toBe(CHORD_ROOT[name]);
+      expect(ct.q).toBe(CHORD_Q[name]);
+      const names = c.options.map((o) => chordName(chordOf(optText(o))));
+      if (PARALLEL[name]) expect(names).toContain(PARALLEL[name]);
+      // the shown shape really sounds the correct chord: every sounding pitch class belongs to it
+      const sounding = m.voicing.frets.flatMap((f, i) => (f === null ? [] : [pcAt({ string: (6 - i) as 1, fret: f })]));
+      for (const p of sounding) expect(CHORD_PCS[name]).toContain(p);
+    }
+    expect(seen.size).toBe(8);
+  });
+});
+
+describe('open-chord-ear', () => {
+  it('plays the voicing notes and asks the chord name or its quality', () => {
+    const styles = new Set<string>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('open-chord-ear', s);
+      const name = ex.itemId.split(':')[1] as string;
+      const m = ex.prompt.media;
+      expect(m?.kind).toBe('audio');
+      if (m?.kind !== 'audio') continue;
+      expect(m.cue.type).toBe('chord');
+      if (m.cue.type !== 'chord') continue;
+      const pcs = m.cue.notes.map(notePc);
+      const sounding = OPEN_CHORDS[name as 'C'].frets.flatMap((f, i) => (f === null ? [] : [pcAt({ string: (6 - i) as 1, fret: f })]));
+      expect(pcs).toEqual(sounding);
+      const c = choice(ex);
+      styles.add(ex.prompt.text.key);
+      if (ex.prompt.text.key === 'ex.open-chord-ear.name') {
+        expect(c.options).toHaveLength(4);
+        expect(chordName(chordOf(correctText(ex)))).toBe(name);
+        const names = c.options.map((o) => chordName(chordOf(optText(o))));
+        if (PARALLEL[name]) expect(names).toContain(PARALLEL[name]);
+      } else {
+        expect(ex.prompt.text.key).toBe('ex.open-chord-ear.quality');
+        expect(correctText(ex).key).toBe(CHORD_Q[name] === 'min' ? 'ex.common.minor' : 'ex.common.major');
+        expect(c.options.map((o) => optText(o).key).sort()).toEqual(['ex.common.major', 'ex.common.minor']);
+      }
+    }
+    expect(styles.size).toBe(2);
+  });
+});
+
+describe('tab-read', () => {
+  it('reads string and fret, or the note, from a one-note tab', () => {
+    const styles = new Set<string>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('tab-read', s);
+      const [, str, fret] = ex.itemId.split(':').map(Number) as [number, number, number];
+      expect(ex.prompt.media).toEqual({ kind: 'tab', positions: [{ string: str, fret }] });
+      const c = choice(ex);
+      styles.add(ex.prompt.text.key);
+      if (ex.prompt.text.key === 'ex.tab-read.where') {
+        expect(correctText(ex).params).toEqual({ string: str, fret });
+      } else {
+        expect(ex.prompt.text.key).toBe('ex.tab-read.note');
+        expect([5, 6]).toContain(str);
+        const answer = noteOf(c.options[c.correct] as Option);
+        expect(notePc(answer)).toBe(pcAt({ string: str as 5, fret }));
+        expect(answer.acc).toBe(0);
+        c.options.forEach((o, i) => {
+          if (i !== c.correct) expect(notePc(noteOf(o))).not.toBe(notePc(answer));
+        });
+      }
+    }
+    expect(styles.size).toBe(2);
+  });
+});
+
+describe('diagram-read', () => {
+  it('reads the fret (open or muted) for one string of a chord diagram', () => {
+    const answers = new Set<string>();
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('diagram-read', s);
+      const [, name, str] = ex.itemId.split(':') as [string, keyof typeof OPEN_CHORDS, string];
+      const m = ex.prompt.media;
+      expect(m?.kind).toBe('chord-diagram');
+      if (m?.kind !== 'chord-diagram') continue;
+      expect(m.voicing).toEqual(OPEN_CHORDS[name]);
+      expect(chordName(chordOf(ex.prompt.text))).toBe(name);
+      expect(ex.prompt.text.params?.string).toBe(Number(str));
+      const fret = OPEN_CHORDS[name].frets[6 - Number(str)];
+      const t = correctText(ex);
+      if (fret === null) expect(t.key).toBe('ex.common.muted');
+      else if (fret === 0) expect(t.key).toBe('ex.common.open');
+      else {
+        expect(t.key).toBe('ex.common.fret');
+        expect(t.params?.n).toBe(fret);
+      }
+      answers.add(t.key);
+    }
+    expect(answers.size).toBe(3);
+  });
+});
+
+describe('cards, titles and units', () => {
+  const lessons = ['G1', 'G2', 'G3', 'G4'].flatMap((u) => [1, 2, 3].map((n) => `${u}-${n}`));
+  it('exist in en and fr', () => {
+    for (const l of lessons) {
+      for (const data of [en, fr]) {
+        expect(typeof lookup(data, `skill.${l}`), `skill.${l}`).toBe('string');
+        expect(typeof lookup(data, `card.${l}`), `card.${l}`).toBe('string');
+      }
+    }
+    for (const u of ['G1', 'G2', 'G3', 'G4']) {
+      expect(typeof lookup(en, `unit.${u}`)).toBe('string');
+      expect(typeof lookup(fr, `unit.${u}`)).toBe('string');
+    }
+  });
+  it('the French strings use the guitar vocabulary', () => {
+    const values: string[] = [];
+    const walk = (o: unknown): void => {
+      if (typeof o === 'string') values.push(o);
+      else if (o && typeof o === 'object') Object.values(o).forEach(walk);
+    };
+    walk(fr);
+    for (let i = 0; i < values.length; i++) values[i] = (values[i] as string).replace(/\{\{[^}]*\}\}/g, '');
+    const all = values.join('\n');
+    for (const w of ['corde', 'case', 'sillet', 'accord ouvert', 'tablature', "diagramme d'accord", 'majeur', 'mineur']) {
+      expect(all.toLowerCase(), w).toContain(w);
+    }
+    expect(all).not.toMatch(/\bfret\b|\bstring\b/i);
+  });
+});
+
+describe('card G2-1 lists the real natural notes of strings 6 and 5', () => {
+  for (const [name, data] of [['en', en], ['fr', fr]] as const) {
+    it(name, () => {
+      const text = (data.card as Record<string, string>)['G2-1'] as string;
+      expect(text).not.toMatch(/same pattern|même schéma/);
+      const tokens = (text.match(/\{\{[A-G]\}\}/g) ?? []).join('');
+      const s6 = '{{E}}{{F}}{{G}}{{A}}{{B}}{{C}}{{D}}{{E}}';
+      const s5 = '{{A}}{{B}}{{C}}{{D}}{{E}}{{F}}{{G}}{{A}}';
+      expect(tokens).toBe(s6 + s5);
+      expect(text).toContain('{{B}} (2), {{C}} (3), {{D}} (5), {{E}} (7), {{F}} (8), {{G}} (10)');
+    });
+  }
+});
+
+describe('guitar L1 cards use tokens, not literal note names', () => {
+  const ids = ['G1-1', 'G1-2', 'G1-3', 'G2-1', 'G2-2', 'G2-3', 'G3-1', 'G3-2', 'G3-3', 'G4-1', 'G4-2', 'G4-3'];
+  const tokenCards = ['G1-1', 'G2-1', 'G2-2', 'G2-3', 'G3-1', 'G3-2'];
+  for (const [name, data] of [['en', en], ['fr', fr]] as const) {
+    it(`${name}`, () => {
+      for (const id of ids) {
+        const text = (data.card as Record<string, string>)[id] as string;
+        if (tokenCards.includes(id)) expect(text, id).toMatch(/\{\{[A-G][sb]?\}\}/);
+        const stripped = text.replace(/\{\{[^}]*\}\}/g, '');
+        // no standalone letter names (A-G, with optional accidental) and no solfege names
+        expect(stripped, id).not.toMatch(/(?<![\p{L}\d'])[A-G][♯♭#]?(?![\p{L}\d])/u);
+        expect(stripped, id).not.toMatch(/(?<![\p{L}\d'])(?:Do|Ré|Mi|Fa|Sol|La|Si)[♯♭#]?(?![\p{L}\d])/u);
+        // every token written is a real one
+        for (const tok of text.match(/\{\{[^}]*\}\}/g) ?? []) expect(tok).toMatch(/^\{\{[A-G][sb]?\}\}$/);
+      }
+    });
+  }
+  it('mention standard tuning with tokens', () => {
+    for (const data of [en, fr]) {
+      expect((data.card as Record<string, string>)['G1-1']).toContain('{{E}} {{A}} {{D}} {{G}} {{B}} {{E}}');
+    }
+  });
+});
