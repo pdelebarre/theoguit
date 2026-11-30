@@ -1,0 +1,18 @@
+.settings { display: flex; flex-direction: column; gap: 24px; }
+.settings__group { display: flex; flex-direction: column; gap: 12px; border: 0; margin: 0; padding: 0; }
+.settings__group > legend, .settings__group > h2 { font-size: 1.1rem; font-weight: 800; margin: 0 0 4px; padding: 0; }
+.settings__options { display: flex; flex-direction: column; gap: 8px; }
+.settings__hint { color: var(--c-muted); margin: 0; }
+.settings__links { display: flex; gap: 16px; flex-wrap: wrap; }
+.settings__links a, .about a { min-height: 44px; display: inline-flex; align-items: center; color: var(--c-secondary); font-weight: 700; }
+.settings__switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; width: 100%; padding: 12px 16px; font: inherit; color: inherit; background: var(--c-surface); border: 2px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
+.settings__switch[aria-checked="true"] { border-color: var(--c-secondary); }
+.achievements { display: flex; flex-direction: column; gap: 16px; }
+.achievements__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.badge { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 12px; background: var(--c-surface); border: 2px solid var(--c-border); border-radius: var(--radius); height: 100%; }
+.badge--earned { border-color: var(--c-gold); }
+.badge--locked { opacity: 0.75; border-style: dashed; }
+.badge__icon { font-size: 1.75rem; line-height: 1; }
+.badge__title { font-weight: 800; }
+.badge__meta { color: var(--c-muted); font-size: 0.9rem; }
+.about { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }

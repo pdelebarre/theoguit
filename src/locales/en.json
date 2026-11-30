@@ -100,7 +100,31 @@
     "home": "Back to home",
     "testoutFailedHint": "Every try makes you stronger, and nothing you've learned is lost. Practise the lessons and try again whenever you like."
   },
-  "settings": {},
+  "settings": {
+    "language": "Language",
+    "naming": "Note names",
+    "goal": "Daily goal",
+    "theme": "Theme",
+    "themes": {
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "soundTitle": "Sound",
+    "sound": "Sound",
+    "on": "On",
+    "off": "Off",
+    "placementTitle": "Placement",
+    "placement": "Retake placement test",
+    "placementHint": "Find your level again. Your progress is never lowered.",
+    "resetTitle": "Reset",
+    "reset": "Reset progress",
+    "resetHint": "Erase your XP, streak and lessons on this device.",
+    "resetConfirmTitle": "Reset all progress?",
+    "resetConfirmBody": "This erases your XP, streak, lessons and achievements. It cannot be undone.",
+    "resetConfirm": "Yes, reset everything",
+    "resetCancel": "Keep my progress"
+  },
   "achievement": {
     "first-lesson": {
       "title": "First steps",
@@ -450,5 +474,17 @@
     "allDone": "You've placed out of all level 1–2 units!",
     "continue": "Continue",
     "finish": "Finish"
+  },
+  "achievements": {
+    "locked": "Locked",
+    "earnedOn": "Earned {{date}}"
+  },
+  "about": {
+    "purpose": "Theoguit is a playful way to learn guitar theory: notes, intervals, rhythm and the fretboard, in short daily lessons. Everything stays on your device.",
+    "creditsTitle": "Credits",
+    "samples": "Guitar sounds: acoustic guitar samples from <src>tonejs-instruments</src> by Nicholas Brosowsky, licensed under <lic>CC BY 3.0</lic>.",
+    "modified": "The samples were shortened, converted to mono and re-encoded for the web.",
+    "madeWith": "Made with React, TypeScript and Vite, and a lot of love for the guitar.",
+    "version": "Version {{version}}"
   }
 }

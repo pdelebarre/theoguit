@@ -100,7 +100,31 @@
     "home": "Retour à l'accueil",
     "testoutFailedHint": "Chaque essai te rend plus fort, et rien de ce que tu as appris n'est perdu. Révise les leçons et réessaie quand tu veux."
   },
-  "settings": {},
+  "settings": {
+    "language": "Langue",
+    "naming": "Noms des notes",
+    "goal": "Objectif quotidien",
+    "theme": "Thème",
+    "themes": {
+      "system": "Comme mon appareil",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "soundTitle": "Son",
+    "sound": "Son",
+    "on": "Activé",
+    "off": "Désactivé",
+    "placementTitle": "Niveau",
+    "placement": "Refaire le test de niveau",
+    "placementHint": "Retrouve ton niveau. Ta progression n'est jamais diminuée.",
+    "resetTitle": "Réinitialisation",
+    "reset": "Réinitialiser la progression",
+    "resetHint": "Efface ton XP, ta série et tes leçons sur cet appareil.",
+    "resetConfirmTitle": "Tout réinitialiser ?",
+    "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
+    "resetConfirm": "Oui, tout réinitialiser",
+    "resetCancel": "Garder ma progression"
+  },
   "achievement": {
     "first-lesson": {
       "title": "Premiers pas",
@@ -450,5 +474,17 @@
     "allDone": "Tu as validé toutes les unités des niveaux 1 et 2 !",
     "continue": "Continuer",
     "finish": "Terminer"
+  },
+  "achievements": {
+    "locked": "Verrouillé",
+    "earnedOn": "Obtenu le {{date}}"
+  },
+  "about": {
+    "purpose": "Theoguit est une façon ludique d'apprendre la théorie de la guitare : notes, intervalles, rythme et manche, en courtes leçons quotidiennes. Tout reste sur ton appareil.",
+    "creditsTitle": "Crédits",
+    "samples": "Sons de guitare : échantillons de guitare acoustique de <src>tonejs-instruments</src> par Nicholas Brosowsky, sous licence <lic>CC BY 3.0</lic>.",
+    "modified": "Les échantillons ont été raccourcis, convertis en mono et ré-encodés pour le web.",
+    "madeWith": "Fait avec React, TypeScript et Vite, et beaucoup d'amour pour la guitare.",
+    "version": "Version {{version}}"
   }
 }

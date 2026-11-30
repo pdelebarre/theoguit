@@ -8,6 +8,7 @@ import type { NoteNaming } from '../../theory';
 import { useAppStore } from '../../store/appStore';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
+import { Choice } from '../Choice';
 import { Mascot } from '../Mascot';
 import './onboarding.css';
 
@@ -17,15 +18,6 @@ const GOALS = [
   { key: 'regular', xp: 50 },
   { key: 'serious', xp: 100 },
 ] as const;
-
-function Choice({ checked, onSelect, children }: { checked: boolean; onSelect: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" role="radio" aria-checked={checked} className={`choice${checked ? ' choice--on' : ''}`} onClick={onSelect}>
-      <span aria-hidden="true" className="choice__mark">{checked ? '●' : '○'}</span>
-      <span className="choice__body">{children}</span>
-    </button>
-  );
-}
 
 export function OnboardingScreen() {
   const { t, i18n } = useTranslation();

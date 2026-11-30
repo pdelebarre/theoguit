@@ -33,6 +33,7 @@ const progressSchema = z.object({
     dailyGoalXp: z.union([z.literal(20), z.literal(50), z.literal(100)]),
     theme: z.enum(['system', 'light', 'dark']),
     onboarded: z.boolean(),
+    soundOn: z.boolean().default(true),
   }),
   xpTotal: z.number(),
   xpByDay: z.record(dayKey, z.number()),

@@ -41,6 +41,7 @@ export interface ProgressState {
     dailyGoalXp: 20 | 50 | 100;
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
+    soundOn: boolean;
   };
   xpTotal: number;
   xpByDay: Record<DayKey, number>;
@@ -66,6 +67,7 @@ export function initialState(locale: Locale): ProgressState {
       dailyGoalXp: 50,
       theme: 'system',
       onboarded: false,
+      soundOn: true,
     },
     xpTotal: 0,
     xpByDay: {},

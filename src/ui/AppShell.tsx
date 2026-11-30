@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { useAudio } from '../audio/engine';
 import { NoteContextProvider } from '../i18n';
 import { localDay } from '../game/progress';
 import { streakStatus } from '../game/streak';
@@ -29,12 +31,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const settings = useAppStore((s) => s.progress.settings);
   const xpTotal = useAppStore((s) => s.progress.xpTotal);
   const streak = useAppStore((s) => s.progress.streak);
-  const { locale, naming, theme } = settings;
+  const { locale, naming, theme, soundOn } = settings;
+  const audio = useAudio();
   const streakNow = streakStatus(streak, localDay(new Date())).current;
 
   useEffect(() => {
     if (i18n.language !== locale) void i18n.changeLanguage(locale);
   }, [locale]);
+
+  useEffect(() => {
+    audio.setMuted(!soundOn);
+  }, [audio, soundOn]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -56,9 +63,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="sr-only">{t('shell.xp', { count: xpTotal })}</span>
           </span>
           <span className="topbar__spacer" />
-          <a className="topbar__link" href="/settings" aria-label={t('shell.settings')}>
+          <Link className="topbar__link" to="/settings" aria-label={t('shell.settings')}>
             <Gear />
-          </a>
+          </Link>
         </header>
         <main className="shell__main">{children}</main>
       </div>

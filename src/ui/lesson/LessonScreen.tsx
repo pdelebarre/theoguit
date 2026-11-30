@@ -8,6 +8,7 @@ import { noteTokens } from '../../i18n/noteTokens';
 import { useNoteFormatter } from '../../i18n/useNoteFormatter';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
+import { ConfirmDialog } from '../ConfirmDialog';
 import { ExerciseView } from '../exercises/ExerciseView';
 import type { Feedback } from '../exercises/FeedbackPanel';
 import { Mascot, type MascotMood } from '../Mascot';
@@ -23,20 +24,6 @@ export interface LessonScreenProps {
   unitId?: string;
   /** i18n key of the explanation card shown before the first exercise. */
   cardKey?: string;
-}
-
-function ConfirmQuit({ onKeep, onQuit }: { onKeep: () => void; onQuit: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="dialog-backdrop">
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="quit-title">
-        <h2 id="quit-title">{t('lesson.quitTitle')}</h2>
-        <p>{t('lesson.quitBody')}</p>
-        <Button size="lg" onClick={onKeep} autoFocus>{t('lesson.keepGoing')}</Button>
-        <Button size="lg" variant="secondary" onClick={onQuit}>{t('lesson.quit')}</Button>
-      </div>
-    </div>
-  );
 }
 
 export function LessonScreen({ lessonId, exercises, mode, unitId, cardKey }: LessonScreenProps) {
@@ -130,7 +117,16 @@ export function LessonScreen({ lessonId, exercises, mode, unitId, cardKey }: Les
       ) : (
         <Button size="lg" onClick={finish}>{t('lesson.continue')}</Button>
       )}
-      {confirming && <ConfirmQuit onKeep={() => setConfirming(false)} onQuit={() => navigate('/')} />}
+      {confirming && (
+        <ConfirmDialog
+          title={t('lesson.quitTitle')}
+          body={t('lesson.quitBody')}
+          cancelLabel={t('lesson.keepGoing')}
+          confirmLabel={t('lesson.quit')}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => navigate('/')}
+        />
+      )}
     </div>
   );
 }
