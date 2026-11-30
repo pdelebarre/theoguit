@@ -4,7 +4,23 @@
   },
   "onboarding": {},
   "home": {},
-  "lesson": {},
+  "lesson": {
+    "check": "Vérifier",
+    "continue": "Continuer",
+    "play": "Écouter",
+    "wrong": "Pas tout à fait",
+    "yourAnswer": "Ta réponse",
+    "correctAnswer": "Bonne réponse",
+    "missing": "Manquant : {{notes}}",
+    "praise": {
+      "0": "Bien joué !",
+      "1": "Super !",
+      "2": "Tu l'as eu !",
+      "3": "En plein dans le mille !",
+      "4": "Ça déchire !",
+      "5": "Parfait !"
+    }
+  },
   "end": {},
   "settings": {},
   "achievement": {

@@ -4,7 +4,23 @@
   },
   "onboarding": {},
   "home": {},
-  "lesson": {},
+  "lesson": {
+    "check": "Check",
+    "continue": "Continue",
+    "play": "Play",
+    "wrong": "Not quite",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "missing": "Missing: {{notes}}",
+    "praise": {
+      "0": "Nice!",
+      "1": "Great job!",
+      "2": "You nailed it!",
+      "3": "Spot on!",
+      "4": "Rock on!",
+      "5": "Perfect!"
+    }
+  },
   "end": {},
   "settings": {},
   "achievement": {
