@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAppStore } from './store/appStore';
 import { AppShell } from './ui/AppShell';
 import { EndScreen } from './ui/lesson/EndScreen';
 import { LessonRoute, ReviewRoute, TestOutRoute } from './ui/lesson/LessonRoutes';
@@ -9,7 +10,15 @@ import { OnboardingScreen } from './ui/screens/OnboardingScreen';
 import { PlacementScreen } from './ui/screens/PlacementScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 
+/** Users who have not finished onboarding are sent to /onboarding (placement is part of onboarding). */
+function needsOnboarding(onboarded: boolean, pathname: string): boolean {
+  return !onboarded && pathname !== '/onboarding' && !pathname.startsWith('/placement/');
+}
+
 export function AppRoutes() {
+  const onboarded = useAppStore((s) => s.progress.settings.onboarded);
+  const { pathname } = useLocation();
+  if (needsOnboarding(onboarded, pathname)) return <Navigate to="/onboarding" replace />;
   return (
     <AppShell>
       <Routes>

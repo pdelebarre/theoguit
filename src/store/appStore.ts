@@ -6,6 +6,7 @@ import { newAchievements } from '../game/achievements';
 import { applyReview, completeLesson, recordItem } from '../game/mastery';
 import { initialState, localDay } from '../game/progress';
 import type { DayKey, ProgressState } from '../game/progress';
+import { detectLocale } from '../i18n';
 import { addXp, lessonXp } from '../game/xp';
 import { LocalProgressStore } from './progressStore';
 import type { ProgressStore } from './progressStore';
@@ -42,9 +43,18 @@ function completeLessons(p: ProgressState, lessonIds: string[], today: DayKey): 
   return { ...p, skills };
 }
 
-function detectLocale(): 'en' | 'fr' {
+/** Record achievements newly earned by `next` (relative to `prev`). */
+function withAchievements(prev: ProgressState, next: ProgressState, all: Unit[], today: DayKey): ProgressState {
+  const earned = newAchievements(prev, next, all, today);
+  if (earned.length === 0) return next;
+  const achievements = { ...next.achievements };
+  for (const id of earned) achievements[id] = today;
+  return { ...next, achievements };
+}
+
+function initialLocale(): 'en' | 'fr' {
   try {
-    return navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    return detectLocale(navigator.languages?.length ? navigator.languages : [navigator.language]);
   } catch {
     return 'en';
   }
@@ -55,7 +65,7 @@ export function createAppStore(
   now: () => Date,
   units: () => Unit[],
 ): StoreApi<AppState> {
-  const initial = store.load() ?? initialState(detectLocale());
+  const initial = store.load() ?? initialState(initialLocale());
 
   return createStore<AppState>((set, get) => {
     const commit = (progress: ProgressState) => {
@@ -136,22 +146,23 @@ export function createAppStore(
 
       applyPlacement(track, unitsPassed) {
         const today = localDay(now());
-        const cur = get().progress;
+        const prev = get().progress;
+        const passed = Math.max(0, unitsPassed);
         const ids = units()
           .filter((u) => u.track === track)
-          .slice(0, Math.max(0, unitsPassed))
+          .slice(0, passed)
           .flatMap((u) => u.lessons.map((l) => l.id));
-        const next = completeLessons(cur, ids, today);
-        commit({ ...next, placement: { ...next.placement, [track]: unitsPassed } });
+        const done = completeLessons(prev, ids, today);
+        const placement = { ...done.placement, [track]: Math.max(prev.placement[track] ?? 0, passed) };
+        commit(withAchievements(prev, { ...done, placement }, units(), today));
       },
 
       markTestOut(unitId) {
         const today = localDay(now());
         const unit = units().find((u) => u.id === unitId);
         if (!unit) return;
-        commit(
-          completeLessons(get().progress, unit.lessons.map((l) => l.id), today),
-        );
+        const prev = get().progress;
+        commit(withAchievements(prev, completeLessons(prev, unit.lessons.map((l) => l.id), today), units(), today));
       },
 
       resetProgress() {

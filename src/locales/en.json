@@ -2,7 +2,35 @@
   "app": {
     "name": "Theoguit"
   },
-  "onboarding": {},
+  "onboarding": {
+    "next": "Next",
+    "language": {
+      "greeting": "Hi, I'm Plec! Which language do you prefer?",
+      "en": "English",
+      "fr": "Français"
+    },
+    "naming": {
+      "greeting": "How do you name your notes?",
+      "letter": "Letters",
+      "solfege": "Solfège",
+      "german": "German",
+      "dutch": "Dutch"
+    },
+    "goal": {
+      "greeting": "How much do you want to practise each day?",
+      "casual": "Casual",
+      "regular": "Regular",
+      "serious": "Serious",
+      "xp": "{{xp}} XP a day"
+    },
+    "level": {
+      "greeting": "Nearly there! Where are you starting from?",
+      "new": "New to guitar theory?",
+      "some": "I know some stuff",
+      "newHint": "Start from the very beginning.",
+      "someHint": "A short quiz finds your level. You never lose progress."
+    }
+  },
   "home": {
     "review": "Review",
     "reviewCount": "{{count}} skills to review",
@@ -69,7 +97,8 @@
     },
     "testoutPassed": "Unit passed!",
     "testoutFailed": "Not this time",
-    "home": "Back to home"
+    "home": "Back to home",
+    "testoutFailedHint": "Every try makes you stronger, and nothing you've learned is lost. Practise the lessons and try again whenever you like."
   },
   "settings": {},
   "achievement": {
@@ -410,5 +439,16 @@
     "G8-1": "Building power chords",
     "G8-2": "Naming power chords",
     "G8-3": "Finding the root"
+  },
+  "placement": {
+    "title": "Placement: {{track}}",
+    "intro": "Answer a few questions and I will find your starting point.",
+    "notSure": "I'm not sure",
+    "progress": "Placement progress",
+    "resultTitle": "Your {{track}} result",
+    "startAt": "You start at: {{unit}}",
+    "allDone": "You've placed out of all level 1–2 units!",
+    "continue": "Continue",
+    "finish": "Finish"
   }
 }

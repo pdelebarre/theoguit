@@ -2,7 +2,35 @@
   "app": {
     "name": "Theoguit"
   },
-  "onboarding": {},
+  "onboarding": {
+    "next": "Suivant",
+    "language": {
+      "greeting": "Salut, je suis Plec ! Quelle langue préfères-tu ?",
+      "en": "English",
+      "fr": "Français"
+    },
+    "naming": {
+      "greeting": "Comment nommes-tu tes notes ?",
+      "letter": "Lettres",
+      "solfege": "Solfège",
+      "german": "Allemand",
+      "dutch": "Néerlandais"
+    },
+    "goal": {
+      "greeting": "Combien veux-tu t'entraîner chaque jour ?",
+      "casual": "Tranquille",
+      "regular": "Régulier",
+      "serious": "Sérieux",
+      "xp": "{{xp}} XP par jour"
+    },
+    "level": {
+      "greeting": "On y est presque ! D'où pars-tu ?",
+      "new": "Nouveau en théorie de la guitare ?",
+      "some": "J'en connais un peu",
+      "newHint": "Commence tout au début.",
+      "someHint": "Un petit quiz trouve ton niveau. Tu ne perds jamais ta progression."
+    }
+  },
   "home": {
     "review": "Réviser",
     "reviewCount": "{{count}} compétences à réviser",
@@ -69,7 +97,8 @@
     },
     "testoutPassed": "Unité réussie !",
     "testoutFailed": "Pas cette fois",
-    "home": "Retour à l'accueil"
+    "home": "Retour à l'accueil",
+    "testoutFailedHint": "Chaque essai te rend plus fort, et rien de ce que tu as appris n'est perdu. Révise les leçons et réessaie quand tu veux."
   },
   "settings": {},
   "achievement": {
@@ -410,5 +439,16 @@
     "G8-1": "Construire des accords de puissance",
     "G8-2": "Nommer les accords de puissance",
     "G8-3": "Trouver la fondamentale"
+  },
+  "placement": {
+    "title": "Placement : {{track}}",
+    "intro": "Réponds à quelques questions et je trouve ton point de départ.",
+    "notSure": "Je ne suis pas sûr",
+    "progress": "Progression du placement",
+    "resultTitle": "Ton résultat : {{track}}",
+    "startAt": "Tu commences à : {{unit}}",
+    "allDone": "Tu as validé toutes les unités des niveaux 1 et 2 !",
+    "continue": "Continuer",
+    "finish": "Terminer"
   }
 }

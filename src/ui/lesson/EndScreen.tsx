@@ -38,6 +38,7 @@ export function EndScreen() {
           ? passed ? t('end.testoutPassed') : t('end.testoutFailed')
           : t('end.title')}
       </h1>
+      {passed === false && <p>{t('end.testoutFailedHint')}</p>}
       <ul className="end__stats">
         {done.mode !== 'testout' && (
           <li>

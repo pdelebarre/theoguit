@@ -139,3 +139,36 @@ describe('features', () => {
     expect(Object.values(FEATURES).every((t) => t === 'free')).toBe(true);
   });
 });
+
+describe('appStore placement and test-out (Task 23)', () => {
+  it('applyPlacement keeps the higher of previous and new result, never lowers', () => {
+    const { store } = mk();
+    store.getState().applyPlacement('theory', 2);
+    expect(store.getState().progress.placement.theory).toBe(2);
+    store.getState().applyPlacement('theory', 1);
+    expect(store.getState().progress.placement.theory).toBe(2);
+    store.getState().applyPlacement('theory', 5);
+    expect(store.getState().progress.placement.theory).toBe(5);
+    store.getState().applyPlacement('guitar', -3);
+    expect(store.getState().progress.placement.guitar).toBe(0);
+  });
+
+  it('applyPlacement marks passed units learned and awards placement-done', () => {
+    const { store, mem } = mk();
+    store.getState().applyPlacement('theory', 1);
+    const p = store.getState().progress;
+    expect(p.skills['u1-a']?.level).toBe(1);
+    expect(p.skills['u1-b']?.level).toBe(1);
+    expect(p.skills['u2-a']).toBeUndefined();
+    expect(p.achievements['placement-done']).toBe(DAY);
+    expect(mem.saved).toEqual(p);
+  });
+
+  it('markTestOut records achievements', () => {
+    const { store } = mk();
+    store.getState().markTestOut('u1');
+    const p = store.getState().progress;
+    expect(p.skills['u1-a']?.level).toBe(1);
+    expect(p.achievements['first-lesson']).toBe(DAY);
+  });
+});
