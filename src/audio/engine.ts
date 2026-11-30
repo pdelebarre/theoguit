@@ -71,7 +71,10 @@ export function createToneEngine(): AudioEngine {
   }
 
   function ensure(): Promise<Started | null> {
-    starting ??= boot();
+    starting ??= boot().then((r) => {
+      if (!r) starting = null; // allow a retry on the next user gesture
+      return r;
+    });
     return starting;
   }
 

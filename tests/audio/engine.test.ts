@@ -49,6 +49,14 @@ describe('tone engine', () => {
     expect(h.sampler.triggerAttackRelease).not.toHaveBeenCalled();
   });
 
+  it('retries starting after a failure', async () => {
+    h.start.mockRejectedValueOnce(new Error('blocked'));
+    const e = createToneEngine();
+    expect(await e.ensureStarted()).toBe(false);
+    expect(await e.ensureStarted()).toBe(true);
+    expect(h.start).toHaveBeenCalledTimes(2);
+  });
+
   it('plays a single note at the right frequency', async () => {
     const e = createToneEngine();
     await e.play({ type: 'note', note: n('A', 0, 4) });
@@ -80,6 +88,7 @@ describe('tone engine', () => {
 
   it('muted engine does not call the sampler or sfx synth', async () => {
     const e = createToneEngine();
+    await e.ensureStarted();
     e.setMuted(true);
     await e.play({ type: 'note', note: n('C', 0, 4) });
     e.sfx('correct');
