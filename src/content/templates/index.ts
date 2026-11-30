@@ -1,4 +1,5 @@
 import type { Template } from '../types';
+import { THEORY_L1_TEMPLATES } from './theory-l1';
 
 /** Registry of exercise templates; content tasks add to it via registerTemplates. */
 export const TEMPLATES: Record<string, Template> = {};
@@ -15,3 +16,6 @@ export function getTemplate(id: string): Template {
   if (!t) throw new Error(`Unknown template: ${id}`);
   return t;
 }
+
+// Content tasks append their template sets here.
+registerTemplates(THEORY_L1_TEMPLATES);
