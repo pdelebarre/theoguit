@@ -46,6 +46,15 @@ describe('HomeScreen', () => {
     expect(screen.getByLabelText('Gold')).toBeInTheDocument();
   });
 
+  it('a decayed lesson fades its disc only; the title keeps full contrast', () => {
+    setProgress({ skills: { 'T1-1': { level: 1, lastPracticed: longAgo, intervalDays: 1, lowReviews: 0 } } });
+    renderHome();
+    const link = screen.getByRole('link', { name: /The musical alphabet/ });
+    expect(link.style.opacity).toBe('');
+    expect((link.querySelector('.node__title') as HTMLElement).style.opacity).toBe('');
+    expect(Number((link.querySelector('.node__disc') as HTMLElement).style.opacity)).toBeCloseTo(0.3, 5);
+  });
+
   it('review button disabled with message when nothing decayed', () => {
     renderHome();
     expect(screen.getByText('Nothing to review — nice!')).toBeInTheDocument();

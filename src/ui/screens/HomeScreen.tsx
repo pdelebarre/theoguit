@@ -198,12 +198,12 @@ export function HomeScreen() {
                   }
                   return (
                     <li key={lesson.id} className={cls} data-status={status}>
-                      <Link
-                        to={`/lesson/${lesson.id}`}
-                        className="node__link"
-                        style={status === 'done' && skill ? { opacity: strength(skill, today) } : undefined}
-                      >
-                        <span className="node__disc">{level ? <Medal level={level} /> : <span className="node__star" aria-hidden="true">★</span>}</span>
+                      <Link to={`/lesson/${lesson.id}`} className="node__link">
+                        {/* Fade only the disc: the title must keep its text contrast. */}
+                        <span
+                          className="node__disc"
+                          style={status === 'done' && skill ? { opacity: strength(skill, today) } : undefined}
+                        >{level ? <Medal level={level} /> : <span className="node__star" aria-hidden="true">★</span>}</span>
                         <span className="node__title">{title}</span>
                         {isNext && <span className="node__start">{t('home.start')}</span>}
                       </Link>
