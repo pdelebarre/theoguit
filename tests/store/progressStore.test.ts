@@ -16,6 +16,18 @@ describe('LocalProgressStore', () => {
     expect(store.load()).toEqual(s);
   });
 
+  it('loads a legacy save without soundOn, defaulting it to true', () => {
+    const legacy = initialState('fr');
+    legacy.xpTotal = 77;
+    legacy.settings.naming = 'german';
+    const { soundOn: _omit, ...settings } = legacy.settings;
+    void _omit;
+    localStorage.setItem(KEY, JSON.stringify({ ...legacy, settings }));
+    const loaded = new LocalProgressStore().load();
+    expect(loaded).toEqual({ ...legacy, settings: { ...settings, soundOn: true } });
+    expect(corruptKeys()).toHaveLength(0);
+  });
+
   it('returns null when empty', () => {
     expect(new LocalProgressStore().load()).toBeNull();
   });
