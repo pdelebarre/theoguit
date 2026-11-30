@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { noteAt } from '../../theory';
-import type { FretPos } from '../../theory';
 import { useAudio } from '../../audio/engine';
-import { useNoteFormatter, useText } from '../../i18n';
+import { useText } from '../../i18n';
 import type { Media, Option, Prompt } from '../../content/types';
 import { Button } from '../Button';
-import { Fretboard, type FretMark } from '../fretboard/Fretboard';
+import { Fretboard } from '../fretboard/Fretboard';
+import { useMediaMarks } from './fretMarks';
 import { ChordDiagram } from '../fretboard/ChordDiagram';
 import { TabView } from '../fretboard/TabView';
 import { RhythmView } from '../fretboard/RhythmView';
@@ -26,11 +25,7 @@ function AudioPlay({ cue }: { cue: Extract<Media, { kind: 'audio' }>['cue'] }) {
 }
 
 function MediaFretboard({ media }: { media: Extract<Media, { kind: 'fretboard' }> }) {
-  const fmt = useNoteFormatter();
-  const marks: FretMark[] = media.marks.map((m: { pos: FretPos; label?: 'note' | 'root' | 'dot' }) => {
-    const style = m.label ?? 'note';
-    return { pos: m.pos, style, label: style === 'dot' ? '' : fmt(noteAt(m.pos)) };
-  });
+  const marks = useMediaMarks(media);
   return <Fretboard fretRange={media.fretRange} marks={marks} />;
 }
 
@@ -55,12 +50,13 @@ export function OptionContent({ option }: { option: Option }) {
   return 'text' in option ? <>{text(option.text)}</> : <MediaView media={option.media} />;
 }
 
-export function PromptView({ prompt }: { prompt: Prompt }) {
+/** `hideMedia`: the media is drawn elsewhere (a fretboard prompt shown on the answer board). */
+export function PromptView({ prompt, hideMedia = false }: { prompt: Prompt; hideMedia?: boolean }) {
   const text = useText();
   return (
     <div className="prompt">
       <h2 className="prompt__text">{text(prompt.text)}</h2>
-      {prompt.media && (
+      {prompt.media && !hideMedia && (
         <div className="prompt__media">
           <MediaView media={prompt.media} />
         </div>

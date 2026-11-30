@@ -4,6 +4,8 @@ import { initI18n, NoteContextProvider } from '../../../src/i18n';
 import { AudioProvider, createSilentEngine } from '../../../src/audio/engine';
 import { ExerciseView } from '../../../src/ui/exercises/ExerciseView';
 import type { Exercise } from '../../../src/content/types';
+import { getTemplate } from '../../../src/content/templates';
+import { createRng } from '../../../src/content/rng';
 
 beforeAll(async () => {
   await initI18n('en');
@@ -152,5 +154,45 @@ describe('feedback panel', () => {
     );
     expect(screen.getByRole('status')).toHaveAttribute('data-correct', 'false');
     expect(screen.getAllByText('perfect 5th').length).toBeGreaterThan(1);
+  });
+});
+
+describe('fretboard prompts on fret answers (I1, I4)', () => {
+  const gen = (templateId: string, pred: (e: Exercise) => boolean = () => true): Exercise => {
+    for (let seed = 0; seed < 500; seed++) {
+      const e = getTemplate(templateId).generate(createRng(seed));
+      if (pred(e)) return e;
+    }
+    throw new Error(`no exercise for ${templateId}`);
+  };
+
+  it.each(['interval-shape', 'root-find', 'scale-position-missing', 'scale-position'])(
+    '%s renders a single fretboard that shows the prompt marks',
+    (templateId) => {
+      const ex = gen(templateId);
+      const media = ex.prompt.media;
+      if (media?.kind !== 'fretboard') throw new Error('expected fretboard media');
+      const { container } = render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} />);
+      expect(container.querySelectorAll('.fretboard')).toHaveLength(1);
+      expect(container.querySelectorAll('.fretboard__mark')).toHaveLength(media.marks.length);
+      // The single board is the answer board: its cells are tappable.
+      const p = media.marks[0]!.pos;
+      expect(cell(p.string, p.fret)).toBeInTheDocument();
+    },
+  );
+
+  it('Bb major scale-position root mark is spelled B♭, not A#', () => {
+    const ex = gen('scale-position', (e) => e.itemId === 'scale-position:Bb');
+    const { container } = render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} />);
+    const root = container.querySelector('.fretboard__mark--root');
+    expect(root?.textContent).toBe('B♭');
+  });
+
+  it('Bb major scale-position-missing root marks are spelled B♭', () => {
+    const ex = gen('scale-position-missing', (e) => e.itemId.startsWith('scale-position-missing:Bb:'));
+    const { container } = render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} />);
+    const roots = [...container.querySelectorAll('.fretboard__mark--root')];
+    expect(roots.length).toBeGreaterThan(0);
+    for (const r of roots) expect(r.textContent).toBe('B♭');
   });
 });

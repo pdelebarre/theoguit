@@ -16,8 +16,11 @@ export type AudioCue =
   | { type: 'notes-seq'; notes: Note[] }
   | { type: 'chord'; notes: Note[] };
 
+/** A mark on a prompt fretboard; `note` (when given) is the spelling used for its label. */
+export interface FretboardMediaMark { pos: FretPos; label?: 'note' | 'root' | 'dot'; note?: Note }
+
 export type Media =
-  | { kind: 'fretboard'; marks: { pos: FretPos; label?: 'note' | 'root' | 'dot' }[]; fretRange: [number, number] }
+  | { kind: 'fretboard'; marks: FretboardMediaMark[]; fretRange: [number, number] }
   | { kind: 'chord-diagram'; voicing: Voicing }
   | { kind: 'tab'; positions: FretPos[] }
   | { kind: 'audio'; cue: AudioCue }

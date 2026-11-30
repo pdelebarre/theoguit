@@ -141,7 +141,7 @@ const scalePosition: Template = {
       skillId: 'G7-1',
       prompt: {
         text: { key: 'ex.scale-position.prompt', params: { tonic: { note: tonic } } },
-        media: { kind: 'fretboard', marks: [{ pos: root, label: 'root' }], fretRange: range },
+        media: { kind: 'fretboard', marks: [{ pos: root, label: 'root', note: tonic }], fretRange: range },
       },
       type: 'fret-build',
       fretRange: range,
@@ -162,7 +162,7 @@ const scalePositionMissing: Template = {
     const rootPc = scale[0] as PitchClass;
     const media: Media = {
       kind: 'fretboard',
-      marks: shown.map((pos) => ({ pos, label: pcOf(pos) === rootPc ? ('root' as const) : ('dot' as const) })),
+      marks: shown.map((pos) => (pcOf(pos) === rootPc ? { pos, label: 'root' as const, note: tonic } : { pos, label: 'dot' as const })),
       fretRange: range,
     };
     const itemId = `scale-position-missing:${key}:${deg}`;

@@ -9,6 +9,7 @@ import { FretBuildExercise } from './FretBuildExercise';
 import { FretTapExercise } from './FretTapExercise';
 import { OrderExercise } from './OrderExercise';
 import { PromptView } from './PromptView';
+import { inlinePromptBoard } from './fretMarks';
 import './exercises.css';
 
 export interface ExerciseViewProps {
@@ -49,7 +50,7 @@ function Inner({ exercise, onSubmit, feedback, onContinue }: ExerciseViewProps) 
   }, []);
   return (
     <section className="exercise">
-      <PromptView prompt={exercise.prompt} />
+      <PromptView prompt={exercise.prompt} hideMedia={!!inlinePromptBoard(exercise)} />
       <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />
       {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} />}
       {feedback ? (

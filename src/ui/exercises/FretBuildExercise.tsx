@@ -3,11 +3,13 @@ import { noteAt, pitchClass, samePos, type FretPos } from '../../theory';
 import type { Exercise } from '../../content/types';
 import { Fretboard, type FretMark } from '../fretboard/Fretboard';
 import type { ExerciseProps } from './ChoiceExercise';
+import { useAnswerBoard } from './fretMarks';
 
 type Build = Extract<Exercise, { type: 'fret-build' }>;
 
 export function FretBuildExercise({ exercise, onChange, revealed }: ExerciseProps<Build>) {
   const [positions, setPositions] = useState<FretPos[]>([]);
+  const { fixed, fretRange } = useAnswerBoard(exercise);
 
   const tap = (p: FretPos) => {
     const next = positions.some((q) => samePos(q, p))
@@ -30,9 +32,9 @@ export function FretBuildExercise({ exercise, onChange, revealed }: ExerciseProp
 
   return (
     <Fretboard
-      fretRange={exercise.fretRange}
+      fretRange={fretRange}
       strings={exercise.strings}
-      marks={marks}
+      marks={[...fixed, ...marks]}
       selected={revealed ? [] : positions}
       onTap={revealed ? undefined : tap}
     />
