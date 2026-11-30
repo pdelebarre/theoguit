@@ -1,0 +1,15 @@
+Acoustic guitar samples (E2..C#5) used by Theoguit.
+
+Original work: "guitar-acoustic" sample set from the tonejs-instruments project
+by Nicholas Brosowsky, https://github.com/nbrosowsky/tonejs-instruments
+Licensed under the Creative Commons Attribution 3.0 Unported license (CC BY 3.0):
+https://creativecommons.org/licenses/by/3.0/
+Full legal code: https://creativecommons.org/licenses/by/3.0/legalcode
+
+You are free to share and adapt the material for any purpose, even commercially,
+provided you give appropriate credit, provide a link to the license, and indicate
+if changes were made. Changes made: trimmed, fade-out, mono downmix, re-encoded
+to MP3 and Ogg Vorbis (see SOURCE.md).
+
+NOTE: the full legal-code text could not be downloaded in the build environment
+(host not reachable); it should be added verbatim from the URL above.
