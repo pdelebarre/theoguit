@@ -1,0 +1,48 @@
+import type { Note, PitchClass, IntervalName, ChordQuality, Voicing, NoteValue, StringNum, FretPos } from '../theory';
+import type { Rng } from './rng';
+
+export type Param =
+  | string
+  | number
+  | { note: Note }
+  | { interval: IntervalName }
+  | { chord: { root: Note; q: ChordQuality } };
+
+/** i18n key + params, formatted at render time. */
+export interface Text { key: string; params?: Record<string, Param> }
+
+export type AudioCue =
+  | { type: 'note'; note: Note }
+  | { type: 'notes-seq'; notes: Note[] }
+  | { type: 'chord'; notes: Note[] };
+
+export type Media =
+  | { kind: 'fretboard'; marks: { pos: FretPos; label?: 'note' | 'root' | 'dot' }[]; fretRange: [number, number] }
+  | { kind: 'chord-diagram'; voicing: Voicing }
+  | { kind: 'tab'; positions: FretPos[] }
+  | { kind: 'audio'; cue: AudioCue }
+  | { kind: 'rhythm'; values: NoteValue[] };
+
+export interface Prompt { text: Text; media?: Media }
+
+export type Option = { text: Text } | { media: Media };
+
+export type Exercise = { id: string; itemId: string; skillId: string; prompt: Prompt } & (
+  | { type: 'choice'; options: Option[]; correct: number }
+  | { type: 'fret-tap'; fretRange: [number, number]; strings?: StringNum[]; accept: FretPos[] }
+  | { type: 'fret-build'; fretRange: [number, number]; strings?: StringNum[]; target: { pitchClasses: PitchClass[]; exactPositions?: FretPos[] } }
+  | { type: 'order'; items: Option[]; correctOrder: number[] }
+);
+
+export type Answer =
+  | { type: 'choice'; index: number }
+  | { type: 'fret-tap'; pos: FretPos }
+  | { type: 'fret-build'; positions: FretPos[] }
+  | { type: 'order'; order: number[] };
+
+export interface Template { id: string; skillId: string; generate(rng: Rng): Exercise }
+
+/** skillId = lesson id */
+export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[] }
+
+export interface Unit { id: string; track: 'theory' | 'guitar'; level: 1 | 2; titleKey: string; lessons: Lesson[]; softPrereq?: string[] }
