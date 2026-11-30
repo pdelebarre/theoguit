@@ -10,6 +10,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { detectLocale, initI18n } from './i18n';
 import { appStore } from './store/appStore';
+import { registerSW } from 'virtual:pwa-register';
+
+registerSW({ immediate: true });
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found');
