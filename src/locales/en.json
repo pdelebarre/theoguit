@@ -7,7 +7,44 @@
   "lesson": {},
   "end": {},
   "settings": {},
-  "achievement": {},
+  "achievement": {
+    "first-lesson": {
+      "title": "First steps",
+      "desc": "Complete your first lesson."
+    },
+    "streak-3": {
+      "title": "On a roll",
+      "desc": "Reach a 3-day streak."
+    },
+    "streak-7": {
+      "title": "Week warrior",
+      "desc": "Reach a 7-day streak."
+    },
+    "xp-100": {
+      "title": "100 XP",
+      "desc": "Earn 100 XP in total."
+    },
+    "xp-1000": {
+      "title": "1,000 XP",
+      "desc": "Earn 1,000 XP in total."
+    },
+    "string-6-master": {
+      "title": "Low E master",
+      "desc": "Know every note on the low E string, frets 0 to 12."
+    },
+    "first-interval-ear": {
+      "title": "Good ear",
+      "desc": "Name your first interval by ear."
+    },
+    "level-1-complete": {
+      "title": "Level 1 complete",
+      "desc": "Finish every level 1 lesson in Theory and Guitar."
+    },
+    "placement-done": {
+      "title": "Placed",
+      "desc": "Take a placement test."
+    }
+  },
   "unit": {},
   "card": {},
   "ex": {

@@ -7,7 +7,44 @@
   "lesson": {},
   "end": {},
   "settings": {},
-  "achievement": {},
+  "achievement": {
+    "first-lesson": {
+      "title": "Premiers pas",
+      "desc": "Termine ta première leçon."
+    },
+    "streak-3": {
+      "title": "Sur la lancée",
+      "desc": "Atteins une série de 3 jours."
+    },
+    "streak-7": {
+      "title": "Guerrier de la semaine",
+      "desc": "Atteins une série de 7 jours."
+    },
+    "xp-100": {
+      "title": "100 XP",
+      "desc": "Gagne 100 XP au total."
+    },
+    "xp-1000": {
+      "title": "1 000 XP",
+      "desc": "Gagne 1 000 XP au total."
+    },
+    "string-6-master": {
+      "title": "Maître du Mi grave",
+      "desc": "Connais chaque note de la corde de Mi grave, cases 0 à 12."
+    },
+    "first-interval-ear": {
+      "title": "Bonne oreille",
+      "desc": "Identifie ton premier intervalle à l'oreille."
+    },
+    "level-1-complete": {
+      "title": "Niveau 1 terminé",
+      "desc": "Termine toutes les leçons de niveau 1 en Théorie et en Guitare."
+    },
+    "placement-done": {
+      "title": "Niveau évalué",
+      "desc": "Passe un test de placement."
+    }
+  },
   "unit": {},
   "card": {},
   "ex": {
