@@ -99,7 +99,11 @@
     "G4": "Tablature et diagrammes",
     "T4": "Intervalles",
     "T5": "La gamme majeure",
-    "T6": "Tonalités et armures"
+    "T6": "Tonalités et armures",
+    "G5": "Toutes les notes du manche",
+    "G6": "Formes d'intervalles",
+    "G7": "Gamme majeure en une position",
+    "G8": "Accords de puissance et fondamentales"
   },
   "card": {
     "T1-1": "La musique n'utilise que sept noms de notes : {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. Après {{B}}, on recommence à {{C}}, et les mêmes noms reviennent une octave plus haut. Choisis une note et compte vers l'avant pour trouver ses voisines.",
@@ -131,7 +135,19 @@
     "T5-3": "Pour écrire une gamme majeure, empile les pas les uns après les autres : tonique, puis ton, ton, demi-ton, et ainsi de suite, en utilisant chaque nom de note une seule fois. En {{G}} majeur, les notes sont {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Le dernier pas vers la tonique doit être un demi-ton : de {{Fs}} à {{G}}, c'en est un, alors que de {{F}} à {{G}} ce serait un ton.",
     "T6-1": "L'armure est l'ensemble des dièses ou des bémols écrits au début de la portée, et elle indique la tonalité. {{C}} majeur n'en a aucun. En montant de quinte juste en quinte juste, on ajoute un dièse à chaque fois : {{G}} en a 1, {{D}} 2, {{A}} 3, {{E}} 4, {{B}} 5 et {{Fs}} 6. En montant de quarte juste en quarte juste, on ajoute un bémol à chaque fois : {{F}} en a 1, {{Bb}} 2, {{Eb}} 3, {{Ab}} 4, {{Db}} 5 et {{Gb}} 6.",
     "T6-2": "Les dièses arrivent toujours dans cet ordre : {{F}} {{C}} {{G}} {{D}} {{A}} {{E}} {{B}}, et les bémols dans l'ordre inverse : {{B}} {{E}} {{A}} {{D}} {{G}} {{C}} {{F}}. Avec des dièses, la tonalité est un demi-ton au-dessus du dernier dièse : avec {{Fs}} et {{Cs}}, le dernier est {{Cs}}, donc la tonalité est {{D}} majeur. Avec des bémols, la tonalité est l'avant-dernier bémol : avec {{Bb}} {{Eb}} {{Ab}}, c'est {{Eb}} majeur. Un seul bémol ({{Bb}}) fait exception : c'est {{F}} majeur.",
-    "T6-3": "Le cycle des quintes place les tonalités sur un cercle : chaque pas dans le sens horaire monte d'une quinte juste et ajoute un dièse, chaque pas dans le sens inverse monte d'une quarte juste et ajoute un bémol. En bas du cercle, {{Fs}} majeur (6 dièses) et {{Gb}} majeur (6 bémols) sonnent pareil, avec deux noms différents. Deux tonalités voisines sur le cycle ne diffèrent que d'une seule note."
+    "T6-3": "Le cycle des quintes place les tonalités sur un cercle : chaque pas dans le sens horaire monte d'une quinte juste et ajoute un dièse, chaque pas dans le sens inverse monte d'une quarte juste et ajoute un bémol. En bas du cercle, {{Fs}} majeur (6 dièses) et {{Gb}} majeur (6 bémols) sonnent pareil, avec deux noms différents. Deux tonalités voisines sur le cycle ne diffèrent que d'une seule note.",
+    "G5-1": "Les cordes 4, 3, 2 et 1 sont accordées en {{D}}, {{G}}, {{B}} et {{E}}. Compte les cases depuis la corde à vide comme avant : sur la corde 4, {{E}} est à la case 2 et {{F}} à la case 3. Entre la plupart des notes naturelles se trouve un dièse ou un bémol, donc la case 2 de la corde 1 est {{Fs}}, aussi appelée {{Gb}}. Sur la corde 1, on retrouve les mêmes notes que sur la corde 6, deux octaves plus haut.",
+    "G5-2": "Une même note se trouve à plusieurs endroits du manche. Dans les cinq premières cases, {{E}} est sur la corde 6 (case 0), la corde 4 (case 2), la corde 2 (case 5) et la corde 1 (case 0). Pour retrouver une note sur la corde plus fine voisine, descends de cinq cases. L'exception est le passage de la corde 3 à la corde 2, où tu descends de quatre cases seulement.",
+    "G5-3": "Utilise maintenant tout ce que tu sais : les cordes à vide, les repères et le saut de cinq cases entre cordes voisines (quatre entre les cordes 3 et 2). Trouve une note sur une corde, puis cherche la même note sur les autres. Rappelle-toi que les dièses et les bémols sont les cases entre les notes naturelles.",
+    "G6-1": "Prends {{A}} sur la corde 6, case 5 : sur la corde 5, la même case donne {{D}}, une quarte juste (5 demi-tons). Deux cases plus haut, la corde 5, case 7 donne {{E}}, une quinte juste (7 demi-tons). Deux cordes plus haut et deux cases plus loin, la corde 4, case 7 donne {{A}}, une octave. Entre les cordes 3 et 2, ces formes demandent une case de plus, car cette paire de cordes est séparée par une tierce majeure.",
+    "G6-2": "Compte les demi-tons : une tierce majeure fait 4, une tierce mineure 3 et une seconde majeure 2. Sur la même corde, il suffit de compter les cases. Depuis {{A}} sur la corde 6, case 5, la corde suivante donne la tierce majeure {{Cs}} à la case 4 (une case sous la quarte juste), la tierce mineure {{C}} à la case 3 et la seconde majeure {{B}} à la case 2. Entre les cordes 3 et 2, les formes sont une case plus haut : depuis {{C}} sur la corde 3, case 5, la tierce majeure {{E}} est sur la corde 2, case 5.",
+    "G6-3": "Les formes d'intervalles suivent la fondamentale : déplace une forme sur le manche et l'intervalle reste le même. Quand une note n'est pas où tu l'attends, compte les demi-tons sur la même corde. Rappelle-toi que les cordes sont accordées en quartes justes, sauf la tierce majeure entre les cordes 3 et 2.",
+    "G7-1": "Pour jouer une gamme majeure en une position, place la fondamentale sur la corde 6 et reste entre une case sous la fondamentale et trois cases au-dessus, sur les six cordes. Pour {{G}} majeur, la fondamentale est sur la corde 6, case 3 : tu utilises donc les cases 2 à 6. Tu y trouves les sept notes : {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Vérifie avec la suite ton, ton, demi-ton, ton, ton, ton, demi-ton.",
+    "G7-2": "Apprends le motif en entier pour repérer un trou. Les notes de la gamme majeure sont la fondamentale, puis un ton, un ton, un demi-ton, un ton, un ton, un ton et un demi-ton. Les deux demi-tons sont entre les degrés 3 et 4 et entre les degrés 7 et 8. Regarde les notes visibles et demande-toi quel degré manque.",
+    "G7-3": "Le même motif fonctionne pour toutes les gammes majeures : seule la case de la fondamentale change. Avec la fondamentale sur la corde 6, case 1, c'est {{F}} majeur ; case 3, {{G}} majeur ; case 5, {{A}} majeur ; case 8, {{C}} majeur. Vérifie toujours les notes avec la suite ton, ton, demi-ton, ton, ton, ton, demi-ton.",
+    "G8-1": "Un accord de puissance (power chord) n'a que deux notes : la fondamentale et la quinte juste au-dessus. À la guitare, place la fondamentale sur la corde 6 ou la corde 5, puis ajoute la quinte sur la corde voisine plus fine, deux cases plus haut. Ajouter l'octave de la fondamentale, deux cordes plus haut et deux cases plus loin, rend l'accord plus plein. Avec {{A}} sur la corde 6, case 5, la quinte est {{E}} sur la corde 5, case 7, et l'octave est {{A}} sur la corde 4, case 7.",
+    "G8-2": "Un accord de puissance porte le nom de sa fondamentale suivi d'un 5 : {{A}}5, {{C}}5. Il n'a pas de tierce, il n'est donc ni majeur ni mineur. Pour le nommer, trouve la note la plus grave, la fondamentale, grâce à ce que tu sais des cordes 6 et 5. Par exemple, la corde 5, case 3 est {{C}}, donc l'accord est {{C}}5.",
+    "G8-3": "Dans un accord de puissance, la fondamentale est la note la plus grave et elle donne son nom à l'accord. Quand tu ajoutes l'octave, la même note sonne plus haut, donc les deux sont des fondamentales. Fais glisser la forme sur la corde 6 : la case 3 donne {{G}}5, la case 5 donne {{A}}5 et la case 7 donne {{B}}5. Doigté habituel : index sur la fondamentale, annulaire sur la quinte."
   },
   "ex": {
     "findNote": "Trouve {{note}} sur la corde {{string}}",
@@ -249,6 +265,27 @@
       "flats_one": "Quelle tonalité majeure a {{count}} bémol ?",
       "flats_other": "Quelle tonalité majeure a {{count}} bémols ?",
       "none": "Quelle tonalité majeure n'a ni dièse ni bémol ?"
+    },
+    "note-anywhere": {
+      "prompt": "Touche chaque {{note}} entre la case 0 et la case 5, sur les six cordes."
+    },
+    "interval-shape": {
+      "prompt": "Touche un {{interval}} au-dessus de la fondamentale marquée. Cherche sur la même corde et sur les cordes suivantes vers la corde 1."
+    },
+    "scale-position": {
+      "prompt": "Construis la gamme de {{tonic}} majeur dans les cases marquées : touche chacune de ses sept notes au moins une fois, et rien d'autre."
+    },
+    "scale-position-missing": {
+      "prompt": "Ce motif montre la gamme de {{tonic}} majeur, mais il manque une note. Touche l'endroit où elle se trouve."
+    },
+    "power-build": {
+      "prompt": "Construis l'accord de puissance {{chord}} : touche sa fondamentale et sa quinte. Ajouter l'octave est permis."
+    },
+    "power-name": {
+      "prompt": "Quel est cet accord de puissance ? La note la plus grave est la fondamentale."
+    },
+    "root-find": {
+      "prompt": "Voici l'accord de puissance {{chord}}. Touche sa fondamentale."
     }
   },
   "interval": {
@@ -339,6 +376,18 @@
     "T5-3": "Construire une gamme majeure",
     "T6-1": "Dièses et bémols d'une tonalité",
     "T6-2": "Trouver la tonalité",
-    "T6-3": "Le cycle des quintes"
+    "T6-3": "Le cycle des quintes",
+    "G5-1": "Cordes 4 à 1",
+    "G5-2": "Une note, plusieurs endroits",
+    "G5-3": "Révision du manche entier",
+    "G6-1": "Quartes, quintes et octaves",
+    "G6-2": "Tierces et secondes",
+    "G6-3": "Révision des formes d'intervalles",
+    "G7-1": "Une gamme majeure en une position",
+    "G7-2": "Trouve la note manquante",
+    "G7-3": "Révision des positions de gamme",
+    "G8-1": "Construire des accords de puissance",
+    "G8-2": "Nommer les accords de puissance",
+    "G8-3": "Trouver la fondamentale"
   }
 }

@@ -99,7 +99,11 @@
     "G4": "Tab & diagrams",
     "T4": "Intervals",
     "T5": "The major scale",
-    "T6": "Keys & key signatures"
+    "T6": "Keys & key signatures",
+    "G5": "All notes on the neck",
+    "G6": "Interval shapes",
+    "G7": "Major scale in one position",
+    "G8": "Power chords & roots"
   },
   "card": {
     "T1-1": "Music uses just seven note names: {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. After {{B}}, the pattern starts over at {{C}}, and the same names come back one octave higher. Pick any note name and count forward to find its neighbours.",
@@ -131,7 +135,19 @@
     "T5-3": "To spell a major scale, stack the steps one after the other: tonic, then whole step, whole step, half step, and so on, using each note name once. In {{G}} major the notes are {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. The last step back up to the tonic must be a half step: {{Fs}} to {{G}} is one, whereas {{F}} to {{G}} would be a whole step.",
     "T6-1": "The key signature is the group of sharps or flats written at the start of the staff, and it tells you the key. {{C}} major has none. Going up by perfect 5ths adds one sharp each time: {{G}} has 1, {{D}} 2, {{A}} 3, {{E}} 4, {{B}} 5 and {{Fs}} 6. Going up by perfect 4ths adds one flat each time: {{F}} has 1, {{Bb}} 2, {{Eb}} 3, {{Ab}} 4, {{Db}} 5 and {{Gb}} 6.",
     "T6-2": "Sharps always come in this order: {{F}} {{C}} {{G}} {{D}} {{A}} {{E}} {{B}}, and flats in the opposite order: {{B}} {{E}} {{A}} {{D}} {{G}} {{C}} {{F}}. With sharps, the key is a half step above the last sharp: with {{Fs}} and {{Cs}}, the last one is {{Cs}}, so the key is {{D}} major. With flats, the key is the second-to-last flat: with {{Bb}} {{Eb}} {{Ab}}, it is {{Eb}} major. One flat ({{Bb}}) is the exception: that is {{F}} major.",
-    "T6-3": "The circle of fifths places the keys on a circle: each step clockwise goes up a perfect 5th and adds one sharp, and each step counter-clockwise goes up a perfect 4th and adds one flat. At the bottom, {{Fs}} major (6 sharps) and {{Gb}} major (6 flats) sound the same with two different names. Neighbouring keys on the circle differ by only one note."
+    "T6-3": "The circle of fifths places the keys on a circle: each step clockwise goes up a perfect 5th and adds one sharp, and each step counter-clockwise goes up a perfect 4th and adds one flat. At the bottom, {{Fs}} major (6 sharps) and {{Gb}} major (6 flats) sound the same with two different names. Neighbouring keys on the circle differ by only one note.",
+    "G5-1": "Strings 4, 3, 2 and 1 are tuned to {{D}}, {{G}}, {{B}} and {{E}}. Count frets from the open string as before: on string 4, {{E}} is at fret 2 and {{F}} at fret 3. Between most natural notes sits a sharp or a flat, so fret 2 on string 1 is {{Fs}}, which is also called {{Gb}}. String 1 has the same notes as string 6, two octaves higher.",
+    "G5-2": "The same note appears in several places on the neck. In the first five frets, {{E}} is on string 6 (fret 0), string 4 (fret 2), string 2 (fret 5) and string 1 (fret 0). To find a note on the next thinner string, go five frets lower. The exception is from string 3 to string 2, where you go only four frets lower.",
+    "G5-3": "Now use everything together: the open strings, the landmarks and the five-fret jump between neighbouring strings (four between strings 3 and 2). Find a note on one string, then look for the same note on the others. Remember that sharps and flats are the frets between the natural notes.",
+    "G6-1": "Take {{A}} on string 6, fret 5: the same fret on string 5 is {{D}}, a perfect 4th (5 half steps). Two frets higher, string 5, fret 7 is {{E}}, a perfect 5th (7 half steps). Two strings up and two frets higher, string 4, fret 7 is {{A}}, an octave. Between strings 3 and 2 these shapes need one fret more, because that pair of strings is a major 3rd apart.",
+    "G6-2": "Count half steps: a major 3rd is 4, a minor 3rd is 3 and a major 2nd is 2. On the same string, just count the frets. Starting from {{A}} on string 6, fret 5, the next string up has the major 3rd {{Cs}} at fret 4 (one fret below the perfect 4th), the minor 3rd {{C}} at fret 3 and the major 2nd {{B}} at fret 2. Between strings 3 and 2 the shapes sit one fret higher: from {{C}} on string 3, fret 5, the major 3rd {{E}} is on string 2, fret 5, the same fret.",
+    "G6-3": "Interval shapes move with the root: slide a shape up or down the neck and the interval stays the same. If a note is not where you expect, count the half steps on the same string. Remember the strings are tuned in perfect 4ths, except for the major 3rd between strings 3 and 2.",
+    "G7-1": "To play a major scale in one position, put the root on string 6 and stay between one fret below the root and three frets above it, on all six strings. For {{G}} major the root is on string 6, fret 3, so you use frets 2 to 6. There you find all seven notes: {{G}} {{A}} {{B}} {{C}} {{D}} {{E}} {{Fs}}. Follow W W H W W W H to check them.",
+    "G7-2": "Learn the pattern as a whole so that you notice a gap. The scale notes are the root, then a whole step, a whole step, a half step, a whole step, a whole step, a whole step and a half step. The two half steps are between degrees 3 and 4 and between degrees 7 and 8. Look at the notes you can see and ask which degree is not there.",
+    "G7-3": "The same pattern works for every major key: only the fret of the root changes. The root on string 6, fret 1 gives {{F}} major, fret 3 gives {{G}} major, fret 5 gives {{A}} major and fret 8 gives {{C}} major. Always check the notes with the steps W W H W W W H.",
+    "G8-1": "Power chords have just two notes: the root and the perfect 5th above it. On the guitar, put the root on string 6 or string 5, then add the 5th on the next string up, two frets higher. Adding the octave of the root, two strings up from the root and two frets higher, makes it fuller. With the root {{A}} on string 6, fret 5, the 5th is {{E}} on string 5, fret 7, and the octave is {{A}} on string 4, fret 7.",
+    "G8-2": "Power chords are named after their root, followed by a 5: {{A}}5, {{C}}5. They have no 3rd, so they are neither major nor minor. To name one, find the lowest note, the root, with what you know about strings 6 and 5. For example, string 5, fret 3 is {{C}}, so the chord is {{C}}5.",
+    "G8-3": "The root is the lowest note of a power chord and it gives the chord its name. When you add the octave, the same note sounds again higher up, so both are roots. Slide the shape on string 6: fret 3 is {{G}}5, fret 5 is {{A}}5 and fret 7 is {{B}}5. Usual fingering: index finger on the root, ring finger on the 5th."
   },
   "ex": {
     "findNote": "Find {{note}} on string {{string}}",
@@ -249,6 +265,27 @@
       "flats_one": "Which major key has {{count}} flat?",
       "flats_other": "Which major key has {{count}} flats?",
       "none": "Which major key has no sharps or flats?"
+    },
+    "note-anywhere": {
+      "prompt": "Tap every {{note}} between fret 0 and fret 5, on all six strings."
+    },
+    "interval-shape": {
+      "prompt": "Tap a {{interval}} above the marked root. Look on the same string and on the next strings toward string 1."
+    },
+    "scale-position": {
+      "prompt": "Build the {{tonic}} major scale in the marked frets: tap each of its seven notes at least once, and nothing else."
+    },
+    "scale-position-missing": {
+      "prompt": "This pattern shows the {{tonic}} major scale, but one note is missing. Tap where the missing note belongs."
+    },
+    "power-build": {
+      "prompt": "Build the {{chord}} power chord: tap its root and its 5th. Adding the octave is fine."
+    },
+    "power-name": {
+      "prompt": "Which power chord is this? The lower note is the root."
+    },
+    "root-find": {
+      "prompt": "This is the {{chord}} power chord. Tap its root."
     }
   },
   "interval": {
@@ -339,6 +376,18 @@
     "T5-3": "Building a major scale",
     "T6-1": "Sharps and flats in a key",
     "T6-2": "Finding the key",
-    "T6-3": "The circle of fifths"
+    "T6-3": "The circle of fifths",
+    "G5-1": "Strings 4 to 1",
+    "G5-2": "One note, many places",
+    "G5-3": "The whole neck review",
+    "G6-1": "Fourths, fifths and octaves",
+    "G6-2": "Thirds and seconds",
+    "G6-3": "Interval shapes review",
+    "G7-1": "A major scale in one position",
+    "G7-2": "Find the missing note",
+    "G7-3": "Scale position review",
+    "G8-1": "Building power chords",
+    "G8-2": "Naming power chords",
+    "G8-3": "Finding the root"
   }
 }

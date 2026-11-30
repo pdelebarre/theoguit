@@ -1,5 +1,6 @@
 import type { Template } from '../types';
 import { GUITAR_L1_TEMPLATES } from './guitar-l1';
+import { GUITAR_L2_TEMPLATES } from './guitar-l2';
 import { THEORY_L1_TEMPLATES } from './theory-l1';
 import { THEORY_L2_TEMPLATES } from './theory-l2';
 
@@ -23,3 +24,4 @@ export function getTemplate(id: string): Template {
 registerTemplates(THEORY_L1_TEMPLATES);
 registerTemplates(GUITAR_L1_TEMPLATES);
 registerTemplates(THEORY_L2_TEMPLATES);
+registerTemplates(GUITAR_L2_TEMPLATES);

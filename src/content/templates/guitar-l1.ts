@@ -120,15 +120,22 @@ function naturalPositions(strings: StringNum[]): FretPos[] {
   return strings.flatMap((string) => Array.from({ length: MAX + 1 }, (_, fret) => ({ string, fret }))).filter(isNatural);
 }
 
-/** "Tap X on string s": every fret 0-12 of that string with the right pitch class is accepted. */
-export function noteOnString(strings: StringNum[], skillId: string, id: string): Template {
-  const pool = naturalPositions(strings);
+/** Every position (frets 0-12) on the given strings, sharps and flats included. */
+const allPositions = (strings: StringNum[]): FretPos[] =>
+  strings.flatMap((string) => Array.from({ length: MAX + 1 }, (_, fret) => ({ string, fret })));
+
+/**
+ * "Tap X on string s": every fret 0-12 of that string with the right pitch class is accepted.
+ * With `withAccidentals`, sharps and flats are asked too (spelled either way at random).
+ */
+export function noteOnString(strings: StringNum[], skillId: string, id: string, withAccidentals = false): Template {
+  const pool = withAccidentals ? allPositions(strings) : naturalPositions(strings);
   return {
     id,
     skillId,
     generate(rng): Exercise {
       const pos = rng.pick(pool);
-      const note = plainNoteAt(pos);
+      const note = plainNoteAt(pos, withAccidentals ? rng.pick(['sharp', 'flat'] as const) : 'sharp');
       const itemId = `note-on-string:${pos.string}:${pos.fret}`;
       return {
         id: exId(id, itemId, rng),
