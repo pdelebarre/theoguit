@@ -8,6 +8,7 @@ import '@fontsource/nunito/latin-ext-800.css';
 import './ui/theme.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { boot } from './boot';
 import { detectLocale, initI18n } from './i18n';
 import { appStore } from './store/appStore';
 import { registerSW } from 'virtual:pwa-register';
@@ -16,10 +17,13 @@ registerSW({ immediate: true });
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found');
-void initI18n(detectLocale([appStore.getState().progress.settings.locale])).then(() => {
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
+void boot(
+  () => initI18n(detectLocale([appStore.getState().progress.settings.locale])),
+  () => {
+    createRoot(container).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  },
+);
