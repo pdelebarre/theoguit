@@ -30,3 +30,19 @@ describe('locales', () => {
     expect(a['chord.suffix.maj']).toBe('');
   });
 });
+
+describe('wording fixes', () => {
+  const a = flatten(en);
+  const b = flatten(fr);
+  it('interval-shape prompt reads well for every interval (no "a octave", no gendered article)', () => {
+    expect(a['ex.interval-shape.prompt']).toMatch(/^Tap the \{\{interval\}\} above the marked root\./);
+    expect(b['ex.interval-shape.prompt']).toMatch(/^Touche l'intervalle demandé au-dessus de la fondamentale marquée : \{\{interval\}\}\./);
+  });
+  it('card.T5-2 explains Cb with note tokens in both languages', () => {
+    for (const map of [a, b]) {
+      expect(map['card.T5-2']).toContain('{{Cb}}');
+      expect(map['card.T5-2']).toContain('{{Gb}}');
+      expect(map['card.T5-2']).not.toMatch(/\bCb\b(?!\}\})/);
+    }
+  });
+});
