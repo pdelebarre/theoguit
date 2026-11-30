@@ -4,6 +4,8 @@ import { MAX_QUESTIONS, placementNext, startPlacement } from '../src/game/placem
 import type { PlacementState } from '../src/game/placement';
 import { submitCorrect } from './helpers';
 
+const UNIT4_FIRST = 'Counting half steps';
+
 test.use({ locale: 'en-US' });
 
 test('placement: knows three theory units, none of the guitar units', async ({ page }) => {
@@ -46,5 +48,3 @@ test('placement: knows three theory units, none of the guitar units', async ({ p
   await page.reload();
   await expect(page.locator('li.node[data-status="done"]')).toHaveCount(9);
 });
-
-const UNIT4_FIRST = 'Counting half steps';

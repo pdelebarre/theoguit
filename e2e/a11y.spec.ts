@@ -75,4 +75,7 @@ test('wrong-answer feedback and the quit dialog have no serious a11y violations'
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
   }
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('button', { name: /close lesson/i })).toBeFocused();
 });

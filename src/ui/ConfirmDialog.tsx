@@ -18,8 +18,11 @@ export function ConfirmDialog({ title, body, confirmLabel, cancelLabel, onCancel
   const ref = useRef<HTMLDivElement>(null);
   const cancel = useRef(onCancel);
   cancel.current = onCancel;
+  // Captured during the first render, before autoFocus moves focus into the dialog.
+  const openerRef = useRef<HTMLElement | null | undefined>(undefined);
+  if (openerRef.current === undefined) openerRef.current = document.activeElement as HTMLElement | null;
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const opener = openerRef.current;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         cancel.current();
@@ -43,7 +46,7 @@ export function ConfirmDialog({ title, body, confirmLabel, cancelLabel, onCancel
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      opener?.focus?.();
+      if (opener?.isConnected) opener.focus();
     };
   }, []);
   return (
