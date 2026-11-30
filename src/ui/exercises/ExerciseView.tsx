@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Answer, Exercise } from '../../content/types';
 import { Button } from '../Button';
+import { E2E, correctAnswerFor } from '../e2eHook';
 import { ChoiceExercise } from './ChoiceExercise';
 import { FeedbackPanel, type Feedback } from './FeedbackPanel';
 import { FretBuildExercise } from './FretBuildExercise';
@@ -33,6 +34,19 @@ function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: 
 function Inner({ exercise, onSubmit, feedback, onContinue }: ExerciseViewProps) {
   const { t } = useTranslation();
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const live = useRef({ exercise, onSubmit, feedback });
+  live.current = { exercise, onSubmit, feedback };
+  useEffect(() => {
+    if (!E2E) return;
+    window.__theoguitAnswer = () => correctAnswerFor(live.current.exercise);
+    window.__theoguitSubmit = (a) => {
+      if (!live.current.feedback) live.current.onSubmit(a);
+    };
+    return () => {
+      delete window.__theoguitAnswer;
+      delete window.__theoguitSubmit;
+    };
+  }, []);
   return (
     <section className="exercise">
       <PromptView prompt={exercise.prompt} />
