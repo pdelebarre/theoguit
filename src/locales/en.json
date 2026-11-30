@@ -92,7 +92,11 @@
   "unit": {
     "T1": "Note names & octaves",
     "T2": "Half & whole steps",
-    "T3": "Rhythm basics"
+    "T3": "Rhythm basics",
+    "G1": "Strings & frets",
+    "G2": "Notes on strings 6 & 5",
+    "G3": "Open chords",
+    "G4": "Tab & diagrams"
   },
   "card": {
     "T1-1": "Music uses just seven note names: {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. After {{B}}, the pattern starts over at {{C}}, and the same names come back one octave higher. Pick any note name and count forward to find its neighbours.",
@@ -103,7 +107,19 @@
     "T2-3": "You can also move down: going below a note means counting half steps the other way. When we go down, we usually write flats. Count the half steps one at a time and you will not get lost.",
     "T3-1": "Rhythm tells you how long each note lasts. In 4/4, a quarter note gets 1 beat, a half note gets 2, and a whole note gets 4. An eighth note is short: two of them fit in one beat.",
     "T3-2": "Music is split into bars. In 4/4, every bar holds exactly 4 beats. Add up the beats of each note: if you reach 4, the bar is complete.",
-    "T3-3": "Eighth notes are half a beat each, so you need two of them to make one beat. Add them in pairs and keep counting up to 4. Take your time, the maths is easy once you pair them off."
+    "T3-3": "Eighth notes are half a beat each, so you need two of them to make one beat. Add them in pairs and keep counting up to 4. Take your time, the maths is easy once you pair them off.",
+    "G1-1": "Guitars have 6 strings. String 1 is the thinnest and highest sounding, string 6 is the thickest and lowest. In standard tuning, from string 6 to string 1, the open strings are {{E}} {{A}} {{D}} {{G}} {{B}} {{E}}.",
+    "G1-2": "Frets are the metal bars along the neck. Playing a string with no finger on it is called an open string, or fret 0. Frets are counted from the nut, the strip near the tuning pegs: the first fret is the closest one. Each fret you go up raises the sound by one half step.",
+    "G1-3": "To point to any spot on the neck, give the string and the fret, like string 3, fret 2. Press just behind the fret bar, not on top of it. Remember that string 1 is the thinnest, and fret 1 is the one nearest the nut.",
+    "G2-1": "Start on an open string and climb one fret at a time. On string 6 the natural notes are {{E}} (open), {{F}} (fret 1), {{G}} (3), {{A}} (5), {{B}} (7), {{C}} (8), {{D}} (10) and {{E}} again at fret 12. String 5 starts on {{A}} and follows the same pattern from there. Fret 12 is the same note as the open string, one octave higher.",
+    "G2-2": "To name a marked note, find the nearest note you know and count frets from it. Fret 5 on string 6 is {{A}}, which is also the open string 5. So the open strings can help you: fret 5 on string 5 is {{D}}, the same note as open string 4. Remember that {{E}} to {{F}} and {{B}} to {{C}} are only one fret apart.",
+    "G2-3": "Between most natural notes there is one fret holding a sharp or a flat. On string 6, fret 2 is {{Fs}} (or {{Gb}}), the same pitch with two names. Only {{E}} to {{F}} and {{B}} to {{C}} have no note in between. We usually write sharps going up and flats going down.",
+    "G3-1": "An open chord uses open strings together with a few fingered notes. The chord diagram shows the neck standing up: the left line is string 6, the right line is string 1. The common open chords are {{C}}, {{A}}, {{G}}, {{E}} and {{D}}, plus the minor chords {{A}}m, {{E}}m and {{D}}m.",
+    "G3-2": "Chords come in two main flavours. Major chords sound bright and happy, minor chords sound darker and more serious. {{A}} and {{A}}m differ by only one finger, and so do {{E}} and {{E}}m, and {{D}} and {{D}}m. Listen for the mood to tell major from minor.",
+    "G3-3": "An X above a string means do not play it, and a small circle means play it open. Only strum the strings shown: {{C}} and {{A}} start from string 5, and {{D}} starts from string 4. Press close to the fret bar and let every string ring clearly.",
+    "G4-1": "Tablature, or tab, shows the six strings as six lines. The top line is string 1, the thinnest, and the bottom line is string 6. Each number on a line tells you which fret to press, and 0 means an open string. Read from left to right, like text.",
+    "G4-2": "Chord diagrams show the neck standing up. The vertical lines are the strings, with string 6 on the left. The horizontal lines are the frets, with the nut at the top. Each dot is a finger, an X is a muted string, and a circle is an open string.",
+    "G4-3": "Tab and chord diagrams show the same neck in different ways. Tab is read in time, note after note, while a diagram shows all the notes of a chord at once. Together, they tell you exactly where to put your fingers."
   },
   "ex": {
     "findNote": "Find {{note}} on string {{string}}",
@@ -116,7 +132,15 @@
       "no": "No",
       "beats_one": "{{count}} beat",
       "beats_other": "{{count}} beats",
-      "halfBeat": "Half a beat"
+      "halfBeat": "Half a beat",
+      "string": "String {{n}}",
+      "stringFret": "String {{string}}, fret {{fret}}",
+      "fret": "Fret {{n}}",
+      "open": "Open string",
+      "muted": "Muted (not played)",
+      "chord": "{{chord}}",
+      "major": "Major",
+      "minor": "Minor"
     },
     "alphabet-next": {
       "one": "Which letter comes right after {{note}} in the musical alphabet?",
@@ -147,6 +171,33 @@
     "rhythm-bar": {
       "complete": "Is this a complete 4/4 bar?",
       "count": "How many beats are in this bar?"
+    },
+    "string-name": {
+      "which": "Which string is marked? String 1 is the thinnest.",
+      "tap": "Tap the open {{note}} string."
+    },
+    "fret-count": {
+      "prompt": "Which fret is marked?"
+    },
+    "note-on-string": {
+      "prompt": "Tap {{note}} on string {{string}}."
+    },
+    "name-marked-note": {
+      "prompt": "Which note is marked on string {{string}}, fret {{fret}}?"
+    },
+    "open-chord-name": {
+      "prompt": "Which chord does this diagram show?"
+    },
+    "open-chord-ear": {
+      "name": "Listen. Which chord do you hear?",
+      "quality": "Listen. Is this chord major or minor?"
+    },
+    "tab-read": {
+      "where": "Which string and fret does this tab show?",
+      "note": "Which note does this tab play?"
+    },
+    "diagram-read": {
+      "prompt": "In this {{chord}} chord diagram, what do you play on string {{string}}?"
     }
   },
   "interval": {
@@ -216,6 +267,18 @@
     "T2-3": "Steps up and down",
     "T3-1": "How long is a note?",
     "T3-2": "Counting a bar",
-    "T3-3": "Bars with eighth notes"
+    "T3-3": "Bars with eighth notes",
+    "G1-1": "The six strings",
+    "G1-2": "Counting frets",
+    "G1-3": "String and fret",
+    "G2-1": "Naturals on strings 6 and 5",
+    "G2-2": "Name the note",
+    "G2-3": "Sharps and flats on the neck",
+    "G3-1": "Your first open chords",
+    "G3-2": "Major or minor?",
+    "G3-3": "Playing open chords",
+    "G4-1": "Reading tab",
+    "G4-2": "Reading chord diagrams",
+    "G4-3": "Tab and diagrams together"
   }
 }

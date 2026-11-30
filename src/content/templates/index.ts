@@ -1,4 +1,5 @@
 import type { Template } from '../types';
+import { GUITAR_L1_TEMPLATES } from './guitar-l1';
 import { THEORY_L1_TEMPLATES } from './theory-l1';
 
 /** Registry of exercise templates; content tasks add to it via registerTemplates. */
@@ -19,3 +20,4 @@ export function getTemplate(id: string): Template {
 
 // Content tasks append their template sets here.
 registerTemplates(THEORY_L1_TEMPLATES);
+registerTemplates(GUITAR_L1_TEMPLATES);

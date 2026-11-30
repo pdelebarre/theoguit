@@ -92,7 +92,11 @@
   "unit": {
     "T1": "Noms des notes et octaves",
     "T2": "Demi-tons et tons",
-    "T3": "Bases du rythme"
+    "T3": "Bases du rythme",
+    "G1": "Cordes et cases",
+    "G2": "Notes sur les cordes 6 et 5",
+    "G3": "Accords ouverts",
+    "G4": "Tablature et diagrammes"
   },
   "card": {
     "T1-1": "La musique n'utilise que sept noms de notes : {{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}}. Après {{B}}, on recommence à {{C}}, et les mêmes noms reviennent une octave plus haut. Choisis une note et compte vers l'avant pour trouver ses voisines.",
@@ -103,7 +107,19 @@
     "T2-3": "Tu peux aussi descendre : on compte alors les demi-tons dans l'autre sens. En descendant, on écrit généralement des bémols. Compte les demi-tons un par un et tu ne te perdras pas.",
     "T3-1": "Le rythme dit combien de temps dure chaque note. À 4/4, une noire dure 1 temps, une blanche 2 temps et une ronde 4 temps. La croche est courte : il en faut deux pour faire un temps.",
     "T3-2": "La musique est découpée en mesures. À 4/4, chaque mesure contient exactement 4 temps. Additionne les temps de chaque note : si tu arrives à 4, la mesure est complète.",
-    "T3-3": "Une croche vaut un demi-temps, il en faut donc deux pour faire un temps. Additionne-les par paires et continue de compter jusqu'à 4. Prends ton temps, c'est facile une fois les croches regroupées."
+    "T3-3": "Une croche vaut un demi-temps, il en faut donc deux pour faire un temps. Additionne-les par paires et continue de compter jusqu'à 4. Prends ton temps, c'est facile une fois les croches regroupées.",
+    "G1-1": "Une guitare a 6 cordes : la corde 1 est la plus fine et la plus aiguë, la corde 6 est la plus épaisse et la plus grave. À l'accordage standard, de la corde 6 à la corde 1, les cordes à vide sont {{E}} {{A}} {{D}} {{G}} {{B}} {{E}}.",
+    "G1-2": "Les frettes sont les barres métalliques le long du manche, et une case est l'espace entre deux frettes. Jouer une corde sans poser de doigt, c'est jouer à vide, ou case 0. On compte les cases à partir du sillet, près des mécaniques : la case 1 est la plus proche. Chaque case vers l'aigu monte le son d'un demi-ton.",
+    "G1-3": "Pour désigner un endroit du manche, on donne la corde et la case, par exemple corde 3, case 2. Appuie juste derrière la frette, pas dessus. Souviens-toi : la corde 1 est la plus fine, et la case 1 est la plus proche du sillet.",
+    "G2-1": "Pars d'une corde à vide et monte case par case. Sur la corde 6, les notes naturelles sont {{E}} (à vide), {{F}} (case 1), {{G}} (3), {{A}} (5), {{B}} (7), {{C}} (8), {{D}} (10), puis {{E}} à la case 12. Sur la corde 5, on commence par {{A}} et on suit le même schéma. À la case 12, on retrouve la note de la corde à vide, une octave plus haut.",
+    "G2-2": "Pour nommer une note repérée, trouve la note connue la plus proche et compte les cases à partir d'elle. Sur la corde 6, la case 5 est {{A}}, comme la corde 5 à vide. Les cordes à vide peuvent donc t'aider : la case 5 de la corde 5 est {{D}}, comme la corde 4 à vide. N'oublie pas que de {{E}} à {{F}} et de {{B}} à {{C}}, il n'y a qu'une case.",
+    "G2-3": "Entre la plupart des notes naturelles, il y a une case qui porte un dièse ou un bémol. Sur la corde 6, la case 2 est {{Fs}} (ou {{Gb}}), le même son avec deux noms. Seuls {{E}} vers {{F}} et {{B}} vers {{C}} n'ont aucune note entre eux. On écrit en général des dièses en montant et des bémols en descendant.",
+    "G3-1": "Un accord ouvert utilise des cordes à vide avec quelques notes jouées par les doigts. Le diagramme d'accord montre le manche à la verticale : la ligne de gauche est la corde 6, celle de droite la corde 1. Les accords ouverts courants sont {{C}}, {{A}}, {{G}}, {{E}} et {{D}}, plus les accords mineurs {{A}}m, {{E}}m et {{D}}m.",
+    "G3-2": "Les accords ont deux grandes couleurs. Un accord majeur sonne clair et joyeux, un accord mineur sonne plus sombre et plus sérieux. {{A}} et {{A}}m ne diffèrent que d'un doigt, comme {{E}} et {{E}}m, ou {{D}} et {{D}}m. Écoute l'ambiance pour distinguer majeur et mineur.",
+    "G3-3": "Un X au-dessus d'une corde veut dire qu'on ne la joue pas, un petit rond qu'on la joue à vide. Gratte seulement les cordes indiquées : {{C}} et {{A}} commencent à la corde 5, et {{D}} commence à la corde 4. Appuie près de la frette et laisse chaque corde sonner nettement.",
+    "G4-1": "On appelle tablature, ou tab, un schéma où les six cordes sont six lignes. En haut se trouve la corde 1, la plus fine, et en bas la corde 6. Un chiffre sur une ligne indique la case à appuyer, et 0 veut dire corde à vide. On lit de gauche à droite, comme un texte.",
+    "G4-2": "Un diagramme d'accord montre le manche à la verticale. Les lignes verticales sont les cordes, avec la corde 6 à gauche. Les lignes horizontales sont les frettes, avec le sillet en haut. Chaque point est un doigt, un X une corde étouffée, et un rond une corde à vide.",
+    "G4-3": "Tablature et diagramme d'accord montrent le même manche de deux façons. Une tablature se lit dans le temps, note après note, alors que le diagramme montre d'un coup toutes les notes d'un accord. Ensemble, ils disent exactement où placer tes doigts."
   },
   "ex": {
     "findNote": "Trouve {{note}} sur la corde {{string}}",
@@ -116,7 +132,15 @@
       "no": "Non",
       "beats_one": "{{count}} temps",
       "beats_other": "{{count}} temps",
-      "halfBeat": "Un demi-temps"
+      "halfBeat": "Un demi-temps",
+      "string": "Corde {{n}}",
+      "stringFret": "Corde {{string}}, case {{fret}}",
+      "fret": "Case {{n}}",
+      "open": "Corde à vide",
+      "muted": "Étouffée (non jouée)",
+      "chord": "{{chord}}",
+      "major": "Majeur",
+      "minor": "Mineur"
     },
     "alphabet-next": {
       "one": "Quelle note vient juste après {{note}} dans l'alphabet musical ?",
@@ -147,6 +171,33 @@
     "rhythm-bar": {
       "complete": "Cette mesure à 4/4 est-elle complète ?",
       "count": "Combien de temps compte cette mesure ?"
+    },
+    "string-name": {
+      "which": "Quelle corde est marquée ? La corde 1 est la plus fine.",
+      "tap": "Touche la corde {{note}} à vide."
+    },
+    "fret-count": {
+      "prompt": "Quelle case est marquée ?"
+    },
+    "note-on-string": {
+      "prompt": "Touche {{note}} sur la corde {{string}}."
+    },
+    "name-marked-note": {
+      "prompt": "Quelle note est marquée sur la corde {{string}}, case {{fret}} ?"
+    },
+    "open-chord-name": {
+      "prompt": "Quel accord ce diagramme montre-t-il ?"
+    },
+    "open-chord-ear": {
+      "name": "Écoute. Quel accord entends-tu ?",
+      "quality": "Écoute. Cet accord est-il majeur ou mineur ?"
+    },
+    "tab-read": {
+      "where": "Quelle corde et quelle case cette tablature indique-t-elle ?",
+      "note": "Quelle note cette tablature fait-elle jouer ?"
+    },
+    "diagram-read": {
+      "prompt": "Dans ce diagramme d'accord de {{chord}}, que joue-t-on sur la corde {{string}} ?"
     }
   },
   "interval": {
@@ -216,6 +267,18 @@
     "T2-3": "Monter et descendre par tons",
     "T3-1": "Quelle est la durée d'une note ?",
     "T3-2": "Compter une mesure",
-    "T3-3": "Mesures avec des croches"
+    "T3-3": "Mesures avec des croches",
+    "G1-1": "Les six cordes",
+    "G1-2": "Compter les cases",
+    "G1-3": "Corde et case",
+    "G2-1": "Notes naturelles sur les cordes 6 et 5",
+    "G2-2": "Nomme la note",
+    "G2-3": "Dièses et bémols sur le manche",
+    "G3-1": "Tes premiers accords ouverts",
+    "G3-2": "Majeur ou mineur ?",
+    "G3-3": "Jouer les accords ouverts",
+    "G4-1": "Lire une tablature",
+    "G4-2": "Lire un diagramme d'accord",
+    "G4-3": "Tablature et diagrammes ensemble"
   }
 }
