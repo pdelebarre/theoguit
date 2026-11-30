@@ -46,12 +46,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     <NoteContextProvider value={{ naming, locale }}>
       <div className="shell">
         <header className="topbar">
-          <span className="topbar__stat" aria-label={t('shell.streak', { count: streakNow })}>
+          <span className="topbar__stat">
             <Flame />
             <span aria-hidden="true">{streakNow}</span>
+            <span className="sr-only">{t('shell.streak', { count: streakNow })}</span>
           </span>
-          <span className="topbar__stat" aria-label={t('shell.xp', { count: xpTotal })}>
+          <span className="topbar__stat">
             <span aria-hidden="true">{xpTotal} {t('shell.xpUnit')}</span>
+            <span className="sr-only">{t('shell.xp', { count: xpTotal })}</span>
           </span>
           <span className="topbar__spacer" />
           <a className="topbar__link" href="/settings" aria-label={t('shell.settings')}>

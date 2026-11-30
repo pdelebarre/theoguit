@@ -16,7 +16,8 @@ describe('AppShell', () => {
 
   it('shows streak, xp and a settings link', () => {
     render(<AppShell>content</AppShell>);
-    expect(screen.getByLabelText('Streak: 0 days')).toBeInTheDocument();
+    expect(screen.getByText('Streak: 0 days')).toBeInTheDocument();
+    expect(screen.getByText('0 XP in total')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
     expect(screen.getByText('content')).toBeInTheDocument();
   });
