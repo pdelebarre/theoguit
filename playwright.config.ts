@@ -9,7 +9,8 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173', trace: 'off' },
   webServer: {
-    command: 'VITE_E2E=1 npm run build && npm run preview -- --port 4173',
+    // Separate outDir so the hooked e2e build never overwrites the production dist/.
+    command: 'VITE_E2E=1 npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
