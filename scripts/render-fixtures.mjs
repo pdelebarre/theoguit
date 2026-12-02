@@ -19,15 +19,10 @@ const SAMPLE_MIDI = { E2: 40, G2: 43, As2: 46, Cs3: 49, E3: 52, G3: 55, As3: 58,
 
 // Open-string MIDI numbers, index 0 = string 6 (as in src/theory Voicing.frets).
 const OPEN = [40, 45, 50, 55, 59, 64];
-// Copied from OPEN_CHORDS in src/theory/chord.ts (index 0 = string 6, null = muted).
-const VOICINGS = {
-  C: [null, 3, 2, 0, 1, 0],
-  G: [3, 2, 0, 0, 0, 3],
-  Am: [null, 0, 2, 2, 1, 0],
-  E: [0, 2, 2, 1, 0, 0],
-  A5: [5, 7, 7, null, null, null], // power chord, root on string 6 (A2 E3 A3)
-  E5: [0, 2, 2, null, null, null], // open power chord (E2 B2 E3)
-};
+// Fret lists (index 0 = string 6, null = muted). The open chords must equal OPEN_CHORDS in
+// src/theory/chord.ts; tests/mic/fixtures.test.ts checks this.
+const { open: OPEN_VOICINGS, power: POWER_VOICINGS } = JSON.parse(readFileSync(new URL('./fixture-voicings.json', import.meta.url), 'utf8'));
+const VOICINGS = { ...OPEN_VOICINGS, ...POWER_VOICINGS }; // A5: A2 E3 A3 (root on string 6), E5: E2 B2 E3
 const voicingMidi = (frets) => frets.flatMap((f, i) => (f === null ? [] : [OPEN[i] + f]));
 const NOTE_MIDI = { E2: 40, A2: 45, G3: 55, B3: 59, E4: 64, C4: 60 };
 

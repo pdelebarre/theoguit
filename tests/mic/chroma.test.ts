@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { chromaFromSpectrum, verifyChord } from '../../src/mic/chroma';
+import { chromaFromSpectrum, fifthStrength, verifyChord } from '../../src/mic/chroma';
+import { CHORD_LEAK, CHORD_PRESENCE } from '../../src/mic/detector';
 import { framesOf } from './frames';
 import { fixture } from './wav';
 
@@ -62,14 +63,40 @@ describe('verifyChord', () => {
     expect(r.missing).toEqual([]);
   });
 
+  it('defaults to the detector constants', () => {
+    const c = chroma({ 0: 1, 4: CHORD_PRESENCE, 7: 0.8, 2: CHORD_LEAK });
+    expect(verifyChord(c, [0, 4, 7]).ok).toBe(true);
+    expect(verifyChord(chroma({ 0: 1, 4: CHORD_PRESENCE - 0.01, 7: 0.8 }), [0, 4, 7]).ok).toBe(false);
+    expect(verifyChord(chroma({ 0: 1, 4: 0.5, 7: 0.8, 2: CHORD_LEAK + 0.01 }), [0, 4, 7]).ok).toBe(false);
+  });
+
   it('honours custom thresholds', () => {
     const c = chroma({ 0: 1, 4: 0.2, 7: 0.8 });
-    expect(verifyChord(c, [0, 4, 7]).ok).toBe(false);
+    expect(verifyChord(c, [0, 4, 7], { presence: 0.25 }).ok).toBe(false);
     expect(verifyChord(c, [0, 4, 7], { presence: 0.15 }).ok).toBe(true);
     expect(verifyChord(chroma({ 0: 1, 7: 0.8, 2: 0.3 }), [0, 7], { leak: 0.2 }).ok).toBe(false);
   });
 
   it('is never ok for a silent (all-zero) chroma', () => {
     expect(verifyChord(new Array(12).fill(0), [0, 4, 7]).ok).toBe(false);
+  });
+});
+
+describe('fifthStrength', () => {
+  const E2 = 82.41;
+  const B2 = 123.47;
+  it('sees a fifth at 1.5 × the root located from the periodicity', () => {
+    const s = spectrumWith([[E2, 0.5], [B2, 0.4], [2 * E2, 1]]);
+    expect(fifthStrength(s, SR, FFT, 4, E2 / 2)).toBeCloseTo(0.4, 6); // root + fifth repeat at E1
+  });
+
+  it('is ~0 for a lone string whose 3rd harmonic has the fifth pitch class', () => {
+    const s = spectrumWith([[E2, 0.3], [2 * E2, 1], [3 * E2, 0.6], [4 * E2, 0.4]]);
+    expect(fifthStrength(s, SR, FFT, 4, E2)).toBe(0);
+  });
+
+  it('is 0 when the periodicity is not the root pitch class', () => {
+    const s = spectrumWith([[E2, 0.5], [B2, 0.4]]);
+    expect(fifthStrength(s, SR, FFT, 9, E2 / 2)).toBe(0);
   });
 });

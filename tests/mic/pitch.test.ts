@@ -23,6 +23,12 @@ describe('detectPitch', () => {
     expect(r!.clarity).toBeGreaterThan(0.95);
   });
 
+  it('rejects pitches outside 75–1400 Hz', () => {
+    expect(detectPitch(sine(60, 16000), 16000)).toBeNull();
+    expect(detectPitch(sine(1600, 16000), 16000)).toBeNull();
+    expect(detectPitch(sine(80, 16000), 16000)).not.toBeNull();
+  });
+
   it('returns null for an all-zero buffer', () => {
     expect(detectPitch(new Float32Array(4096), 16000)).toBeNull();
   });

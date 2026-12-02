@@ -32,4 +32,4 @@ The "wrong chord" case reuses `chord-C.wav` with an E major target.
 npm run fixtures   # node scripts/render-fixtures.mjs (Playwright Chromium + OfflineAudioContext)
 ```
 
-The script copies the `OPEN_CHORDS` fret lists; update it if those voicings change.
+Fret lists live in `scripts/fixture-voicings.json`; `tests/mic/fixtures.test.ts` checks the open chords against `OPEN_CHORDS`.

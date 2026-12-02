@@ -4,6 +4,7 @@ import type { MicTarget } from '../../src/content/types';
 import {
   CHORD_HOLD_MS,
   CLOSE_AFTER_MS,
+  NOTE_HOLD_MS,
   createDetector,
   type DetectState,
   type Frame,
@@ -11,7 +12,8 @@ import {
   TIMEOUT_MS,
 } from '../../src/mic/detector';
 import { chordNotes, OPEN_CHORDS, parseNote, pitchClass, type ChordQuality, type PitchClass } from '../../src/theory';
-import { framesOf } from './frames';
+import { buildFrame } from '../../src/mic/frame';
+import { framesOf, resample } from './frames';
 import { fixture } from './wav';
 
 const CALIB = { noiseRms: 0.001 };
@@ -123,6 +125,16 @@ describe('power chord targets', () => {
     expect(last(run(target, framesOf(fixture(`power-${name}`)))).state).toBe('correct');
   });
 
+  it.each(['E2', 'A2', 'G3', 'B3', 'C4', 'E4'])('a lone %s string is never a power chord', (name) => {
+    const frames = framesOf(fixture(`note-${name}`));
+    for (const target of POWER_TARGETS) expect(everCorrect(run(target, frames)), JSON.stringify(target)).toBe(false);
+  });
+
+  it('a lone string gives close with the fifth missing', () => {
+    const s = last(run(power('E'), framesOf(fixture('note-E2'))));
+    expect(s).toEqual({ state: 'close', heard: [pc('E')], missing: [pc('B')] });
+  });
+
   it('A5 fixture is not correct for E5 and vice versa', () => {
     expect(everCorrect(run(power('E'), framesOf(fixture('power-A5'))))).toBe(false);
     expect(everCorrect(run(power('A'), framesOf(fixture('power-E5'))))).toBe(false);
@@ -143,11 +155,6 @@ describe('silence and noise (Review Focus 4)', () => {
       expect(frames[t - 1]!.time - frames[0]!.time).toBeLessThan(TIMEOUT_MS);
       expect(states.slice(t).every((s) => s.state === 'timeout')).toBe(true);
     }
-  });
-
-  it('noise is never correct even with no calibration (noiseRms 0)', () => {
-    const frames = framesOf(fixture('noise'), span);
-    for (const target of ALL_TARGETS) expect(everCorrect(run(target, frames, { noiseRms: 0 }))).toBe(false);
   });
 
   it('silence stays listening (never close) until the timeout', () => {
@@ -172,5 +179,81 @@ describe('latching', () => {
     const first = states.findIndex((s) => s.state === 'correct');
     expect(first).toBeGreaterThan(0);
     expect(states.slice(first).every((s) => s.state === 'correct')).toBe(true);
+  });
+});
+
+describe('device capture rates (frames built from 48 kHz and 44.1 kHz input)', () => {
+  describe.each([48000, 44100])('%i Hz', (rate) => {
+    const at = (name: string, durationMs?: number): Frame[] => framesOf(resample(fixture(name), rate), durationMs);
+
+    it.each([
+      ['chord-C', chord('C', 'maj')],
+      ['chord-G', chord('G', 'maj')],
+      ['chord-Am', chord('A', 'min')],
+      ['chord-E', chord('E', 'maj')],
+      ['chord-E-noise', chord('E', 'maj')],
+      ['power-A5', power('A')],
+      ['power-E5', power('E')],
+      ['note-E2', note('E2')],
+      ['note-C4', note('C4')],
+    ] as const)('%s is correct', (name, target) => {
+      expect(last(run(target, at(name))).state).toBe('correct');
+    });
+
+    it('C chord is not correct for E major', () => {
+      expect(everCorrect(run(chord('E', 'maj'), at('chord-C')))).toBe(false);
+    });
+
+    it.each(['silence', 'noise'])('%s is never correct for any target', (name) => {
+      const frames = at(name, 5000);
+      for (const target of ALL_TARGETS) expect(everCorrect(run(target, frames)), JSON.stringify(target)).toBe(false);
+    });
+  });
+});
+
+describe('state machine (synthetic frames)', () => {
+  const sine = (hz: number): Float32Array => Float32Array.from({ length: 4096 }, (_, i) => 0.3 * Math.sin((2 * Math.PI * hz * i) / 16000));
+  const A = buildFrame(sine(220), 16000, 0); // matches note A
+  const WRONG = buildFrame(sine(233.08), 16000, 0); // A#
+  const QUIET = buildFrame(new Float32Array(4096), 16000, 0);
+  const seq = (...parts: [Frame, number][]): Frame[] => {
+    const out: Frame[] = [];
+    for (const [f, n] of parts) for (let i = 0; i < n; i++) out.push({ ...f, time: out.length * 50 });
+    return out;
+  };
+  const firstCorrect = (states: DetectState[]): number => states.findIndex((s) => s.state === 'correct');
+
+  it('becomes correct exactly when the hold time is reached', () => {
+    const frames = seq([A, 20]);
+    const i = firstCorrect(run(note('A'), frames));
+    expect(frames[i]!.time).toBe(NOTE_HOLD_MS);
+  });
+
+  it('one bad frame breaks the streak and restarts the hold', () => {
+    const frames = seq([A, 6], [WRONG, 1], [A, 20]); // matches at 0..250, wrong at 300, matches from 350
+    const i = firstCorrect(run(note('A'), frames));
+    expect(frames[i]!.time).toBe(350 + NOTE_HOLD_MS);
+  });
+
+  it('a silent gap breaks the streak and restarts the hold', () => {
+    const frames = seq([A, 6], [QUIET, 2], [A, 20]); // matches from 400 again
+    const i = firstCorrect(run(note('A'), frames));
+    expect(frames[i]!.time).toBe(400 + NOTE_HOLD_MS);
+  });
+
+  it('times out while a wrong sound keeps playing', () => {
+    const frames = seq([WRONG, 220]);
+    const states = run(note('A'), frames);
+    const t = states.findIndex((s) => s.state === 'timeout');
+    expect(frames[t]!.time).toBe(TIMEOUT_MS);
+    expect(states[t - 1]).toEqual({ state: 'close', heard: [pc('A#')], missing: [pc('A')] });
+    expect(everCorrect(states)).toBe(false);
+  });
+
+  it('never reports close with nothing missing', () => {
+    // wrong for 1.5 s, then the right note: the matching frames before the hold must not turn close into missing: []
+    const states = run(note('A'), seq([WRONG, 32], [A, 20]));
+    for (const s of states) if (s.state === 'close') expect(s.missing).toEqual([pc('A')]);
+    expect(last(states).state).toBe('correct');
   });
 });

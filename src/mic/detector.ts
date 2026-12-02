@@ -1,15 +1,14 @@
 import type { MicTarget } from '../content/types';
 import type { PitchClass } from '../theory';
-import { chromaFromSpectrum, verifyChord } from './chroma';
-import { detectPitch, freqToMidi } from './pitch';
+import { chromaFromSpectrum, verifyChord, verifyPower } from './chroma';
+import { detectPitch, freqToMidi, periodicity } from './pitch';
 
 // Tuning constants (tuned on tests/fixtures/audio; see tests/mic/detector.test.ts).
 /** Minimum pitchy clarity for a note frame to count. */
 export const NOTE_CLARITY = 0.95;
-/** Chord tone must reach this share of the strongest chroma bin. */
-export const CHORD_PRESENCE = 0.22;
-/** Non-chord pitch classes must stay at or below this share of the strongest bin. */
-export const CHORD_LEAK = 0.35;
+export { CHORD_LEAK, CHORD_PRESENCE, POWER_FIFTH } from './chroma';
+/** Power chords: minimum pitchy clarity of the periodicity used to locate the root. */
+export const POWER_CLARITY = 0.9;
 export const NOTE_HOLD_MS = 300;
 export const CHORD_HOLD_MS = 400;
 /** Sustained non-silent, non-correct sound before `close` is reported. */
@@ -25,7 +24,7 @@ export type DetectState =
   | { state: 'close'; heard: PitchClass[]; missing: PitchClass[] }
   | { state: 'timeout' };
 
-/** One analyser poll: time-domain samples + linear FFT magnitudes (fftSize / 2 bins). `time` in ms. */
+/** One poll at 16 kHz, made by `buildFrame` (frame.ts): time-domain samples + linear FFT magnitudes (fftSize / 2 bins). `time` in ms. */
 export interface Frame {
   time: number;
   samples: Float32Array;
@@ -46,14 +45,21 @@ function judge(target: MicTarget, f: Frame): { match: boolean; heard: PitchClass
     return { match, heard: pc === null ? [] : [pc], missing: match ? [] : [target.pc] };
   }
   const chroma = chromaFromSpectrum(f.spectrum, f.sampleRate, f.fftSize);
-  const r = verifyChord(chroma, target.pcs, { presence: CHORD_PRESENCE, leak: CHORD_LEAK });
+  let r;
+  if (target.kind === 'power') {
+    const p = periodicity(f.samples, f.sampleRate);
+    const period = p && p.clarity >= POWER_CLARITY ? p.freq : null;
+    r = verifyPower(chroma, f.spectrum, f.sampleRate, f.fftSize, target.pcs, period);
+  } else {
+    r = verifyChord(chroma, target.pcs);
+  }
   return { match: r.ok, heard: r.heard, missing: r.missing };
 }
 
 /**
  * State machine over analyser frames: `correct` once the target matches continuously for the hold
  * time (latched); `close` once non-silent sound has lasted CLOSE_AFTER_MS without being correct
- * (heard/missing from that frame; it then stays the answer, updated by later sounding frames, until
+ * (heard/missing from the latest non-matching sounding frame; it then stays the answer, updated by later sounding frames, until
  * `correct` or `timeout`); `timeout` (latched) TIMEOUT_MS after the first frame without a correct answer.
  */
 export function createDetector(target: MicTarget, calib: { noiseRms: number }): { push(f: Frame): DetectState } {
@@ -78,7 +84,7 @@ export function createDetector(target: MicTarget, calib: { noiseRms: number }): 
         matchSince = v.match ? (matchSince ?? f.time) : null;
         if (matchSince !== null && f.time - matchSince >= holdMs) return (done = { state: 'correct' });
         if (f.time - start >= TIMEOUT_MS) return (done = { state: 'timeout' });
-        if (f.time - soundSince >= CLOSE_AFTER_MS) close = { state: 'close', heard: v.heard, missing: v.missing };
+        if (!v.match && f.time - soundSince >= CLOSE_AFTER_MS) close = { state: 'close', heard: v.heard, missing: v.missing };
         return close ?? { state: 'listening' };
       }
       if (f.time - start >= TIMEOUT_MS) return (done = { state: 'timeout' });
