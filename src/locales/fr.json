@@ -126,7 +126,8 @@
     "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
     "resetConfirm": "Oui, tout réinitialiser",
     "resetCancel": "Garder ma progression",
-    "tuner": "Ouvrir l'accordeur"
+    "tuner": "Ouvrir l'accordeur",
+    "micSetup": "Régler à nouveau le micro"
   },
   "achievement": {
     "first-lesson": {
@@ -573,10 +574,11 @@
       "opening": "Ouverture du micro…",
       "quietTitle": "Fais silence",
       "quietBody": "Je mesure le bruit de la pièce pendant une seconde. Chut !",
+      "tooNoisy": "Trop de bruit — réessaie dans un endroit plus calme",
       "stringTitle": "Joue ta 6e corde à vide",
-      "stringBody": "Pince la grosse corde de Mi grave et laisse-la résonner.",
-      "chordTitle": "Gratte un accord de Mi",
-      "chordBody": "Gratte l'accord de Mi majeur à vide, avec les six cordes.",
+      "stringBody": "Pince la grosse corde de {{E}} grave et laisse-la résonner.",
+      "chordTitle": "Gratte l'accord de {{E}}",
+      "chordBody": "Gratte l'accord de {{E}} majeur à vide, avec les six cordes.",
       "heard": "Bien reçu !",
       "timedOut": "Pas de souci, on continue.",
       "skip": "Passer",

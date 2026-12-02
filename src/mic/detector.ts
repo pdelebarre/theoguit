@@ -14,9 +14,19 @@ export const CHORD_HOLD_MS = 400;
 /** Sustained non-silent, non-correct sound before `close` is reported. */
 export const CLOSE_AFTER_MS = 1500;
 export const TIMEOUT_MS = 10000;
-/** A frame is silent when rms < max(SILENCE_FACTOR × calibrated noise rms, SILENCE_MIN). */
+/** A frame is silent when rms < max(SILENCE_FACTOR × min(calibrated noise rms, MAX_NOISE_RMS), SILENCE_MIN). */
 export const SILENCE_FACTOR = 3;
 export const SILENCE_MIN = 0.01;
+/**
+ * Highest room noise a calibration may claim. Mic setup rejects noisier rooms; older or bad saved
+ * values are capped here so the silence floor (≤ 0.09) never hides a strummed guitar.
+ */
+export const MAX_NOISE_RMS = 0.03;
+
+/** The rms below which a frame counts as silence, for a calibrated noise level. */
+export function silenceFloor(noiseRms: number): number {
+  return Math.max(SILENCE_FACTOR * Math.min(noiseRms, MAX_NOISE_RMS), SILENCE_MIN);
+}
 
 export type DetectState =
   | { state: 'listening' }
@@ -60,7 +70,7 @@ function judge(target: MicTarget, f: Frame): ChordCheck {
  * `correct` or `timeout`); `timeout` (latched) TIMEOUT_MS after the first frame without a correct answer.
  */
 export function createDetector(target: MicTarget, calib: { noiseRms: number }): { push(f: Frame): DetectState } {
-  const silenceRms = Math.max(SILENCE_FACTOR * calib.noiseRms, SILENCE_MIN);
+  const silenceRms = silenceFloor(calib.noiseRms);
   const holdMs = target.kind === 'note' ? NOTE_HOLD_MS : CHORD_HOLD_MS;
   let start: number | null = null;
   let done: DetectState | null = null;

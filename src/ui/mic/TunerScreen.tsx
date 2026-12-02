@@ -7,7 +7,17 @@ import { STANDARD_TUNING, fromMidi } from '../../theory';
 import type { StringNum } from '../../theory';
 import type { MicInput } from '../../mic/input';
 import { Button } from '../Button';
-import { type MicFactory, type MicModule, errorKey, loadMic, onPageHidden } from './micLoader';
+import {
+  type AudioContextFactory,
+  type MicFactory,
+  type MicModule,
+  dropContext,
+  errorKey,
+  gestureContext,
+  loadMic,
+  onPageHidden,
+  startGestureContext,
+} from './micLoader';
 import './mic.css';
 
 const IN_TUNE_CENTS = 10;
@@ -16,7 +26,7 @@ const STRINGS: StringNum[] = [6, 5, 4, 3, 2, 1];
 
 interface Reading { midi: number; cents: number; time: number }
 
-export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
+export function TunerScreen({ micFactory, createAudioContext = gestureContext }: { micFactory?: MicFactory; createAudioContext?: AudioContextFactory } = {}) {
   const { t } = useTranslation();
   const fmt = useNoteFormatter();
   const audio = useAudio();
@@ -27,8 +37,11 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
   const micRef = useRef<MicInput | null>(null);
   const offRef = useRef<(() => void) | null>(null);
   const alive = useRef(true);
+  /** Bumped by every start/stop: an open that resolves after a stop (or the page hiding) is released. */
+  const gen = useRef(0);
 
   const stop = () => {
+    gen.current++;
     offRef.current?.();
     offRef.current = null;
     micRef.current?.stop();
@@ -40,7 +53,7 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
     void loadMic().catch(() => undefined); // preload so the tap does not wait for the chunk
     const off = onPageHidden(() => {
       stop();
-      setPhase((p) => (p === 'on' ? 'idle' : p));
+      setPhase((p) => (p === 'on' || p === 'opening' ? 'idle' : p));
     });
     return () => {
       alive.current = false;
@@ -49,33 +62,47 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
     };
   }, []);
 
-  const start = async () => {
+  const start = () => {
+    const my = ++gen.current;
+    const stale = () => my !== gen.current || !alive.current;
     setPhase('opening');
-    try {
-      const mod: MicModule = await loadMic();
-      const mic = await (micFactory ?? mod.openMic)();
-      if (!alive.current) {
-        mic.stop();
-        return;
-      }
-      micRef.current = mic;
-      const silence = Math.max(mod.SILENCE_FACTOR * (mod.loadCalibration()?.noiseRms ?? 0), mod.SILENCE_MIN);
-      offRef.current = mic.frames((f) => {
-        const p = f.rms >= silence ? mod.detectPitch(f.samples, f.sampleRate) : null;
-        if (p && p.clarity >= mod.NOTE_CLARITY) {
-          const m = mod.freqToMidi(p.freq);
-          const nearest = Math.round(m);
-          setReading({ midi: nearest, cents: (m - nearest) * 100, time: f.time });
-        } else {
-          setReading((r) => (r && f.time - r.time > HOLD_MS ? null : r));
+    // iOS: the AudioContext must be created and resumed here, inside the tap, before any await.
+    let ctx = startGestureContext(createAudioContext);
+    void (async () => {
+      try {
+        const mod: MicModule = await loadMic();
+        if (stale()) {
+          dropContext(ctx);
+          return;
         }
-      });
-      setPhase('on');
-    } catch (e) {
-      if (!alive.current) return;
-      setError(errorKey(e));
-      setPhase('error');
-    }
+        const opts = ctx ? { ctx } : undefined;
+        ctx = null; // openMic owns it now (closes it on failure)
+        const mic = await (micFactory ?? mod.openMic)(opts);
+        if (stale() || document.visibilityState === 'hidden') {
+          mic.stop();
+          if (!stale()) setPhase('idle');
+          return;
+        }
+        micRef.current = mic;
+        const silence = mod.silenceFloor(mod.loadCalibration()?.noiseRms ?? 0);
+        offRef.current = mic.frames((f) => {
+          const p = f.rms >= silence ? mod.detectPitch(f.samples, f.sampleRate) : null;
+          if (p && p.clarity >= mod.NOTE_CLARITY) {
+            const m = mod.freqToMidi(p.freq);
+            const nearest = Math.round(m);
+            setReading({ midi: nearest, cents: (m - nearest) * 100, time: f.time });
+          } else {
+            setReading((r) => (r && f.time - r.time > HOLD_MS ? null : r));
+          }
+        });
+        setPhase('on');
+      } catch (e) {
+        dropContext(ctx);
+        if (stale()) return;
+        setError(errorKey(e));
+        setPhase('error');
+      }
+    })();
   };
 
   const playRef = async (s: StringNum) => {
@@ -123,7 +150,7 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
           <p>{t('mic.tuner.intro')}</p>
           <p className="mic__privacy">{t('mic.privacy')}</p>
           {phase === 'error' && <p role="alert" className="mic__error">{t(error)}</p>}
-          <Button size="lg" disabled={phase === 'opening'} onClick={() => void start()}>
+          <Button size="lg" disabled={phase === 'opening'} onClick={start}>
             {phase === 'opening' ? t('mic.tuner.opening') : t('mic.tuner.start')}
           </Button>
         </div>

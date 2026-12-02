@@ -126,7 +126,8 @@
     "resetConfirmBody": "This erases your XP, streak, lessons and achievements. It cannot be undone.",
     "resetConfirm": "Yes, reset everything",
     "resetCancel": "Keep my progress",
-    "tuner": "Open the tuner"
+    "tuner": "Open the tuner",
+    "micSetup": "Set up the microphone again"
   },
   "achievement": {
     "first-lesson": {
@@ -573,10 +574,11 @@
       "opening": "Opening microphone…",
       "quietTitle": "Stay quiet",
       "quietBody": "Measuring the room noise for one second. Shh!",
+      "tooNoisy": "Too noisy — try again somewhere quieter",
       "stringTitle": "Play your open 6th string",
-      "stringBody": "Pluck the thick low E string and let it ring.",
-      "chordTitle": "Strum an E chord",
-      "chordBody": "Strum the open E major chord — all six strings.",
+      "stringBody": "Pluck the thick low {{E}} string and let it ring.",
+      "chordTitle": "Strum the {{E}} chord",
+      "chordBody": "Strum the open {{E}} major chord — all six strings.",
       "heard": "Got it!",
       "timedOut": "No worries, we can move on.",
       "skip": "Skip",

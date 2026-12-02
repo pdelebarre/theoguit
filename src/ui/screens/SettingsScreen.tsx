@@ -121,6 +121,7 @@ export function SettingsScreen({ load, configured }: { load?: () => Promise<Sync
       <nav className="settings__links">
         <Link to="/achievements">{t('screens.achievements')}</Link>
         <Link to="/tuner">{t('settings.tuner')}</Link>
+        <Link to="/mic-setup?return=/settings">{t('settings.micSetup')}</Link>
         <Link to="/about">{t('screens.about')}</Link>
         <Link to="/">{t('screens.backHome')}</Link>
       </nav>

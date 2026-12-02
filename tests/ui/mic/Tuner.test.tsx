@@ -75,6 +75,65 @@ describe('TunerScreen', () => {
     expect(mic.stopped).toBe(true);
   });
 
+  it('a high saved calibration is capped: a plucked string still shows', async () => {
+    localStorage.setItem('theoguit.mic', JSON.stringify({ noiseRms: 0.2, at: '2026-01-01T00:00:00.000Z' }));
+    try {
+      const mic = await start();
+      act(() => mic.emit(sineFrame(100, 110))); // rms ≈ 0.21: under 3 × 0.2, over 3 × 0.03
+      expect(await screen.findByTestId('tuner-note')).toHaveTextContent('A');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it('creates and resumes the audio context synchronously in the tap and hands it to the mic (iOS)', () => {
+    const resume = vi.fn().mockResolvedValue(undefined);
+    const ctx = { resume, close: vi.fn().mockResolvedValue(undefined) } as unknown as AudioContext;
+    const createAudioContext = vi.fn(() => ctx);
+    const factory = vi.fn<(opts?: { ctx?: AudioContext }) => Promise<ReturnType<typeof createFakeMic>>>(() => new Promise(() => undefined));
+    render(
+      <MemoryRouter>
+        <TunerScreen micFactory={factory} createAudioContext={createAudioContext} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start tuner' }));
+    // Still inside the click: nothing awaited yet.
+    expect(createAudioContext).toHaveBeenCalledTimes(1);
+    expect(resume).toHaveBeenCalledTimes(1);
+    return waitFor(() => expect(factory).toHaveBeenCalledWith({ ctx }));
+  });
+
+  it('a mic that opens after the page was hidden is released, and the tuner is idle', async () => {
+    const mic = createFakeMic();
+    let resolve!: (m: typeof mic) => void;
+    const pending = new Promise<typeof mic>((r) => { resolve = r; });
+    const factory = vi.fn(() => pending);
+    render(
+      <MemoryRouter>
+        <TunerScreen micFactory={factory} createAudioContext={() => null} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start tuner' }));
+    expect(await screen.findByRole('button', { name: 'Opening microphone…' })).toBeDisabled();
+    await waitFor(() => expect(factory).toHaveBeenCalled());
+    const spy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await act(async () => { resolve(mic); await pending; });
+    spy.mockRestore();
+    expect(mic.stopped).toBe(true);
+    expect(screen.getByRole('button', { name: 'Start tuner' })).toBeEnabled();
+    expect(screen.queryByText(/pluck a string$/i)).toBeNull();
+  });
+
+  it('releases the microphone when the page is hidden while listening', async () => {
+    const mic = await start();
+    const spy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    spy.mockRestore();
+    expect(mic.stopped).toBe(true);
+    expect(screen.getByRole('button', { name: 'Start tuner' })).toBeInTheDocument();
+  });
+
   it('shows a friendly message when the microphone is denied', async () => {
     render(
       <MemoryRouter>

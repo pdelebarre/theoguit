@@ -4,6 +4,7 @@ import type { MicTarget } from '../../src/content/types';
 import {
   CHORD_HOLD_MS,
   CLOSE_AFTER_MS,
+  MAX_NOISE_RMS,
   NOTE_HOLD_MS,
   createDetector,
   type DetectState,
@@ -178,11 +179,21 @@ describe('silence and noise (Review Focus 4)', () => {
   });
 
   it('treats frames under the calibrated noise floor as silence', () => {
-    const frames = framesOf(fixture('chord-E'));
+    // Scale the chord so its loudest frame sits under the (capped) floor of 3 × MAX_NOISE_RMS.
+    const wav = fixture('chord-E');
+    const peak = Math.max(...framesOf(wav).map((f) => f.rms));
+    const k = (2 * MAX_NOISE_RMS) / peak;
+    const frames = framesOf({ ...wav, samples: wav.samples.map((x) => x * k) });
     const loud = Math.max(...frames.map((f) => f.rms));
     expect(loud).toBeGreaterThan(SILENCE_MIN);
     const states = run(chord('E', 'maj'), frames, { noiseRms: loud });
     expect(states.every((s) => s.state === 'listening')).toBe(true);
+  });
+
+  it('caps the calibrated noise at MAX_NOISE_RMS: a bad calibration cannot make the detector deaf', () => {
+    expect(MAX_NOISE_RMS).toBe(0.03);
+    const states = run(chord('E', 'maj'), framesOf(fixture('chord-E')), { noiseRms: 0.5 });
+    expect(everCorrect(states)).toBe(true);
   });
 });
 

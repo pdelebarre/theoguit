@@ -3,9 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { MicTarget } from '../../content/types';
 import type { MicInput } from '../../mic/input';
+import { useNoteFormatter } from '../../i18n';
+import { noteTokens } from '../../i18n/noteTokens';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
-import { type MicFactory, type MicModule, errorKey, loadMic, onPageHidden, safeReturn } from './micLoader';
+import {
+  type AudioContextFactory,
+  type MicFactory,
+  type MicModule,
+  dropContext,
+  errorKey,
+  gestureContext,
+  loadMic,
+  onPageHidden,
+  safeReturn,
+  startGestureContext,
+} from './micLoader';
 import './mic.css';
 
 const MEASURE_MS = 1000;
@@ -22,8 +35,9 @@ const median = (xs: number[]): number => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
-export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
+export function CalibrationScreen({ micFactory, createAudioContext = gestureContext }: { micFactory?: MicFactory; createAudioContext?: AudioContextFactory } = {}) {
   const { t } = useTranslation();
+  const fmt = useNoteFormatter();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const back = safeReturn(params.get('return'));
@@ -31,11 +45,15 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
   const [error, setError] = useState('');
   const [passed, setPassed] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
+  const [tooNoisy, setTooNoisy] = useState(false);
   const mod = useRef<MicModule | null>(null);
   const mic = useRef<MicInput | null>(null);
   const noise = useRef(0);
+  /** Bumped by every open/release: an open that resolves after a release (or the page hiding) is dropped. */
+  const gen = useRef(0);
 
   const release = () => {
+    gen.current++;
     mic.current?.stop();
     mic.current = null;
   };
@@ -47,6 +65,7 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
       release();
       setPassed(false);
       setTimedOut(false);
+      setTooNoisy(false);
       setStep((s) => (s === 'done' || s === 'error' ? s : 'intro'));
     });
     return () => {
@@ -56,27 +75,42 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
     };
   }, []);
 
-  const allow = async () => {
+  const allow = () => {
+    const my = ++gen.current;
+    const stale = () => my !== gen.current || !alive.current;
     setStep('opening');
-    try {
-      mod.current = await loadMic();
-      const m = await (micFactory ?? mod.current.openMic)();
-      if (!alive.current) {
-        m.stop();
-        return;
+    // iOS: the AudioContext must be created and resumed here, inside the tap, before any await.
+    let ctx = startGestureContext(createAudioContext);
+    void (async () => {
+      try {
+        mod.current = await loadMic();
+        if (stale()) {
+          dropContext(ctx);
+          return;
+        }
+        const opts = ctx ? { ctx } : undefined;
+        ctx = null; // openMic owns it now (closes it on failure)
+        const m = await (micFactory ?? mod.current.openMic)(opts);
+        if (stale() || document.visibilityState === 'hidden') {
+          m.stop();
+          if (!stale()) setStep('intro');
+          return;
+        }
+        mic.current = m;
+        setStep('quiet');
+      } catch (e) {
+        dropContext(ctx);
+        if (stale()) return;
+        setError(errorKey(e));
+        setStep('error');
       }
-      mic.current = m;
-      setStep('quiet');
-    } catch (e) {
-      if (!alive.current) return;
-      setError(errorKey(e));
-      setStep('error');
-    }
+    })();
   };
 
   const go = (s: Step) => {
     setPassed(false);
     setTimedOut(false);
+    setTooNoisy(false);
     setStep(s);
   };
 
@@ -88,14 +122,22 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
     let start: number | null = null;
     let finished = false;
     if (step === 'quiet') {
-      const levels: number[] = [];
+      let levels: number[] = [];
       return m.frames((f) => {
         if (finished) return;
         start ??= f.time;
         levels.push(f.rms);
         if (f.time - start >= MEASURE_MS) {
+          const level = median(levels);
+          if (level > lib.MAX_NOISE_RMS) {
+            // Too loud to tell silence from playing: say so and measure again (nothing is saved).
+            setTooNoisy(true);
+            levels = [];
+            start = null;
+            return;
+          }
           finished = true;
-          noise.current = median(levels);
+          noise.current = level;
           go('string');
         }
       });
@@ -123,6 +165,7 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
     setStep('done');
   };
   const next = () => (step === 'string' ? go('chord') : finish());
+  const notes = noteTokens((note) => fmt(note));
   const n = step === 'quiet' ? 2 : step === 'string' ? 3 : step === 'chord' ? 4 : 1;
 
   return (
@@ -133,7 +176,7 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
       {(step === 'intro' || step === 'opening') && (
         <>
           <p className="mic__privacy">{t('mic.privacy')}</p>
-          <Button size="lg" disabled={step === 'opening'} onClick={() => void allow()}>
+          <Button size="lg" disabled={step === 'opening'} onClick={allow}>
             {step === 'opening' ? t('mic.setup.opening') : t('mic.setup.allow')}
           </Button>
         </>
@@ -150,14 +193,15 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
         <>
           <h2>{t('mic.setup.quietTitle')}</h2>
           <p>{t('mic.setup.quietBody')}</p>
+          {tooNoisy && <p role="alert" className="mic__error">{t('mic.setup.tooNoisy')}</p>}
           <div className="calib__pulse" aria-hidden="true" />
         </>
       )}
 
       {(step === 'string' || step === 'chord') && (
         <>
-          <h2>{t(`mic.setup.${step}Title`)}</h2>
-          <p>{t(`mic.setup.${step}Body`)}</p>
+          <h2>{t(`mic.setup.${step}Title`, notes)}</h2>
+          <p>{t(`mic.setup.${step}Body`, notes)}</p>
           <p className="calib__result" role="status" data-state={passed ? 'good' : 'idle'}>
             {passed ? `✓ ${t('mic.setup.heard')}` : timedOut ? t('mic.setup.timedOut') : ''}
           </p>

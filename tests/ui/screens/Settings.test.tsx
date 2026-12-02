@@ -95,6 +95,7 @@ describe('Settings', () => {
     renderAt('/settings');
     expect(screen.getByRole('link', { name: 'Achievements' })).toHaveAttribute('href', '/achievements');
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: 'Set up the microphone again' })).toHaveAttribute('href', '/mic-setup?return=/settings');
   });
 });
 

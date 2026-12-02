@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MicInput } from '../../mic/input';
-import { type MicModule, errorKey, loadMic, onPageHidden } from './micLoader';
+import { type MicModule, errorKey, gestureContext, loadMic, onPageHidden } from './micLoader';
 
 /** What the lesson needs from the lazily loaded mic engine. */
 export type MicLib = Pick<MicModule, 'openMic' | 'createDetector' | 'loadCalibration'>;
@@ -36,14 +36,6 @@ export interface MicProviderProps {
   initial?: { mic: MicInput; lib: MicLib };
   /** Test seam: how the gesture-time AudioContext is made (null when Web Audio is missing). */
   createAudioContext?: () => AudioContext | null;
-}
-
-function gestureContext(): AudioContext | null {
-  try {
-    return typeof AudioContext === 'undefined' ? null : new AudioContext();
-  } catch {
-    return null;
-  }
 }
 
 /**
