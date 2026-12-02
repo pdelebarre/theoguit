@@ -51,7 +51,8 @@ export function toAccountError(e: unknown, opts?: { context?: 'verify' }): Accou
   if (
     status === 0 ||
     o.name === 'AuthRetryableFetchError' ||
-    (message !== undefined && /failed to fetch|networkerror|load failed|network request failed/i.test(message))
+    o.name === 'TimeoutError' ||
+    (message !== undefined && /failed to fetch|networkerror|load failed|network request failed|timeouterror|timed out/i.test(message))
   ) {
     return new AccountError('network', message);
   }
@@ -63,6 +64,23 @@ export function toAccountError(e: unknown, opts?: { context?: 'verify' }): Accou
 
 export function accountsConfigured(): boolean {
   return Boolean(import.meta.env.VITE_SUPABASE_URL) && Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
+}
+
+/** Every Supabase request is abandoned after this long, so a hung connection cannot block sign-out or sync. */
+export const REQUEST_TIMEOUT_MS = 15000;
+
+/** fetch with a REQUEST_TIMEOUT_MS deadline, composed with the caller's own abort signal (if any). */
+export function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new DOMException('Request timed out', 'TimeoutError')), REQUEST_TIMEOUT_MS);
+  const outer = init.signal ?? undefined;
+  const onAbort = () => ctrl.abort(outer?.reason);
+  if (outer) {
+    if (outer.aborted) onAbort();
+    else outer.addEventListener('abort', onAbort, { once: true });
+  }
+  // The caller's signal keeps working after the headers arrive (e.g. to cancel reading the body).
+  return globalThis.fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
 function toUser(u: { id: string; email?: string | null } | null | undefined): AccountUser | null {
@@ -92,6 +110,7 @@ async function build(): Promise<AccountApi> {
         detectSessionInUrl: true,
         storageKey: 'theoguit.auth',
       },
+      global: { fetch: fetchWithTimeout },
     },
   );
 
@@ -132,8 +151,10 @@ async function build(): Promise<AccountApi> {
     },
     signOut: () =>
       wrap(async () => {
-        const { error } = await client.auth.signOut();
-        if (error) throw error;
+        // Local scope removes this device's session before the revoke request, so signing out never depends
+        // on the network: a failed revoke (offline, timeout) still leaves this device signed out.
+        const { error } = await client.auth.signOut({ scope: 'local' });
+        if (error && toAccountError(error).code !== 'network') throw error;
       }),
     fetchProgress: (expectedUserId) =>
       wrap(async () => {

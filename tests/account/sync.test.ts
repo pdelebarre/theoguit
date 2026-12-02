@@ -64,7 +64,13 @@ class FakeApi implements AccountApi {
     return () => this.listeners.delete(cb);
   }
   emit(u: AccountUser | null) { this.user = u; for (const cb of this.listeners) cb(u); }
-  async signOut() { this.signOutCalls++; this.user = null; }
+  /** When set, signOut rejects with this (e.g. offline). */
+  signOutError: Error | null = null;
+  async signOut() {
+    this.signOutCalls++;
+    this.user = null;
+    if (this.signOutError) throw this.signOutError;
+  }
   fetchIds: string[] = [];
   pushIds: string[] = [];
   /** When set, fetched rows claim to belong to this user instead of the expected one. */
@@ -476,16 +482,19 @@ describe('SyncService', () => {
     expect(api.pushes.at(-1)).toEqual(p);
   });
 
-  it('deleteAccount leaves an owner marker: another account then gets backup + replace', async () => {
+  it('deleteAccount clears the owner marker: the next account merges the device data (no backup-replace)', async () => {
     api.user = A;
-    const { store, svc } = setup(progress({ ownerId: 'A', xpTotal: 12 }));
+    const { store, svc } = setup(progress({ ownerId: 'A', xpTotal: 12, xpByDay: { '2026-06-01': 12 } }));
     await svc.start();
     await svc.deleteAccount();
-    expect(storage.getItem('theoguit.sync.lastOwner')).toBe('A');
-    api.remote = { userId: 'remote', state: progress({ ownerId: 'B', xpTotal: 7 }), updatedAt: 'x' };
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBeNull();
+    expect(store.getState().progress.ownerId).toBeNull();
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'B', xpTotal: 7, xpByDay: { '2026-06-02': 7 } }), updatedAt: 'x' };
     await svc.onSignedIn(B);
-    expect(store.getState().progress.xpTotal).toBe(7);
-    expect((JSON.parse(storage.getItem('theoguit.progress.backup-A') ?? 'null') as ProgressState).xpTotal).toBe(12);
+    const p = store.getState().progress;
+    expect(p.ownerId).toBe('B');
+    expect(Object.keys(p.xpByDay).sort()).toEqual(['2026-06-01', '2026-06-02']);
+    expect(storage.getItem('theoguit.progress.backup-A')).toBeNull();
   });
 
   it.each(['throw', 'drop'] as const)('backup write failure (%s): error, local untouched, no push', async (mode) => {
@@ -533,22 +542,42 @@ describe('SyncService', () => {
     expect(svc.status()).toBe('error');
   });
 
-  it('signOut waits for an in-flight sync before signing out', async () => {
+  it('signOut offline: succeeds, clears ownership and remembers the owner', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     api.user = A;
-    const { svc } = setup(progress({ ownerId: 'A' }));
+    const { store, svc } = setup(progress({ ownerId: 'A', xpTotal: 9 }));
+    await svc.start();
+    isOnline = false;
+    api.signOutError = new AccountError('network');
+    await expect(svc.signOut()).resolves.toBeUndefined();
+    expect(api.signOutCalls).toBe(1);
+    expect(svc.user()).toBeNull();
+    expect(store.getState().progress.ownerId).toBeNull();
+    expect(store.getState().progress.xpTotal).toBe(9);
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBe('A');
+  });
+
+  it('a hung sync request does not block sign-out, and its late result is dropped', async () => {
+    api.user = A;
+    const { store, svc } = setup(progress({ ownerId: 'A' }));
     await svc.start();
     let release = () => undefined as void;
     api.fetchGate = new Promise<void>((r) => { release = r; });
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'A', xpTotal: 500 }), updatedAt: 'x' };
     const inflight = svc.syncNow();
     await flush();
-    const out = svc.signOut();
-    await flush();
-    expect(api.signOutCalls).toBe(0);
+    const pushes = api.pushes.length;
+    await svc.signOut(); // resolves while the fetch is still hanging
+    expect(api.signOutCalls).toBe(1);
+    expect(store.getState().progress.ownerId).toBeNull();
+    expect(svc.user()).toBeNull();
     api.fetchGate = null;
     release();
     await inflight;
-    await out;
-    expect(api.signOutCalls).toBe(1);
+    expect(store.getState().progress.xpTotal).toBe(0);
+    expect(store.getState().progress.ownerId).toBeNull();
+    expect(api.pushes.length).toBe(pushes);
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBe('A');
   });
 
   it('start twice registers listeners once', async () => {

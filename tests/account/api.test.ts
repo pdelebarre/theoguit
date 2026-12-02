@@ -55,6 +55,55 @@ describe('configuration', () => {
         detectSessionInUrl: true,
         storageKey: 'theoguit.auth',
       },
+      global: { fetch: expect.any(Function) },
+    });
+  });
+
+  describe('fetch timeout', () => {
+    const clientFetch = async () => {
+      await (await load()).getAccountApi();
+      const opts = (createClient.mock.calls[0] as unknown as [string, string, { global: { fetch: typeof fetch } }])[2];
+      return opts.global.fetch;
+    };
+
+    it('aborts a request that hangs for 15 s', async () => {
+      vi.useFakeTimers();
+      try {
+        const seen: (AbortSignal | undefined)[] = [];
+        vi.stubGlobal('fetch', vi.fn((_u: unknown, init?: RequestInit) => {
+          seen.push(init?.signal ?? undefined);
+          return new Promise<Response>((_, rej) => init?.signal?.addEventListener('abort', () => rej(init.signal!.reason)));
+        }));
+        const f = await clientFetch();
+        const p = f('https://x.supabase.co/rest/v1/progress');
+        const settled = p.then(() => 'resolved', () => 'rejected');
+        await vi.advanceTimersByTimeAsync(14_999);
+        expect(seen[0]?.aborted).toBe(false);
+        await vi.advanceTimersByTimeAsync(2);
+        expect(seen[0]?.aborted).toBe(true);
+        expect(await settled).toBe('rejected');
+      } finally {
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the caller's own abort signal working", async () => {
+      const seen: AbortSignal[] = [];
+      vi.stubGlobal('fetch', vi.fn((_u: unknown, init?: RequestInit) => {
+        seen.push(init!.signal!);
+        return Promise.resolve(new Response('{}'));
+      }));
+      try {
+        const f = await clientFetch();
+        const own = new AbortController();
+        await f('https://x.supabase.co/auth/v1/user', { signal: own.signal, headers: { a: 'b' } });
+        expect(seen[0]?.aborted).toBe(false);
+        own.abort();
+        expect(seen[0]?.aborted).toBe(true);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });
@@ -133,11 +182,23 @@ describe('auth', () => {
     expect(unsubscribe).toHaveBeenCalled();
   });
 
-  it('signOut calls auth.signOut', async () => {
+  it('signOut signs this device out only (local scope)', async () => {
     auth.signOut.mockResolvedValue({ error: null });
     const api = (await (await load()).getAccountApi())!;
     await api.signOut();
-    expect(auth.signOut).toHaveBeenCalled();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('signOut succeeds offline (the local session is already removed; only the revoke failed)', async () => {
+    auth.signOut.mockResolvedValue({ error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.signOut()).resolves.toBeUndefined();
+  });
+
+  it('signOut still reports other errors', async () => {
+    auth.signOut.mockResolvedValue({ error: { status: 500, message: 'boom' } });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.signOut()).rejects.toMatchObject({ code: 'unknown' });
   });
 });
 

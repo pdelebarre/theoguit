@@ -19,7 +19,7 @@ export interface SyncService {
   onSignedIn(user: AccountUser): Promise<void>;
   /** Sign out; local progress stays on the device as guest data (ownerId null). */
   signOut(): Promise<void>;
-  /** Delete the account (online only); local progress stays as guest data. */
+  /** Delete the account (online only); local progress stays as plain guest data (no owner marker). */
   deleteAccount(): Promise<void>;
   /**
    * After "Reset progress" while signed in: make the local state the account's
@@ -311,14 +311,25 @@ export function createSyncService(
     }
   }
 
-  /** After sign-out / delete: local becomes guest data, remembering whose it was. */
-  const clearOwnership = (prevUserId: string | null) => {
+  /**
+   * After sign-out / delete: local becomes guest data. Sign-out remembers whose it was (a different
+   * account signing in next gets backup + replace); after a delete (`forget`) it is plain guest data
+   * that the next sign-in merges.
+   */
+  const clearOwnership = (prevUserId: string | null, forget = false) => {
     generation++;
     cancelTimer();
     user = null;
     put(DIRTY_KEY, null);
     put(REPLACE_KEY, null);
     const cur = store.getState().progress;
+    if (forget) {
+      put(LAST_OWNER_KEY, null);
+      if (cur.ownerId !== null) apply({ ...cur, ownerId: null });
+      status = 'idle';
+      notify();
+      return;
+    }
     const owner = cur.ownerId ?? prevUserId;
     let marked = owner === null;
     if (owner !== null) {
@@ -365,12 +376,16 @@ export function createSyncService(
     syncNow,
     onSignedIn,
 
-    signOut() {
-      return enqueue(async () => {
-        const prev = user?.id ?? null;
+    async signOut() {
+      // Not queued behind in-flight sync work (which may hang offline): the generation bump inside
+      // clearOwnership makes any in-flight sync drop its result.
+      clearOwnership(user?.id ?? null);
+      try {
         await api.signOut();
-        clearOwnership(prev);
-      });
+      } catch (e) {
+        // Local-scope sign-out already removed this device's session; only the server revoke failed.
+        console.warn('sync: sign-out request failed; signed out on this device', e);
+      }
     },
 
     deleteAccount() {
@@ -378,7 +393,7 @@ export function createSyncService(
       return enqueue(async () => {
         const prev = user?.id ?? null;
         await api.deleteAccount();
-        clearOwnership(prev);
+        clearOwnership(prev, true);
         try {
           await api.signOut();
         } catch {
