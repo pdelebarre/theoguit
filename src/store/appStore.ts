@@ -5,7 +5,7 @@ import type { Unit } from '../content/types';
 import { newAchievements } from '../game/achievements';
 import { applyReview, completeLesson, recordItem } from '../game/mastery';
 import { initialState, localDay } from '../game/progress';
-import type { DayKey, ProgressState } from '../game/progress';
+import type { DayKey, MicReport, ProgressState } from '../game/progress';
 import { detectLocale } from '../i18n';
 import { addXp, lessonXp } from '../game/xp';
 import { TESTOUT_PASS } from '../ui/lesson/runner';
@@ -32,7 +32,12 @@ export interface AppState {
   applyPlacement(track: 'theory' | 'guitar', unitsPassed: number): void;
   markTestOut(unitId: string): void;
   resetProgress(): void;
+  /** Replace progress wholesale (e.g. after a cloud merge); saved as-is. */
+  replaceProgress(p: ProgressState): void;
+  recordMicReport(r: Omit<MicReport, 'id' | 'at'>): void;
 }
+
+const MIC_REPORTS_KEPT = 50;
 
 function completeLessons(p: ProgressState, lessonIds: string[], today: DayKey): ProgressState {
   const skills = { ...p.skills };
@@ -71,13 +76,17 @@ export function createAppStore(
       set({ progress });
       store.save(progress);
     };
+    /** Commit a progress change, stamping `updatedAt` from the injected clock. */
+    const commitChange = (progress: ProgressState, at: Date = now()) =>
+      commit({ ...progress, updatedAt: at.toISOString() });
 
     return {
       progress: initial,
 
       setSettings(p) {
         const cur = get().progress;
-        commit({ ...cur, settings: { ...cur.settings, ...p } });
+        const stamp = now().toISOString();
+        commit({ ...cur, settings: { ...cur.settings, ...p }, updatedAt: stamp, settingsUpdatedAt: stamp });
       },
 
       finishLesson(r, at) {
@@ -135,7 +144,7 @@ export function createAppStore(
           next = { ...next, achievements };
         }
 
-        commit(next);
+        commitChange(next, at ?? now());
         return {
           xp,
           newAchievements: earned,
@@ -153,7 +162,7 @@ export function createAppStore(
           .flatMap((u) => u.lessons.map((l) => l.id));
         const done = completeLessons(prev, ids, today);
         const placement = { ...done.placement, [track]: Math.max(prev.placement[track] ?? 0, passed) };
-        commit(withAchievements(prev, { ...done, placement }, units(), today));
+        commitChange(withAchievements(prev, { ...done, placement }, units(), today));
       },
 
       markTestOut(unitId) {
@@ -161,12 +170,23 @@ export function createAppStore(
         const unit = units().find((u) => u.id === unitId);
         if (!unit) return;
         const prev = get().progress;
-        commit(withAchievements(prev, completeLessons(prev, unit.lessons.map((l) => l.id), today), units(), today));
+        commitChange(withAchievements(prev, completeLessons(prev, unit.lessons.map((l) => l.id), today), units(), today));
       },
 
       resetProgress() {
         store.clear();
         commit(initialState(get().progress.settings.locale));
+      },
+
+      replaceProgress(p) {
+        commit(p);
+      },
+
+      recordMicReport(r) {
+        const cur = get().progress;
+        const at = now().toISOString();
+        const report: MicReport = { ...r, id: crypto.randomUUID(), at };
+        commit({ ...cur, micReports: [...cur.micReports, report].slice(-MIC_REPORTS_KEPT), updatedAt: at });
       },
     };
   });

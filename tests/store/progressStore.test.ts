@@ -28,6 +28,23 @@ describe('LocalProgressStore', () => {
     expect(corruptKeys()).toHaveLength(0);
   });
 
+  it('loads a v1 save lacking the Stage 2 fields with defaults', () => {
+    const full = initialState('en');
+    full.xpTotal = 12;
+    const { updatedAt: _u, settingsUpdatedAt: _s, ownerId: _o, micReports: _m, ...legacy } = full;
+    void [_u, _s, _o, _m];
+    localStorage.setItem(KEY, JSON.stringify(legacy));
+    const loaded = new LocalProgressStore().load();
+    expect(loaded).toEqual({
+      ...legacy,
+      updatedAt: '1970-01-01T00:00:00.000Z',
+      settingsUpdatedAt: '1970-01-01T00:00:00.000Z',
+      ownerId: null,
+      micReports: [],
+    });
+    expect(corruptKeys()).toHaveLength(0);
+  });
+
   it('returns null when empty', () => {
     expect(new LocalProgressStore().load()).toBeNull();
   });

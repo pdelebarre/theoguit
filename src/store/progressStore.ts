@@ -25,6 +25,15 @@ const itemSchema = z.object({
   skillId: z.string().optional(),
 });
 
+const EPOCH = '1970-01-01T00:00:00.000Z';
+
+const micReportSchema = z.object({
+  id: z.string(),
+  itemId: z.string(),
+  kind: z.enum(['note', 'chord', 'power']),
+  at: z.string(),
+});
+
 const progressSchema = z.object({
   version: z.literal(1),
   settings: z.object({
@@ -48,6 +57,10 @@ const progressSchema = z.object({
   items: z.record(itemSchema),
   achievements: z.record(dayKey),
   placement: z.object({ theory: z.number().optional(), guitar: z.number().optional() }),
+  updatedAt: z.string().default(EPOCH),
+  settingsUpdatedAt: z.string().default(EPOCH),
+  ownerId: z.string().nullable().default(null),
+  micReports: z.array(micReportSchema).default([]),
 });
 
 export class LocalProgressStore implements ProgressStore {
