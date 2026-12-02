@@ -510,7 +510,7 @@
     "code": "Code à 6 chiffres",
     "verify": "Me connecter",
     "otherEmail": "Utiliser un autre e-mail",
-    "signedInAs": "Connecté·e avec {{email}}",
+    "signedInAs": "Compte : {{email}}",
     "syncNow": "Synchroniser maintenant",
     "export": "Télécharger mes données",
     "signOut": "Me déconnecter",
@@ -531,7 +531,7 @@
     },
     "errors": {
       "network": "Pas de connexion. Vérifie ton accès à internet et réessaie.",
-      "invalid-code": "Ce code est incorrect ou a expiré. Vérifie-le ou demand-en un nouveau.",
+      "invalid-code": "Ce code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau.",
       "rate-limited": "Trop d'essais. Attends une minute et réessaie.",
       "unknown": "Un problème est survenu. Réessaie."
     },
