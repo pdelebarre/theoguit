@@ -488,5 +488,47 @@
     "modified": "The samples were shortened, converted to mono and re-encoded for the web.",
     "madeWith": "Made with React, TypeScript and Vite, and a lot of love for the guitar.",
     "version": "Version {{version}}"
+  },
+  "account": {
+    "title": "Save my progress",
+    "unavailable": "Accounts are unavailable right now. Your progress stays on this device.",
+    "intro": "Sign in with your email to keep your progress safe and use it on other devices. No password needed.",
+    "email": "Email",
+    "sendCode": "Send me a code",
+    "checkEmail": "We sent a 6-digit code to {{email}}.",
+    "checkEmailHint": "Enter the code below, or tap the sign-in link in the email.",
+    "code": "6-digit code",
+    "verify": "Sign in",
+    "otherEmail": "Use another email",
+    "signedInAs": "Signed in as {{email}}",
+    "syncNow": "Sync now",
+    "export": "Download my data",
+    "signOut": "Sign out",
+    "delete": "Delete my account",
+    "retry": "Retry",
+    "deleteOffline": "Connect to the internet to delete your account.",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmBody": "This permanently deletes your account and your saved progress in the cloud. Progress on this device stays.",
+    "deleteConfirm": "Yes, delete my account",
+    "deleteCancel": "Keep my account",
+    "status": {
+      "syncing": "Syncing…",
+      "synced": "Synced {{time}}",
+      "syncedNow": "Synced",
+      "idle": "Ready to sync",
+      "offline": "Will sync when online",
+      "error": "Sync failed."
+    },
+    "errors": {
+      "network": "No connection. Check your internet and try again.",
+      "invalid-code": "That code is wrong or has expired. Check it or ask for a new one.",
+      "rate-limited": "Too many tries. Wait a minute and try again.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "hint": {
+      "label": "Save your progress",
+      "text": "Nice work! Save your progress with a free account.",
+      "dismiss": "Dismiss"
+    }
   }
 }
