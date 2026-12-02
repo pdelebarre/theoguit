@@ -40,6 +40,17 @@ describe('openMic', () => {
     expect(close).toHaveBeenCalled();
   });
 
+  it('closes the context it just created when resume() throws synchronously', async () => {
+    const close = vi.fn().mockResolvedValue(undefined);
+    class Ctx { sampleRate = 48000; resume = () => { throw new Error('InvalidStateError'); }; close = close; }
+    vi.stubGlobal('AudioContext', Ctx);
+    const gum = vi.fn();
+    setMedia({ getUserMedia: gum });
+    await expect(openMic()).rejects.toMatchObject({ code: 'unknown' });
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(gum).not.toHaveBeenCalled();
+  });
+
   it('gives up with unknown when the context never resumes, releasing everything', async () => {
     vi.useFakeTimers();
     const track = { stop: vi.fn() };

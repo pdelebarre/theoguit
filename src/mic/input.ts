@@ -45,14 +45,17 @@ export async function openMic(opts: { ctx?: AudioContext } = {}): Promise<MicInp
     throw new MicOpenError('unavailable');
   }
   // iOS: create and resume the context synchronously, inside the user gesture, before any await.
-  let ctx: AudioContext;
+  let ctx: AudioContext | undefined;
   let resumed: Promise<void>;
   try {
     ctx = given ?? new AudioContext();
     resumed = Promise.resolve(ctx.resume?.());
     resumed.catch(() => undefined);
   } catch {
-    closeGiven();
+    // Close whichever context exists: the caller's, or the one just created if resume() threw.
+    const made = ctx;
+    if (made) void Promise.resolve(made.close()).catch(() => undefined);
+    else closeGiven();
     throw new MicOpenError('unknown');
   }
   const closeCtx = () => void Promise.resolve(ctx.close()).catch(() => undefined);
