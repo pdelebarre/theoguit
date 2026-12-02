@@ -71,6 +71,7 @@ export function EndScreen({ load, configured }: { load?: () => Promise<SyncServi
             <span>
               {done.xp.total} XP
               {done.xp.bonus > 0 && <> ({t('end.xpBreakdown', { base: done.xp.base, bonus: done.xp.bonus })})</>}
+              {(done.xp.micBonus ?? 0) > 0 && <> · {t('mic.play.bonus', { n: done.xp.micBonus })}</>}
             </span>
           </li>
         )}

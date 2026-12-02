@@ -584,6 +584,19 @@
       "doneTitle": "All set!",
       "doneBody": "Your microphone is ready. Mic mode is always your choice, and you can turn it off at any time.",
       "done": "Done"
+    },
+    "toggle": "🎸 Guitar in hand",
+    "play": {
+      "listening": "Listening… play it now",
+      "close": "Almost! Not quite yet.",
+      "timeout": "I didn't hear it. Try again, or use the screen.",
+      "heard": "✓ Heard: {{notes}}",
+      "missing": "– Missing: {{notes}}",
+      "extra": "+ Extra: {{notes}}",
+      "tryAgain": "Try again",
+      "useScreen": "Use the screen instead",
+      "appWrong": "The app was wrong",
+      "bonus": "+{{n}} mic bonus"
     }
   }
 }

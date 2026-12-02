@@ -11,11 +11,12 @@ export interface RunnerState {
   queue: Exercise[];
   index: number;
   /** Keyed by exercise id. */
-  results: Map<string, { itemId: string; firstTry: boolean }>;
+  results: Map<string, { itemId: string; firstTry: boolean; mic?: boolean }>;
   done: boolean;
 }
 
-export type RunnerAction = { type: 'answer'; correct: boolean } | { type: 'continue' };
+/** `mic`: the answer was verified by the microphone (only meaningful when correct). */
+export type RunnerAction = { type: 'answer'; correct: boolean; mic?: boolean } | { type: 'continue' };
 
 export function initRunner(queue: Exercise[]): RunnerState {
   return { queue, index: 0, results: new Map(), done: queue.length === 0 };
@@ -31,7 +32,8 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
   if (!ex) return { ...state, done: true };
   const results = new Map(state.results);
   const prev = results.get(ex.id);
-  results.set(ex.id, { itemId: ex.itemId, firstTry: (prev ? prev.firstTry : true) && action.correct });
+  const firstTry = (prev ? prev.firstTry : true) && action.correct;
+  results.set(ex.id, action.correct && action.mic ? { itemId: ex.itemId, firstTry, mic: true } : { itemId: ex.itemId, firstTry });
   const queue = action.correct ? state.queue : [...state.queue, ex];
   const index = state.index + 1;
   return { queue, index, results, done: index >= queue.length };

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { Answer, Exercise } from '../../content/types';
 import { Button } from '../Button';
 import { E2E, correctAnswerFor } from '../e2eHook';
+import { PlayExercise } from '../mic/PlayExercise';
+import { useMicSession } from '../mic/micSession';
 import { ChoiceExercise } from './ChoiceExercise';
 import { FeedbackPanel, type Feedback } from './FeedbackPanel';
 import { FretBuildExercise } from './FretBuildExercise';
@@ -17,6 +19,8 @@ export interface ExerciseViewProps {
   onSubmit: (a: Answer) => void;
   feedback?: Feedback;
   onContinue: () => void;
+  /** With feedback: the answer that was given (a 'play' answer keeps the mic view instead of revealing the fallback). */
+  answered?: Answer;
 }
 
 function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: (a: Answer | null) => void; revealed: boolean }) {
@@ -34,14 +38,19 @@ function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: 
   }
 }
 
-function Inner({ exercise, onSubmit, feedback, onContinue }: ExerciseViewProps) {
+function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseViewProps) {
   const { t } = useTranslation();
+  const session = useMicSession();
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const live = useRef({ exercise, onSubmit, feedback });
-  live.current = { exercise, onSubmit, feedback };
+  const [useScreen, setUseScreen] = useState(false);
+  // A play exercise listens only while the lesson's mic is open; otherwise it is its tap fallback.
+  const listening = exercise.type === 'play' && !feedback && !useScreen && !!session?.mic && !!session.lib;
+  const playView = exercise.type === 'play' && (listening || answered?.type === 'play');
+  const live = useRef({ exercise, onSubmit, feedback, listening });
+  live.current = { exercise, onSubmit, feedback, listening };
   useEffect(() => {
     if (!E2E) return;
-    window.__theoguitAnswer = () => correctAnswerFor(live.current.exercise);
+    window.__theoguitAnswer = () => correctAnswerFor(live.current.exercise, { listening: live.current.listening });
     window.__theoguitSubmit = (a) => {
       if (!live.current.feedback) live.current.onSubmit(a);
     };
@@ -50,17 +59,26 @@ function Inner({ exercise, onSubmit, feedback, onContinue }: ExerciseViewProps) 
       delete window.__theoguitSubmit;
     };
   }, []);
-  // Until the mic UI lands, a play exercise is shown as its tap fallback.
-  const shown = exercise.type === 'play' ? exercise.fallback : exercise;
+  const shown = exercise.type === 'play' && !playView ? exercise.fallback : exercise;
   return (
     <section className="exercise">
       <PromptView prompt={shown.prompt} hideMedia={!!inlinePromptBoard(shown)} />
-      <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />
+      {listening && exercise.type === 'play' && session?.mic && session.lib ? (
+        <PlayExercise
+          exercise={exercise}
+          mic={session.mic}
+          lib={session.lib}
+          onResult={(result) => onSubmit({ type: 'play', result })}
+          onUseScreen={() => setUseScreen(true)}
+        />
+      ) : (
+        !playView && <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />
+      )}
       {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} />}
       {feedback ? (
         <Button size="lg" onClick={onContinue}>{t('lesson.continue')}</Button>
       ) : (
-        <Button size="lg" disabled={!answer} onClick={() => answer && onSubmit(answer)}>{t('lesson.check')}</Button>
+        !listening && <Button size="lg" disabled={!answer} onClick={() => answer && onSubmit(answer)}>{t('lesson.check')}</Button>
       )}
     </section>
   );

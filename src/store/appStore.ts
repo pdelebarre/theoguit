@@ -14,7 +14,8 @@ import type { ProgressStore } from './progressStore';
 
 export interface FinishInput {
   lessonId: string;
-  results: { itemId: string; skillId: string; firstTry: boolean }[];
+  /** `mic`: answered correctly through the microphone (earns XP_MIC_BONUS). */
+  results: { itemId: string; skillId: string; firstTry: boolean; mic?: boolean }[];
   mode: 'lesson' | 'review' | 'testout';
   unitId?: string;
 }
@@ -27,6 +28,9 @@ export interface FinishOutput {
 
 export interface AppState {
   progress: ProgressState;
+  /** "Guitar in hand" mode for this session only (never saved or synced). */
+  micMode: boolean;
+  setMicMode(on: boolean): void;
   setSettings(p: Partial<ProgressState['settings']>): void;
   finishLesson(r: FinishInput, now?: Date): FinishOutput;
   applyPlacement(track: 'theory' | 'guitar', unitsPassed: number): void;
@@ -82,6 +86,11 @@ export function createAppStore(
 
     return {
       progress: initial,
+      micMode: false,
+
+      setMicMode(on) {
+        set({ micMode: on });
+      },
 
       setSettings(p) {
         const cur = get().progress;
@@ -98,7 +107,7 @@ export function createAppStore(
         for (const x of r.results) items = recordItem(items, x.itemId, x.firstTry, today, x.skillId);
         next = { ...next, items };
 
-        let xp = { base: 0, bonus: 0, total: 0 };
+        let xp = { base: 0, bonus: 0, micBonus: 0, total: 0 };
         if (r.mode === 'testout') {
           const passed = r.results.filter((x) => x.firstTry).length;
           if (r.unitId && passed >= TESTOUT_PASS) {

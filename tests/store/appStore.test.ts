@@ -228,3 +228,30 @@ describe('appStore placement and test-out (Task 23)', () => {
     });
   });
 });
+
+describe('appStore mic mode (Task 9)', () => {
+  it('finishLesson passes mic flags through to the XP', () => {
+    const { store } = mk();
+    const out = store.getState().finishLesson({
+      lessonId: 'u1-a',
+      mode: 'lesson',
+      results: [
+        { itemId: 'a', skillId: 'u1-a', firstTry: true, mic: true },
+        { itemId: 'b', skillId: 'u1-a', firstTry: true },
+      ],
+    });
+    expect(out.xp).toEqual({ base: 20, bonus: 10, micBonus: 5, total: 35 });
+    expect(store.getState().progress.xpTotal).toBe(35);
+  });
+
+  it('micMode is session state: off by default, set by setMicMode, never saved', () => {
+    const { store, mem } = mk();
+    expect(store.getState().micMode).toBe(false);
+    store.getState().setMicMode(true);
+    expect(store.getState().micMode).toBe(true);
+    expect(mem.saves).toBe(0);
+    expect(JSON.stringify(mem.saved ?? {})).not.toContain('micMode');
+    store.getState().finishLesson({ lessonId: 'u1-a', results: res(1, 1), mode: 'lesson' });
+    expect(JSON.stringify(mem.saved)).not.toContain('micMode');
+  });
+});

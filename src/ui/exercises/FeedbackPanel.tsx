@@ -7,6 +7,8 @@ import './exercises.css';
 
 export interface Feedback extends CheckResult {
   explanation?: Text;
+  /** XP bonus earned by answering with the guitar (mic mode). */
+  micBonus?: number;
 }
 
 const PRAISE_COUNT = 6;
@@ -31,6 +33,7 @@ export function FeedbackPanel({ exerciseId, feedback }: { exerciseId: string; fe
         <span aria-hidden="true">{feedback.correct ? '✓' : '×'}</span>{' '}
         {feedback.correct ? t(`lesson.praise.${praiseIndex(exerciseId)}`) : t('lesson.wrong')}
       </p>
+      {feedback.correct && feedback.micBonus ? <p className="feedback__mic"><span aria-hidden="true">🎸 </span>{t('mic.play.bonus', { n: feedback.micBonus })}</p> : null}
       {!feedback.correct && missing.length > 0 && <p>{t('lesson.missing', { notes: names })}</p>}
       {feedback.explanation && <p>{text(feedback.explanation)}</p>}
     </div>
