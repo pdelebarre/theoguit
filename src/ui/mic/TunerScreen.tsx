@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { useAudio } from '../../audio/engine';
+import { useNoteFormatter } from '../../i18n';
+import { STANDARD_TUNING, fromMidi } from '../../theory';
+import type { StringNum } from '../../theory';
+import type { MicInput } from '../../mic/input';
+import { Button } from '../Button';
+import { type MicFactory, type MicModule, errorKey, loadMic } from './micLoader';
+import './mic.css';
+
+const IN_TUNE_CENTS = 10;
+const HOLD_MS = 600; // keep the last reading briefly between plucks
+const STRINGS: StringNum[] = [6, 5, 4, 3, 2, 1];
+
+interface Reading { midi: number; cents: number; time: number }
+
+export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
+  const { t } = useTranslation();
+  const fmt = useNoteFormatter();
+  const audio = useAudio();
+  const [phase, setPhase] = useState<'idle' | 'opening' | 'on' | 'error'>('idle');
+  const [error, setError] = useState('');
+  const [reading, setReading] = useState<Reading | null>(null);
+  const [soundFailed, setSoundFailed] = useState(false);
+  const micRef = useRef<MicInput | null>(null);
+  const offRef = useRef<(() => void) | null>(null);
+  const alive = useRef(true);
+
+  const stop = () => {
+    offRef.current?.();
+    offRef.current = null;
+    micRef.current?.stop();
+    micRef.current = null;
+    setReading(null);
+  };
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      stop();
+    };
+  }, []);
+
+  const start = async () => {
+    setPhase('opening');
+    try {
+      const mod: MicModule = await loadMic();
+      const mic = await (micFactory ?? mod.openMic)();
+      if (!alive.current) {
+        mic.stop();
+        return;
+      }
+      micRef.current = mic;
+      const silence = Math.max(mod.SILENCE_FACTOR * (mod.loadCalibration()?.noiseRms ?? 0), mod.SILENCE_MIN);
+      offRef.current = mic.frames((f) => {
+        const p = f.rms >= silence ? mod.detectPitch(f.samples, f.sampleRate) : null;
+        if (p && p.clarity >= mod.NOTE_CLARITY) {
+          const m = mod.freqToMidi(p.freq);
+          const nearest = Math.round(m);
+          setReading({ midi: nearest, cents: (m - nearest) * 100, time: f.time });
+        } else {
+          setReading((r) => (r && f.time - r.time > HOLD_MS ? null : r));
+        }
+      });
+      setPhase('on');
+    } catch (e) {
+      if (!alive.current) return;
+      setError(errorKey(e));
+      setPhase('error');
+    }
+  };
+
+  const playRef = async (s: StringNum) => {
+    const ok = (await audio.ensureStarted()) && (await audio.play({ type: 'note', note: STANDARD_TUNING[s] }));
+    setSoundFailed(!ok);
+  };
+
+  const cents = reading ? Math.max(-50, Math.min(50, Math.round(reading.cents))) : 0;
+  const inTune = reading !== null && Math.abs(reading.cents) <= IN_TUNE_CENTS;
+  const status = !reading ? t('mic.tuner.listening') : inTune ? `${t('mic.tuner.inTune')} ✓` : reading.cents < 0 ? t('mic.tuner.low') : t('mic.tuner.high');
+
+  return (
+    <section className="tuner">
+      <h1>{t('mic.tuner.title')}</h1>
+
+      {phase === 'on' ? (
+        <>
+          <div className="tuner__note" data-testid={reading ? 'tuner-note' : undefined} aria-live="off">
+            {reading ? fmt(fromMidi(reading.midi, 'sharp'), { octave: false }) : '–'}
+          </div>
+          <div
+            className="tuner__meter"
+            role="meter"
+            aria-label={t('mic.tuner.needle')}
+            aria-valuemin={-50}
+            aria-valuemax={50}
+            aria-valuenow={cents}
+            aria-valuetext={t('mic.tuner.cents', { value: cents > 0 ? `+${cents}` : `${cents}` })}
+            data-state={!reading ? 'idle' : inTune ? 'good' : 'off'}
+          >
+            <span className="tuner__zone" aria-hidden="true" />
+            <span className="tuner__needle" aria-hidden="true" style={{ left: `${cents + 50}%` }} />
+            <span className="tuner__tick tuner__tick--l" aria-hidden="true">♭</span>
+            <span className="tuner__tick tuner__tick--r" aria-hidden="true">♯</span>
+          </div>
+          <p className="tuner__status" role="status" data-state={!reading ? 'idle' : inTune ? 'good' : 'off'}>
+            {status}
+            {reading && !inTune && <span className="tuner__cents"> · {t('mic.tuner.cents', { value: cents > 0 ? `+${cents}` : `${cents}` })}</span>}
+          </p>
+          <Button variant="secondary" onClick={() => { stop(); setPhase('idle'); }}>{t('mic.tuner.stop')}</Button>
+        </>
+      ) : (
+        <div className="tuner__intro">
+          <p>{t('mic.tuner.intro')}</p>
+          <p className="mic__privacy">{t('mic.privacy')}</p>
+          {phase === 'error' && <p role="alert" className="mic__error">{t(error)}</p>}
+          <Button size="lg" disabled={phase === 'opening'} onClick={() => void start()}>
+            {phase === 'opening' ? t('mic.tuner.opening') : t('mic.tuner.start')}
+          </Button>
+        </div>
+      )}
+
+      <div className="tuner__refs">
+        <h2>{t('mic.tuner.refTitle')}</h2>
+        <div className="tuner__strings">
+          {STRINGS.map((s) => {
+            const name = fmt(STANDARD_TUNING[s], { octave: false });
+            return (
+              <button key={s} type="button" className="tuner__string" aria-label={t('mic.tuner.refString', { n: s, note: name })} onClick={() => void playRef(s)}>
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        {soundFailed && <p className="mic__error" role="status">{t('mic.tuner.refFailed')}</p>}
+      </div>
+
+      <nav className="settings__links"><Link to="/settings">{t('screens.settings')}</Link></nav>
+    </section>
+  );
+}

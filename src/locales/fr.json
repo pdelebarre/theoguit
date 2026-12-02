@@ -125,7 +125,8 @@
     "resetConfirmTitle": "Tout réinitialiser ?",
     "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
     "resetConfirm": "Oui, tout réinitialiser",
-    "resetCancel": "Garder ma progression"
+    "resetCancel": "Garder ma progression",
+    "tuner": "Ouvrir l'accordeur"
   },
   "achievement": {
     "first-lesson": {
@@ -529,6 +530,51 @@
       "label": "Sauvegarde ta progression",
       "text": "Bravo ! Sauvegarde ta progression avec un compte gratuit.",
       "dismiss": "Fermer"
+    }
+  },
+  "mic": {
+    "privacy": "Theoguit n'écoute que lorsque c'est activé. Le son ne quitte jamais ton téléphone.",
+    "errors": {
+      "denied": "L'accès au micro est bloqué. Tu peux l'autoriser dans les réglages de ton navigateur, ou continuer avec l'écran.",
+      "unavailable": "Aucun micro trouvé sur cet appareil. Tu peux continuer avec l'écran.",
+      "unknown": "Un problème est survenu à l'ouverture du micro. Réessaie."
+    },
+    "back": "Retour",
+    "tuner": {
+      "title": "Accordeur",
+      "intro": "Pince une corde et vois si elle est juste.",
+      "start": "Lancer l'accordeur",
+      "opening": "Ouverture du micro…",
+      "stop": "Arrêter",
+      "listening": "J'écoute… pince une corde",
+      "inTune": "Juste",
+      "low": "Un peu bas — tends la corde",
+      "high": "Un peu haut — détends la corde",
+      "cents": "{{value}} cents",
+      "needle": "Aiguille d'accordage",
+      "note": "Note la plus proche",
+      "refTitle": "Touche une corde pour l'entendre",
+      "refString": "Corde {{n}}, {{note}}",
+      "refFailed": "Le son n'est pas disponible pour le moment."
+    },
+    "setup": {
+      "title": "Réglage du micro",
+      "step": "Étape {{n}} sur {{total}}",
+      "allow": "Autoriser le micro",
+      "opening": "Ouverture du micro…",
+      "quietTitle": "Fais silence",
+      "quietBody": "Je mesure le bruit de la pièce pendant une seconde. Chut !",
+      "stringTitle": "Joue ta 6e corde à vide",
+      "stringBody": "Pince la grosse corde de Mi grave et laisse-la résonner.",
+      "chordTitle": "Gratte un accord de Mi",
+      "chordBody": "Gratte l'accord de Mi majeur à vide, avec les six cordes.",
+      "heard": "Bien reçu !",
+      "timedOut": "Pas de souci, on continue.",
+      "skip": "Passer",
+      "next": "Suivant",
+      "doneTitle": "C'est prêt !",
+      "doneBody": "Ton micro est prêt. Le mode micro reste toujours ton choix, et tu peux le couper à tout moment.",
+      "done": "Terminé"
     }
   }
 }

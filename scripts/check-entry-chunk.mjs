@@ -1,4 +1,4 @@
-// Fails if the entry JS chunk referenced by dist/index.html contains "supabase".
+// Fails if the entry JS chunk referenced by dist/index.html contains "supabase", "pitchy" or mic engine code.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -8,8 +8,12 @@ const m = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/);
 if (!m) throw new Error('entry script not found in dist/index.html');
 const file = join(dist, m[1].replace(/^\.?\//, ''));
 const code = readFileSync(file, 'utf8');
-if (/supabase/i.test(code)) {
-  console.error(`FAIL: ${m[1]} contains "supabase"`);
-  process.exit(1);
+// "theoguit.mic" (calibration key) and "echoCancellation" (getUserMedia constraints) only exist in src/mic.
+const banned = [/supabase/i, /pitchy/i, /theoguit\.mic/, /echoCancellation/];
+for (const re of banned) {
+  if (re.test(code)) {
+    console.error(`FAIL: ${m[1]} matches ${re}`);
+    process.exit(1);
+  }
 }
-console.log(`OK: entry chunk ${m[1]} does not contain "supabase"`);
+console.log(`OK: entry chunk ${m[1]} has no supabase, pitchy or mic engine code`);

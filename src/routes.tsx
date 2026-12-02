@@ -8,6 +8,8 @@ import { AchievementsScreen } from './ui/screens/AchievementsScreen';
 import { HomeScreen } from './ui/screens/HomeScreen';
 import { OnboardingScreen } from './ui/screens/OnboardingScreen';
 import { PlacementScreen } from './ui/screens/PlacementScreen';
+import { CalibrationScreen } from './ui/mic/CalibrationScreen';
+import { TunerScreen } from './ui/mic/TunerScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 
 /** Users who have not finished onboarding are sent to /onboarding (placement is part of onboarding). */
@@ -31,6 +33,8 @@ export function AppRoutes() {
         <Route path="/done" element={<EndScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/achievements" element={<AchievementsScreen />} />
+        <Route path="/tuner" element={<TunerScreen />} />
+        <Route path="/mic-setup" element={<CalibrationScreen />} />
         <Route path="/about" element={<AboutScreen />} />
         <Route path="*" element={<HomeScreen />} />
       </Routes>

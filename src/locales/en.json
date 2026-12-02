@@ -125,7 +125,8 @@
     "resetConfirmTitle": "Reset all progress?",
     "resetConfirmBody": "This erases your XP, streak, lessons and achievements. It cannot be undone.",
     "resetConfirm": "Yes, reset everything",
-    "resetCancel": "Keep my progress"
+    "resetCancel": "Keep my progress",
+    "tuner": "Open the tuner"
   },
   "achievement": {
     "first-lesson": {
@@ -529,6 +530,51 @@
       "label": "Save your progress",
       "text": "Nice work! Save your progress with a free account.",
       "dismiss": "Dismiss"
+    }
+  },
+  "mic": {
+    "privacy": "Theoguit listens only while this is on. Audio never leaves your phone.",
+    "errors": {
+      "denied": "Microphone access was blocked. You can allow it in your browser settings, or keep using the screen instead.",
+      "unavailable": "No microphone found on this device. You can keep using the screen instead.",
+      "unknown": "Something went wrong opening the microphone. Please try again."
+    },
+    "back": "Back",
+    "tuner": {
+      "title": "Tuner",
+      "intro": "Pluck a string and see how close it is.",
+      "start": "Start tuner",
+      "opening": "Opening microphone…",
+      "stop": "Stop",
+      "listening": "Listening… pluck a string",
+      "inTune": "In tune",
+      "low": "A little low — tighten the string",
+      "high": "A little high — loosen the string",
+      "cents": "{{value}} cents",
+      "needle": "Tuning needle",
+      "note": "Nearest note",
+      "refTitle": "Tap a string to hear it",
+      "refString": "String {{n}}, {{note}}",
+      "refFailed": "Sound is unavailable right now."
+    },
+    "setup": {
+      "title": "Microphone setup",
+      "step": "Step {{n}} of {{total}}",
+      "allow": "Allow microphone",
+      "opening": "Opening microphone…",
+      "quietTitle": "Stay quiet",
+      "quietBody": "Measuring the room noise for one second. Shh!",
+      "stringTitle": "Play your open 6th string",
+      "stringBody": "Pluck the thick low E string and let it ring.",
+      "chordTitle": "Strum an E chord",
+      "chordBody": "Strum the open E major chord — all six strings.",
+      "heard": "Got it!",
+      "timedOut": "No worries, we can move on.",
+      "skip": "Skip",
+      "next": "Next",
+      "doneTitle": "All set!",
+      "doneBody": "Your microphone is ready. Mic mode is always your choice, and you can turn it off at any time.",
+      "done": "Done"
     }
   }
 }
