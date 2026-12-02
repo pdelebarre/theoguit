@@ -21,13 +21,22 @@ class MemStore implements ProgressStore {
 }
 
 class MemStorage implements Storage {
+  /** Keys matching this are dropped (silently) or throw on write. */
+  failKeys: RegExp | null = null;
+  failMode: 'throw' | 'drop' = 'throw';
   private m = new Map<string, string>();
   get length() { return this.m.size; }
   clear() { this.m.clear(); }
   getItem(k: string) { return this.m.get(k) ?? null; }
   key(i: number) { return [...this.m.keys()][i] ?? null; }
   removeItem(k: string) { this.m.delete(k); }
-  setItem(k: string, v: string) { this.m.set(k, String(v)); }
+  setItem(k: string, v: string) {
+    if (this.failKeys?.test(k)) {
+      if (this.failMode === 'throw') throw new DOMException('quota', 'QuotaExceededError');
+      return;
+    }
+    this.m.set(k, String(v));
+  }
 }
 
 class FakeApi implements AccountApi {
@@ -48,28 +57,36 @@ class FakeApi implements AccountApi {
   sendCode = vi.fn(async () => undefined);
   verifyCode = vi.fn(async () => this.user as AccountUser);
   async currentUser() { return this.user; }
+  onChangeCalls = 0;
   onChange(cb: (u: AccountUser | null) => void) {
+    this.onChangeCalls++;
     this.listeners.add(cb);
     return () => this.listeners.delete(cb);
   }
   emit(u: AccountUser | null) { this.user = u; for (const cb of this.listeners) cb(u); }
   async signOut() { this.signOutCalls++; this.user = null; }
-  async fetchProgress() {
+  fetchIds: string[] = [];
+  pushIds: string[] = [];
+  /** When set, fetched rows claim to belong to this user instead of the expected one. */
+  remoteOwner: string | null = null;
+  async fetchProgress(expectedUserId: string) {
     this.fetches++;
-    const snapshot = this.remote ? clone(this.remote) : null;
+    this.fetchIds.push(expectedUserId);
+    const snapshot = this.remote ? { ...clone(this.remote), userId: this.remoteOwner ?? expectedUserId } : null;
     if (this.fetchGate) {
       await this.fetchGate;
       if (this.failFetch) throw new AccountError('network');
       return snapshot;
     }
     if (this.failFetch) throw new AccountError('network');
-    return this.remote ? clone(this.remote) : null;
+    return snapshot;
   }
-  async pushProgress(s: ProgressState) {
+  async pushProgress(s: ProgressState, expectedUserId: string) {
+    this.pushIds.push(expectedUserId);
     if (this.pushGate) await this.pushGate;
     if (this.failPush) throw new AccountError('network');
     this.pushes.push(clone(s));
-    this.remote = { state: clone(s), updatedAt: new Date().toISOString() };
+    this.remote = { userId: expectedUserId, state: clone(s), updatedAt: new Date().toISOString() };
   }
   async deleteAccount() { this.deleteCalls++; this.remote = null; }
 }
@@ -127,7 +144,7 @@ afterEach(() => {
 describe('SyncService', () => {
   it('guest local + remote: merges, saves locally, sets ownerId and pushes', async () => {
     api.user = A;
-    api.remote = {
+    api.remote = { userId: 'remote',
       state: progress({ xpTotal: 100, xpByDay: { '2026-06-01': 100 }, ownerId: 'A', updatedAt: '2026-06-01T00:00:00.000Z' }),
       updatedAt: '2026-06-01T00:00:00.000Z',
     };
@@ -146,7 +163,7 @@ describe('SyncService', () => {
 
   it('does not loop: its own writes schedule no further push', async () => {
     api.user = A;
-    api.remote = { state: progress({ xpTotal: 100, ownerId: 'A' }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 100, ownerId: 'A' }), updatedAt: 'x' };
     const { svc } = setup(progress({ xpTotal: 30, xpByDay: { '2026-06-09': 30 } }));
     await svc.start();
     await vi.advanceTimersByTimeAsync(10_000);
@@ -157,7 +174,7 @@ describe('SyncService', () => {
   it('skips the push when the merged state equals the remote', async () => {
     const same = progress({ xpTotal: 40, ownerId: 'A' });
     api.user = A;
-    api.remote = { state: clone(same), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: clone(same), updatedAt: 'x' };
     const { svc } = setup(clone(same));
     await svc.start();
     expect(api.pushes).toHaveLength(0);
@@ -167,7 +184,7 @@ describe('SyncService', () => {
   it('other owner: backs up A, replaces local with B remote, no merge', async () => {
     const aState = progress({ xpTotal: 40, ownerId: 'A', skills: { 'u1-a': { level: 2, intervalDays: 3, lowReviews: 0 } } });
     const bRemote = progress({ xpTotal: 70, ownerId: 'B', xpByDay: { '2026-06-02': 70 } });
-    api.remote = { state: clone(bRemote), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: clone(bRemote), updatedAt: 'x' };
     const { store, svc } = setup(clone(aState));
     await svc.start();
     await svc.onSignedIn(B);
@@ -322,7 +339,7 @@ describe('SyncService', () => {
   it('invalid remote: local untouched (bar ownerId) and local is pushed', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     api.user = A;
-    api.remote = { state: { version: 7, junk: true }, updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: { version: 1, junk: true }, updatedAt: 'x' };
     const local = progress({ xpTotal: 33, xpByDay: { '2026-06-09': 33 } });
     const { store, svc } = setup(clone(local));
     await svc.start();
@@ -330,11 +347,26 @@ describe('SyncService', () => {
     expect(api.pushes).toHaveLength(1);
     expect(api.pushes[0]).toEqual({ ...local, ownerId: 'A' });
     expect(svc.status()).toBe('synced');
+    expect(JSON.parse(storage.getItem('theoguit.progress.remote-invalid-A') ?? 'null')).toEqual({ version: 1, junk: true });
+  });
+
+  it('remote from a newer version (version > 1): saved aside, never overwritten, status error', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    api.user = A;
+    api.remote = { userId: 'remote', state: { version: 2, xpTotal: 5000 }, updatedAt: 'x' };
+    const local = progress({ xpTotal: 33 });
+    const { store, svc } = setup(clone(local));
+    await svc.start();
+    expect(api.pushes).toHaveLength(0);
+    expect((api.remote?.state as { version: number }).version).toBe(2);
+    expect(store.getState().progress).toEqual(local);
+    expect(svc.status()).toBe('error');
+    expect(JSON.parse(storage.getItem('theoguit.progress.remote-invalid-A') ?? 'null')).toEqual({ version: 2, xpTotal: 5000 });
   });
 
   it('replaceRemoteWithLocal after reset: remote becomes the fresh state and syncNow does not restore old XP', async () => {
     api.user = A;
-    api.remote = { state: progress({ xpTotal: 500, ownerId: 'A', xpByDay: { '2026-06-01': 500 } }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 500, ownerId: 'A', xpByDay: { '2026-06-01': 500 } }), updatedAt: 'x' };
     const { store, svc } = setup(progress({}));
     await svc.start();
     expect(store.getState().progress.xpTotal).toBe(500);
@@ -353,7 +385,7 @@ describe('SyncService', () => {
 
   it('reset during an in-flight pull: the stale pull does not merge old XP back', async () => {
     api.user = A;
-    api.remote = { state: progress({ xpTotal: 500, ownerId: 'A', xpByDay: { '2026-06-01': 500 } }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 500, ownerId: 'A', xpByDay: { '2026-06-01': 500 } }), updatedAt: 'x' };
     const { store, svc } = setup(progress({ ownerId: 'A' }));
     await svc.start();
     let release = () => undefined as void;
@@ -373,7 +405,7 @@ describe('SyncService', () => {
   it('replaceRemoteWithLocal while offline: replaces (not merges) once back online', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     api.user = A;
-    api.remote = { state: progress({ xpTotal: 500, ownerId: 'A' }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 500, ownerId: 'A' }), updatedAt: 'x' };
     const { store, svc } = setup(progress({}));
     await svc.start();
     isOnline = false;
@@ -397,10 +429,135 @@ describe('SyncService', () => {
     await svc.replaceRemoteWithLocal();
     await svc.signOut();
     isOnline = true;
-    api.remote = { state: progress({ xpTotal: 300, ownerId: 'B' }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 300, ownerId: 'B' }), updatedAt: 'x' };
+    const pushesBefore = api.pushIds.length;
     await svc.onSignedIn(B);
     expect((api.remote?.state as ProgressState).xpTotal).toBe(300);
-    expect(store.getState().progress.xpTotal).toBe(300);
+    expect(store.getState().progress).toEqual(progress({ xpTotal: 300, ownerId: 'B' }));
+    expect(api.pushIds.slice(pushesBefore).every((id) => id === 'B')).toBe(true);
+    expect(storage.getItem('theoguit.sync.replace')).toBeNull();
+    expect(storage.getItem('theoguit.progress.backup-A')).not.toBeNull();
+  });
+
+  it('A signs out, plays as guest, B signs in: guest work backed up under A, B untouched', async () => {
+    api.user = A;
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'A', xpTotal: 20, xpByDay: { '2026-06-01': 20 } }), updatedAt: 'x' };
+    const { store, svc } = setup(progress({}));
+    await svc.start();
+    await svc.signOut();
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBe('A');
+    lesson(store);
+    const afterGuest = store.getState().progress;
+    expect(afterGuest.xpTotal).toBeGreaterThan(20);
+    const bRemote = progress({ ownerId: 'B', xpTotal: 300, xpByDay: { '2026-06-02': 300 } });
+    api.remote = { userId: 'remote', state: clone(bRemote), updatedAt: 'x' };
+    await svc.onSignedIn(B);
+    const backup = JSON.parse(storage.getItem('theoguit.progress.backup-A') ?? 'null') as ProgressState;
+    expect(backup).toEqual(afterGuest);
+    expect(store.getState().progress).toEqual(bRemote);
+    expect((api.remote?.state as ProgressState).xpTotal).toBe(300);
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBeNull();
+  });
+
+  it('A signs out, plays as guest, A signs back in: merged', async () => {
+    api.user = A;
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'A', xpTotal: 20, xpByDay: { '2026-06-01': 20 } }), updatedAt: 'x' };
+    const { store, svc } = setup(progress({}));
+    await svc.start();
+    await svc.signOut();
+    lesson(store);
+    const guestDay = Object.keys(store.getState().progress.xpByDay).find((d) => d !== '2026-06-01');
+    await svc.onSignedIn(A);
+    const p = store.getState().progress;
+    expect(p.ownerId).toBe('A');
+    expect(Object.keys(p.xpByDay).sort()).toEqual(['2026-06-01', guestDay].sort());
+    expect(storage.getItem('theoguit.progress.backup-A')).toBeNull();
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBeNull();
+    expect(api.pushes.at(-1)).toEqual(p);
+  });
+
+  it('deleteAccount leaves an owner marker: another account then gets backup + replace', async () => {
+    api.user = A;
+    const { store, svc } = setup(progress({ ownerId: 'A', xpTotal: 12 }));
+    await svc.start();
+    await svc.deleteAccount();
+    expect(storage.getItem('theoguit.sync.lastOwner')).toBe('A');
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'B', xpTotal: 7 }), updatedAt: 'x' };
+    await svc.onSignedIn(B);
+    expect(store.getState().progress.xpTotal).toBe(7);
+    expect((JSON.parse(storage.getItem('theoguit.progress.backup-A') ?? 'null') as ProgressState).xpTotal).toBe(12);
+  });
+
+  it.each(['throw', 'drop'] as const)('backup write failure (%s): error, local untouched, no push', async (mode) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    storage.failKeys = /^theoguit\.progress\.backup-/;
+    storage.failMode = mode;
+    const aState = progress({ xpTotal: 40, ownerId: 'A' });
+    api.remote = { userId: 'remote', state: progress({ xpTotal: 70, ownerId: 'B' }), updatedAt: 'x' };
+    const { store, svc } = setup(clone(aState));
+    await svc.onSignedIn(B);
+    expect(svc.status()).toBe('error');
+    expect(store.getState().progress).toEqual(aState);
+    expect(api.pushes).toHaveLength(0);
+  });
+
+  it('an unparseable existing backup is kept aside, not silently replaced', async () => {
+    storage.setItem('theoguit.progress.backup-A', '{not json');
+    const { svc } = setup(progress({ xpTotal: 40, ownerId: 'A' }));
+    await svc.onSignedIn(B);
+    const corrupt = Object.keys(Object.fromEntries(Array.from({ length: storage.length }, (_, i) => [storage.key(i), 1])))
+      .filter((k) => k.startsWith('theoguit.progress.backup-A.corrupt-'));
+    expect(corrupt).toHaveLength(1);
+    expect(storage.getItem(corrupt[0] as string)).toBe('{not json');
+    expect((JSON.parse(storage.getItem('theoguit.progress.backup-A') ?? 'null') as ProgressState).xpTotal).toBe(40);
+  });
+
+  it('binds remote calls to the signed-in user', async () => {
+    api.user = A;
+    const { svc } = setup(progress({ xpTotal: 3 }));
+    await svc.start();
+    expect(api.fetchIds).toEqual(['A']);
+    expect(api.pushIds).toEqual(['A']);
+  });
+
+  it('drops a sync whose fetched row belongs to another user', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    api.user = A;
+    api.remoteOwner = 'B';
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'B', xpTotal: 999 }), updatedAt: 'x' };
+    const local = progress({ xpTotal: 3 });
+    const { store, svc } = setup(clone(local));
+    await svc.start();
+    expect(store.getState().progress).toEqual(local);
+    expect(api.pushes).toHaveLength(0);
+    expect(svc.status()).toBe('error');
+  });
+
+  it('signOut waits for an in-flight sync before signing out', async () => {
+    api.user = A;
+    const { svc } = setup(progress({ ownerId: 'A' }));
+    await svc.start();
+    let release = () => undefined as void;
+    api.fetchGate = new Promise<void>((r) => { release = r; });
+    const inflight = svc.syncNow();
+    await flush();
+    const out = svc.signOut();
+    await flush();
+    expect(api.signOutCalls).toBe(0);
+    api.fetchGate = null;
+    release();
+    await inflight;
+    await out;
+    expect(api.signOutCalls).toBe(1);
+  });
+
+  it('start twice registers listeners once', async () => {
+    api.user = A;
+    const { svc } = setup(progress({ ownerId: 'A' }));
+    await Promise.all([svc.start(), svc.start()]);
+    await svc.start();
+    expect(api.onChangeCalls).toBe(1);
+    expect(api.fetches).toBe(1);
   });
 
   it('start when not signed in: just subscribes, no network, no pushes on change', async () => {
@@ -441,7 +598,7 @@ describe('SyncService', () => {
   it('pushes unsynced (dirty) changes left from a previous session on start', async () => {
     api.user = A;
     storage.setItem('theoguit.sync.dirty', '1');
-    api.remote = { state: progress({ ownerId: 'A', xpTotal: 10 }), updatedAt: 'x' };
+    api.remote = { userId: 'remote', state: progress({ ownerId: 'A', xpTotal: 10 }), updatedAt: 'x' };
     const { svc } = setup(progress({ ownerId: 'A', xpTotal: 20 }));
     await svc.start();
     expect((api.remote?.state as ProgressState).xpTotal).toBe(20);

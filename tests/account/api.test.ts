@@ -11,7 +11,8 @@ const auth = {
 };
 const upsert = vi.fn();
 const maybeSingle = vi.fn();
-const select = vi.fn(() => ({ maybeSingle }));
+const eq = vi.fn(() => ({ maybeSingle }));
+const select = vi.fn(() => ({ eq }));
 const from = vi.fn(() => ({ select, upsert }));
 const invoke = vi.fn();
 const client = { auth, from, functions: { invoke } };
@@ -141,12 +142,15 @@ describe('auth', () => {
 });
 
 describe('progress', () => {
+  const session = (id: string | null) =>
+    auth.getSession.mockResolvedValue({ data: { session: id ? { user: { id } } : null }, error: null });
+
   it('pushProgress upserts own row', async () => {
     auth.getUser.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
     upsert.mockResolvedValue({ error: null });
     const api = (await (await load()).getAccountApi())!;
     const state = initialState('en');
-    await api.pushProgress(state);
+    await api.pushProgress(state, 'u1');
     expect(from).toHaveBeenCalledWith('progress');
     expect(upsert).toHaveBeenCalledWith(
       { user_id: 'u1', state, version: 1 },
@@ -157,36 +161,65 @@ describe('progress', () => {
   it('pushProgress throws unknown when signed out', async () => {
     auth.getUser.mockResolvedValue({ data: { user: null }, error: null });
     const api = (await (await load()).getAccountApi())!;
-    await expect(api.pushProgress(initialState('en'))).rejects.toMatchObject({ code: 'unknown' });
+    await expect(api.pushProgress(initialState('en'), 'u1')).rejects.toMatchObject({ code: 'unknown' });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('pushProgress refuses when the session user is not the expected user', async () => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: 'u2' } }, error: null });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.pushProgress(initialState('en'), 'u1')).rejects.toMatchObject({ code: 'unknown' });
     expect(upsert).not.toHaveBeenCalled();
   });
 
   it('fetchProgress returns null with no row', async () => {
+    session('u1');
     maybeSingle.mockResolvedValue({ data: null, error: null });
     const api = (await (await load()).getAccountApi())!;
-    expect(await api.fetchProgress()).toBeNull();
-    expect(select).toHaveBeenCalledWith('state, updated_at');
+    expect(await api.fetchProgress('u1')).toBeNull();
+    expect(select).toHaveBeenCalledWith('user_id, state, updated_at');
+    expect(eq).toHaveBeenCalledWith('user_id', 'u1');
   });
 
   it('fetchProgress maps the row', async () => {
+    session('u1');
     maybeSingle.mockResolvedValue({
-      data: { state: { a: 1 }, updated_at: '2026-12-01T00:00:00Z' },
+      data: { user_id: 'u1', state: { a: 1 }, updated_at: '2026-12-01T00:00:00Z' },
       error: null,
     });
     const api = (await (await load()).getAccountApi())!;
-    expect(await api.fetchProgress()).toEqual({
+    expect(await api.fetchProgress('u1')).toEqual({
+      userId: 'u1',
       state: { a: 1 },
       updatedAt: '2026-12-01T00:00:00Z',
     });
   });
 
+  it('fetchProgress refuses when the session user is not the expected user', async () => {
+    session('u2');
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.fetchProgress('u1')).rejects.toMatchObject({ code: 'unknown' });
+    expect(maybeSingle).not.toHaveBeenCalled();
+  });
+
+  it('fetchProgress rejects a row belonging to another user', async () => {
+    session('u1');
+    maybeSingle.mockResolvedValue({
+      data: { user_id: 'u2', state: {}, updated_at: '2026-12-01T00:00:00Z' },
+      error: null,
+    });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.fetchProgress('u1')).rejects.toMatchObject({ code: 'unknown' });
+  });
+
   it('fetchProgress maps a network failure', async () => {
+    session('u1');
     maybeSingle.mockResolvedValue({
       data: null,
       error: { message: 'TypeError: Failed to fetch' },
     });
     const api = (await (await load()).getAccountApi())!;
-    await expect(api.fetchProgress()).rejects.toMatchObject({ code: 'network' });
+    await expect(api.fetchProgress('u1')).rejects.toMatchObject({ code: 'network' });
   });
 });
 

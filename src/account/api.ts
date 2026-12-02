@@ -5,6 +5,8 @@ export interface AccountUser {
   email: string;
 }
 export interface RemoteProgress {
+  /** Owner of the row; always the expectedUserId passed to fetchProgress. */
+  userId: string;
   state: unknown;
   updatedAt: string;
 }
@@ -14,8 +16,10 @@ export interface AccountApi {
   currentUser(): Promise<AccountUser | null>;
   onChange(cb: (u: AccountUser | null) => void): () => void;
   signOut(): Promise<void>;
-  fetchProgress(): Promise<RemoteProgress | null>;
-  pushProgress(state: ProgressState): Promise<void>;
+  /** The progress row of `expectedUserId`; rejects (unknown) if the session belongs to someone else. */
+  fetchProgress(expectedUserId: string): Promise<RemoteProgress | null>;
+  /** Upsert `state` as `expectedUserId`'s progress; rejects (unknown) if the session user differs. */
+  pushProgress(state: ProgressState, expectedUserId: string): Promise<void>;
   deleteAccount(): Promise<void>;
 }
 
@@ -131,17 +135,27 @@ async function build(): Promise<AccountApi> {
         const { error } = await client.auth.signOut();
         if (error) throw error;
       }),
-    fetchProgress: () =>
+    fetchProgress: (expectedUserId) =>
       wrap(async () => {
-        const { data, error } = await client.from('progress').select('state, updated_at').maybeSingle();
+        const { data: sess, error: sessError } = await client.auth.getSession();
+        if (sessError) throw sessError;
+        if (sess.session?.user.id !== expectedUserId) throw new AccountError('unknown', 'session user changed');
+        const { data, error } = await client
+          .from('progress')
+          .select('user_id, state, updated_at')
+          .eq('user_id', expectedUserId)
+          .maybeSingle();
         if (error) throw error;
-        return data ? { state: data.state as unknown, updatedAt: data.updated_at as string } : null;
+        if (!data) return null;
+        if (data.user_id !== expectedUserId) throw new AccountError('unknown', 'progress row of another user');
+        return { userId: data.user_id as string, state: data.state as unknown, updatedAt: data.updated_at as string };
       }),
-    pushProgress: (state) =>
+    pushProgress: (state, expectedUserId) =>
       wrap(async () => {
         const { data, error: userError } = await client.auth.getUser();
         if (userError) throw userError;
         if (!data.user) throw new AccountError('unknown', 'not signed in');
+        if (data.user.id !== expectedUserId) throw new AccountError('unknown', 'session user changed');
         const { error } = await client
           .from('progress')
           .upsert({ user_id: data.user.id, state, version: 1 }, { onConflict: 'user_id' });

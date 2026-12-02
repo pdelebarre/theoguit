@@ -44,7 +44,9 @@ export interface SyncOptions {
 const DIRTY_KEY = 'theoguit.sync.dirty';
 const REPLACE_KEY = 'theoguit.sync.replace';
 const LAST_SYNCED_KEY = 'theoguit.sync.lastSyncedAt';
+const LAST_OWNER_KEY = 'theoguit.sync.lastOwner';
 const BACKUP_PREFIX = 'theoguit.progress.backup-';
+const REMOTE_INVALID_PREFIX = 'theoguit.progress.remote-invalid-';
 
 const validator = new LocalProgressStore();
 /** JSON with object keys sorted, so equal states compare equal whatever their key order. */
@@ -141,23 +143,34 @@ export function createSyncService(
     return p;
   };
 
+  /** Write and read back; throws unless the value is really stored. */
+  const writeVerified = (key: string, text: string) => {
+    if (!storage) throw new Error(`no storage for ${key}`);
+    storage.setItem(key, text);
+    if (storage.getItem(key) !== text) throw new Error(`could not verify ${key}`);
+  };
+
+  /** Keep another owner's local progress aside. Throws if it cannot be stored safely. */
   const backupLocal = (local: ProgressState, owner: string) => {
     const key = BACKUP_PREFIX + owner;
     let prev: ProgressState | null = null;
-    const text = get(key);
+    const text = storage ? storage.getItem(key) : null;
     if (text !== null) {
       try {
         prev = validator.migrate(JSON.parse(text));
       } catch {
         prev = null;
       }
+      // Never silently drop an existing backup we cannot read.
+      if (!prev) writeVerified(`${key}.corrupt-${Date.now()}`, text);
     }
     // An older backup of the same owner is merged in, never discarded.
-    put(key, JSON.stringify(prev ? mergeProgress(local, prev) : local));
+    writeVerified(key, JSON.stringify(prev ? mergeProgress(local, prev) : local));
   };
 
   const markSynced = (seq: number) => {
     if (changeSeq === seq) put(DIRTY_KEY, null);
+    put(LAST_OWNER_KEY, null); // local now belongs to the signed-in account
     lastSynced = new Date().toISOString();
     put(LAST_SYNCED_KEY, lastSynced);
     status = 'synced';
@@ -183,36 +196,53 @@ export function createSyncService(
       if (replaceFor === u.id && store.getState().progress.ownerId === u.id) {
         // Pending "replace remote with local" (after a reset): push without pulling.
         const seq = changeSeq;
-        await api.pushProgress(store.getState().progress);
+        await api.pushProgress(store.getState().progress, u.id);
         if (gen !== generation) return;
         put(REPLACE_KEY, null);
         markSynced(seq);
         return;
       }
 
-      const raw = await api.fetchProgress();
+      const raw = await api.fetchProgress(u.id);
       if (gen !== generation || user?.id !== u.id) return;
+      if (raw && raw.userId !== u.id) {
+        console.warn('sync: fetched progress belongs to another user; dropped');
+        setStatus('error');
+        return;
+      }
       let remote: ProgressState | null = null;
       if (raw) {
         remote = validator.migrate(raw.state);
-        if (!remote) console.warn('sync: ignoring invalid remote progress');
+        if (!remote) {
+          // Keep the unreadable remote on this device before anything can overwrite it.
+          writeVerified(REMOTE_INVALID_PREFIX + u.id, JSON.stringify(raw.state));
+          const version = (raw.state as { version?: unknown } | null)?.version;
+          if (typeof version === 'number' && version > 1) {
+            console.warn('sync: remote progress is from a newer app version; not overwriting it');
+            setStatus('error');
+            return;
+          }
+          console.warn('sync: ignoring invalid remote progress');
+        }
       }
 
       const seq = changeSeq;
       const local = store.getState().progress;
+      // After a sign-out the local data is guest data, but still the previous account's work.
+      const owner = local.ownerId ?? get(LAST_OWNER_KEY);
       let next: ProgressState;
-      if (local.ownerId === null || local.ownerId === u.id) {
+      if (owner === null || owner === u.id) {
         const owned: ProgressState = { ...local, ownerId: u.id };
         next = remote ? mergeProgress(owned, remote) : owned;
       } else {
         // Another account's progress: keep it aside, never merge across accounts.
-        backupLocal(local, local.ownerId);
+        backupLocal(local, owner);
         next = remote
           ? { ...remote, ownerId: u.id }
           : { ...initialState(local.settings.locale), ownerId: u.id };
       }
       if (!same(next, local)) apply(next);
-      if (!remote || !same(next, remote)) await api.pushProgress(next);
+      if (!remote || !same(next, remote)) await api.pushProgress(next, u.id);
       if (gen !== generation) return;
       markSynced(seq);
     } catch (e) {
@@ -281,56 +311,80 @@ export function createSyncService(
     }
   }
 
-  const clearOwnership = () => {
+  /** After sign-out / delete: local becomes guest data, remembering whose it was. */
+  const clearOwnership = (prevUserId: string | null) => {
     generation++;
     cancelTimer();
     user = null;
     put(DIRTY_KEY, null);
     put(REPLACE_KEY, null);
     const cur = store.getState().progress;
-    if (cur.ownerId !== null) apply({ ...cur, ownerId: null });
+    const owner = cur.ownerId ?? prevUserId;
+    let marked = owner === null;
+    if (owner !== null) {
+      try {
+        writeVerified(LAST_OWNER_KEY, owner);
+        marked = true;
+      } catch (e) {
+        console.warn('sync: could not store the previous owner; keeping ownerId', e);
+      }
+    }
+    // If the marker could not be stored, ownerId itself stays as the marker.
+    if (marked && cur.ownerId !== null) apply({ ...cur, ownerId: null });
     status = 'idle';
     notify();
   };
 
-  return {
-    async start() {
-      listen();
+  let starting: Promise<void> | null = null;
+  async function startOnce(): Promise<void> {
+    listen();
+    try {
       try {
-        try {
-          cleanups.push(api.onChange(handleAuth));
-        } catch (e) {
-          console.warn('sync: auth listener failed', e);
-        }
-        const u = await api.currentUser();
-        if (u) {
-          if (user?.id !== u.id) await onSignedIn(u);
-        } else if (!user) {
-          setStatus('idle');
-        }
+        cleanups.push(api.onChange(handleAuth));
       } catch (e) {
-        console.warn('sync start failed', e);
-        setStatus('error');
+        console.warn('sync: auth listener failed', e);
       }
+      const u = await api.currentUser();
+      if (u) {
+        if (user?.id !== u.id) await onSignedIn(u);
+      } else if (!user) {
+        setStatus('idle');
+      }
+    } catch (e) {
+      console.warn('sync start failed', e);
+      setStatus('error');
+    }
+  }
+
+  return {
+    start() {
+      starting ??= startOnce();
+      return starting;
     },
 
     syncNow,
     onSignedIn,
 
-    async signOut() {
-      await api.signOut();
-      clearOwnership();
+    signOut() {
+      return enqueue(async () => {
+        const prev = user?.id ?? null;
+        await api.signOut();
+        clearOwnership(prev);
+      });
     },
 
-    async deleteAccount() {
-      if (!online()) throw new AccountError('network');
-      await api.deleteAccount();
-      clearOwnership();
-      try {
-        await api.signOut();
-      } catch {
-        /* the account is gone; the local session is cleared regardless */
-      }
+    deleteAccount() {
+      if (!online()) return Promise.reject(new AccountError('network'));
+      return enqueue(async () => {
+        const prev = user?.id ?? null;
+        await api.deleteAccount();
+        clearOwnership(prev);
+        try {
+          await api.signOut();
+        } catch {
+          /* the account is gone; the local session is cleared regardless */
+        }
+      });
     },
 
     replaceRemoteWithLocal() {
@@ -358,6 +412,7 @@ export function createSyncService(
       cancelTimer();
       for (const c of cleanups.splice(0)) c();
       listening = false;
+      starting = null;
       listeners.clear();
     },
   };
