@@ -12,3 +12,7 @@ A Duolingo-style guitar theory web app (React + TypeScript + Vite PWA). Short, p
 - `npm run e2e` - run Playwright end-to-end tests
 - `npm run typecheck` - TypeScript check
 - `npm run lint` - TypeScript check plus ESLint
+
+## Accounts (optional)
+
+Sign-in and cross-device sync use Supabase and are optional. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable anon key only, never the service role key). Without them the app runs fully in guest mode and the accounts section shows "Accounts unavailable". The Supabase client is loaded lazily, only when first needed. The schema is in `supabase/migrations/` and account deletion uses the `delete-account` Edge Function.
