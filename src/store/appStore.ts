@@ -184,7 +184,9 @@ export function createAppStore(
 
       resetProgress() {
         store.clear();
-        commit(initialState(get().progress.settings.locale));
+        // resetAt is the sync tombstone: copies of the old progress (other devices, the cloud) lose to it.
+        const stamp = now().toISOString();
+        commit({ ...initialState(get().progress.settings.locale), resetAt: stamp, updatedAt: stamp });
       },
 
       replaceProgress(p) {

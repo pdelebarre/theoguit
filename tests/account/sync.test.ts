@@ -426,6 +426,20 @@ describe('SyncService', () => {
     expect(store.getState().progress.xpTotal).toBe(0);
   });
 
+  it('another device reset the account: this device\'s older progress is not merged back', async () => {
+    api.user = A;
+    const old = progress({ ownerId: 'A', xpTotal: 400, xpByDay: { '2026-06-01': 400 }, updatedAt: '2026-06-01T10:00:00.000Z' });
+    const reset = progress({ ownerId: 'A', resetAt: '2026-06-02T10:00:00.000Z', updatedAt: '2026-06-02T10:00:00.000Z' });
+    api.remote = { userId: 'remote', state: clone(reset), updatedAt: 'x' };
+    const { store, svc } = setup(clone(old));
+    await svc.start();
+    const p = store.getState().progress;
+    expect(p.xpTotal).toBe(0);
+    expect(p.xpByDay).toEqual({});
+    expect(p.resetAt).toBe(reset.resetAt);
+    expect(api.pushes).toHaveLength(0); // merged state equals the remote
+  });
+
   it('a pending replace is not applied to a different account', async () => {
     api.user = A;
     const { store, svc } = setup(progress({ ownerId: 'A', xpTotal: 5 }));

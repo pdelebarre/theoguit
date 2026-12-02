@@ -108,6 +108,36 @@ describe('mergeProgress rules', () => {
     expect(m.version).toBe(1);
   });
 
+  it('resetAt: max of both; a side last changed before the other side\'s reset loses its progress, keeps settings rules', () => {
+    // Device B: old progress, never saw the reset. Remote: A's reset (and nothing since).
+    const deviceB = base({
+      xpTotal: 900,
+      xpByDay: { '2026-01-01': 900 },
+      skills: { x: sk(3, '2026-01-01') },
+      items: { i: { seen: 4, correct: 4, lastSeen: '2026-01-01' } },
+      achievements: { 'first-lesson': '2026-01-01' },
+      placement: { theory: 3 },
+      streak: { current: 5, best: 9, freezes: 2, daysSinceFreezeEarned: 1, lastDay: '2026-01-01' },
+      micReports: [rep('r1', '2026-01-01T00:00:00.000Z')],
+      updatedAt: '2026-01-01T10:00:00.000Z',
+      settings: { ...base().settings, dailyGoalXp: 100 },
+      settingsUpdatedAt: '2026-01-01T09:00:00.000Z',
+    });
+    const resetRemote = base({ resetAt: '2026-01-02T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z' });
+    const expected = { ...resetRemote, settings: deviceB.settings, settingsUpdatedAt: deviceB.settingsUpdatedAt };
+    expect(mergeProgress(deviceB, resetRemote)).toEqual(expected);
+    expect(mergeProgress(resetRemote, deviceB)).toEqual(expected);
+  });
+
+  it('resetAt: progress made after the reset is kept', () => {
+    const reset = base({ resetAt: '2026-01-02T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z' });
+    const later = base({ xpTotal: 30, xpByDay: { '2026-01-03': 30 }, updatedAt: '2026-01-03T00:00:00.000Z' });
+    const m = mergeProgress(reset, later);
+    expect(m.xpTotal).toBe(30);
+    expect(m.resetAt).toBe(reset.resetAt);
+    expect(m.updatedAt).toBe(later.updatedAt);
+  });
+
   it('does not mutate inputs', () => {
     const a = base({ xpByDay: { '2026-01-01': 1 }, skills: { x: sk(1) } });
     const b = base({ xpByDay: { '2026-01-01': 9 }, skills: { x: sk(2) } });
@@ -132,7 +162,10 @@ function gen(r: Rng, side: 0 | 1, shared: { owner: string | null; reportIds: str
   const s = initialState(r.pick(['en', 'fr'] as const));
   s.settings = { ...s.settings, theme: r.pick(['system', 'light', 'dark'] as const), dailyGoalXp: r.pick([20, 50, 100] as const), soundOn: r.next() > 0.5 };
   s.settingsUpdatedAt = ts(u(r.int(0, 500)));
-  s.updatedAt = ts(u(r.int(0, 500)));
+  const updated = u(r.int(0, 500));
+  s.updatedAt = ts(updated);
+  // A reset always stamps updatedAt too, so resetAt <= updatedAt within a state.
+  if (r.next() > 0.6) s.resetAt = ts(u(r.int(0, (updated - side) / 2)));
   s.ownerId = r.next() > 0.5 ? shared.owner : null;
   s.xpTotal = r.int(0, 2000);
   for (let i = 0; i < r.int(0, 6); i++) s.xpByDay[day(r.int(0, 20))] = r.int(0, 200);
@@ -188,12 +221,20 @@ describe('mergeProgress properties (seeded)', () => {
     }
   });
 
-  it('monotonic: merged never loses earned progress', () => {
+  it('the generator exercises resets on both sides', () => {
+    expect(pairs.some(([a, b]) => a.updatedAt < b.resetAt && a.resetAt < b.resetAt)).toBe(true);
+    expect(pairs.some(([a, b]) => b.updatedAt < a.resetAt && b.resetAt < a.resetAt)).toBe(true);
+  });
+
+  it('monotonic: merged never loses earned progress (except progress superseded by a later reset)', () => {
+    const stale = (x: ProgressState, y: ProgressState) => x.resetAt < y.resetAt && x.updatedAt < y.resetAt;
     for (const [a, b] of pairs) {
       const m = mergeProgress(a, b);
-      expect(m.xpTotal).toBeGreaterThanOrEqual(Math.max(a.xpTotal, b.xpTotal));
-      expect(m.streak.best).toBeGreaterThanOrEqual(Math.max(a.streak.best, b.streak.best));
-      for (const side of [a, b]) {
+      expect(m.resetAt).toBe(a.resetAt > b.resetAt ? a.resetAt : b.resetAt);
+      const kept = [a, b].filter((x) => !stale(x, x === a ? b : a));
+      expect(m.xpTotal).toBeGreaterThanOrEqual(Math.max(0, ...kept.map((x) => x.xpTotal)));
+      expect(m.streak.best).toBeGreaterThanOrEqual(Math.max(0, ...kept.map((x) => x.streak.best)));
+      for (const side of kept) {
         for (const [id, v] of Object.entries(side.skills)) expect(m.skills[id]?.level ?? -1).toBeGreaterThanOrEqual(v.level);
         for (const [id, v] of Object.entries(side.items)) {
           expect(m.items[id]?.seen ?? -1).toBeGreaterThanOrEqual(v.seen);

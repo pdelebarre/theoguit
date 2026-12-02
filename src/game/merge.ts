@@ -73,12 +73,38 @@ function mergePlacement(a: ProgressState['placement'], b: ProgressState['placeme
   return out;
 }
 
+const EPOCH = new Date(0).toISOString();
+
+/**
+ * `x` without its progress if it predates `y`'s reset: `y` saw a reset that `x` has not, and `x` has
+ * not changed since. Settings, timestamps and owner are kept (settings merge by settingsUpdatedAt).
+ */
+function afterReset(x: ProgressState, y: ProgressState): ProgressState {
+  const xReset = x.resetAt ?? EPOCH;
+  const yReset = y.resetAt ?? EPOCH;
+  if (!(xReset < yReset && x.updatedAt < yReset)) return x;
+  return {
+    ...x,
+    xpTotal: 0,
+    xpByDay: {},
+    streak: { current: 0, best: 0, freezes: 0, daysSinceFreezeEarned: 0 },
+    skills: {},
+    items: {},
+    achievements: {},
+    placement: {},
+    micReports: [],
+  };
+}
+
 /**
  * Merge two users' progress keeping the best of both; never loses earned
- * progress. Pure, commutative (barring exact timestamp ties, which pick `a`)
- * and idempotent. Spec section 5.4.
+ * progress, except progress superseded by a later "Reset progress" on the
+ * other side (resetAt tombstone, Ruling R11). Pure, commutative (barring exact
+ * timestamp ties, which pick `a`) and idempotent. Spec section 5.4.
  */
-export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState {
+export function mergeProgress(a0: ProgressState, b0: ProgressState): ProgressState {
+  const a = afterReset(a0, b0);
+  const b = afterReset(b0, a0);
   const settingsSide = b.settingsUpdatedAt > a.settingsUpdatedAt ? b : a;
   return {
     version: 1,
@@ -94,5 +120,6 @@ export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState
     updatedAt: maxStr(a.updatedAt, b.updatedAt),
     ownerId: a.ownerId ?? b.ownerId,
     micReports: mergeReports(a.micReports, b.micReports),
+    resetAt: maxStr(a.resetAt ?? EPOCH, b.resetAt ?? EPOCH),
   };
 }

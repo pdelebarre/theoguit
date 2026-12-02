@@ -71,6 +71,11 @@ export interface ProgressState {
   /** Account that owns this progress; null for guests. */
   ownerId: string | null;
   micReports: MicReport[];
+  /**
+   * ISO timestamp of the last "Reset progress" (epoch if never). A tombstone for sync: progress last
+   * changed before another copy's reset is dropped when the two are merged.
+   */
+  resetAt: string;
 }
 
 export function initialState(locale: Locale): ProgressState {
@@ -95,5 +100,6 @@ export function initialState(locale: Locale): ProgressState {
     settingsUpdatedAt: new Date(0).toISOString(),
     ownerId: null,
     micReports: [],
+    resetAt: new Date(0).toISOString(),
   };
 }

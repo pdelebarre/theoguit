@@ -132,6 +132,15 @@ describe('appStore', () => {
     expect(store.getState().progress.settings.dailyGoalXp).toBe(50);
     expect(store.getState().progress.xpTotal).toBe(0);
   });
+
+  it('resetProgress stamps resetAt and updatedAt with the reset time (a tombstone for sync)', () => {
+    const { store, mem } = mk();
+    store.getState().resetProgress();
+    const p = store.getState().progress;
+    expect(p.resetAt).not.toBe(new Date(0).toISOString());
+    expect(p.updatedAt).toBe(p.resetAt);
+    expect(mem.saved?.resetAt).toBe(p.resetAt);
+  });
 });
 
 describe('features', () => {

@@ -82,7 +82,12 @@ describe('Settings', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset progress' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, reset everything' }));
-    expect(appStore.getState().progress).toEqual(initialState('en'));
+    const { resetAt, updatedAt, ...rest } = appStore.getState().progress;
+    const { resetAt: _r, updatedAt: _u, ...fresh } = initialState('en');
+    void [_r, _u];
+    expect(rest).toEqual(fresh);
+    expect(updatedAt).toBe(resetAt);
+    expect(resetAt).not.toBe(new Date(0).toISOString());
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

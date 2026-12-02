@@ -61,6 +61,7 @@ const progressSchema = z.object({
   settingsUpdatedAt: z.string().default(EPOCH),
   ownerId: z.string().nullable().default(null),
   micReports: z.array(micReportSchema).default([]),
+  resetAt: z.string().default(EPOCH),
 });
 
 export class LocalProgressStore implements ProgressStore {
