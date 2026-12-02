@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Answer, Exercise } from '../../content/types';
+import { appStore, useAppStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { E2E, correctAnswerFor } from '../e2eHook';
 import { PlayExercise } from '../mic/PlayExercise';
@@ -41,13 +42,15 @@ function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: 
 function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseViewProps) {
   const { t } = useTranslation();
   const session = useMicSession();
+  const micMode = useAppStore((s) => s.micMode);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [useScreen, setUseScreen] = useState(false);
-  // A play exercise listens only if the lesson's mic was open when it appeared (turning the mic on later
-  // does not swap out a fallback already on screen) and while it stays open; otherwise it is its tap fallback.
-  const [micAtMount] = useState(() => !!session?.mic && !!session.lib);
-  const listening = exercise.type === 'play' && micAtMount && !feedback && !useScreen && !!session?.mic && !!session.lib;
-  const playView = exercise.type === 'play' && (listening || answered?.type === 'play');
+  // Mic mode on (Ruling R9): a play exercise is answered by playing — listening when the lesson's mic is
+  // open, else a "Start listening" tap that opens it (iOS needs the tap). Never silently the fallback;
+  // "Use the screen instead" switches to it for this exercise.
+  const micWanted = exercise.type === 'play' && micMode && !!session && !feedback && !useScreen;
+  const listening = micWanted && !!session?.mic && !!session.lib;
+  const playView = exercise.type === 'play' && (micWanted || answered?.type === 'play');
   const live = useRef({ exercise, onSubmit, feedback, listening });
   live.current = { exercise, onSubmit, feedback, listening };
   useEffect(() => {
@@ -61,26 +64,48 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseV
       delete window.__theoguitSubmit;
     };
   }, []);
+
+  const startListening = async () => {
+    if (!session) return;
+    const r = await session.open();
+    // Denied/failed (or no calibration any more): back to the screen; the toggle shows the reason.
+    if (r === 'error' || r === 'setup') appStore.getState().setMicMode(false);
+  };
+
   const shown = exercise.type === 'play' && !playView ? exercise.fallback : exercise;
+  let body;
+  if (listening && exercise.type === 'play' && session?.mic && session.lib) {
+    body = (
+      <PlayExercise
+        exercise={exercise}
+        mic={session.mic}
+        lib={session.lib}
+        onResult={(result) => onSubmit({ type: 'play', result })}
+        onUseScreen={() => setUseScreen(true)}
+      />
+    );
+  } else if (micWanted) {
+    body = (
+      <div className="play play__start">
+        <Button size="lg" disabled={session?.opening} aria-busy={session?.opening || undefined} onClick={() => void startListening()}>
+          <span aria-hidden="true">🎸 </span>
+          {t('mic.play.start')}
+        </Button>
+        <Button variant="secondary" onClick={() => setUseScreen(true)}>{t('mic.play.useScreen')}</Button>
+      </div>
+    );
+  } else if (!playView) {
+    body = <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />;
+  }
   return (
     <section className="exercise">
       <PromptView prompt={shown.prompt} hideMedia={!!inlinePromptBoard(shown)} />
-      {listening && exercise.type === 'play' && session?.mic && session.lib ? (
-        <PlayExercise
-          exercise={exercise}
-          mic={session.mic}
-          lib={session.lib}
-          onResult={(result) => onSubmit({ type: 'play', result })}
-          onUseScreen={() => setUseScreen(true)}
-        />
-      ) : (
-        !playView && <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />
-      )}
+      {body}
       {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} />}
       {feedback ? (
         <Button size="lg" onClick={onContinue}>{t('lesson.continue')}</Button>
       ) : (
-        !listening && <Button size="lg" disabled={!answer} onClick={() => answer && onSubmit(answer)}>{t('lesson.check')}</Button>
+        !micWanted && <Button size="lg" disabled={!answer} onClick={() => answer && onSubmit(answer)}>{t('lesson.check')}</Button>
       )}
     </section>
   );

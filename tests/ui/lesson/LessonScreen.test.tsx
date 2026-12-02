@@ -215,11 +215,14 @@ describe('LessonScreen mic mode (Task 9)', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  const startListening = () => screen.getByRole('button', { name: 'Start listening' });
+
   it('toggle is off by default, its name has no emoji; play exercises show their fallback', () => {
     setupMic(micLib(), { exercises: [playEx, mk('b')] });
     expect(toggle()).toHaveAttribute('aria-checked', 'false');
     expect(toggle()).toHaveTextContent('🎸');
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start listening' })).toBeNull();
   });
 
   it('no toggle in lessons without play variants, nor in reviews', () => {
@@ -230,11 +233,20 @@ describe('LessonScreen mic mode (Task 9)', () => {
     expect(screen.queryByRole('switch')).toBeNull();
   });
 
-  it('preloads the mic engine on mount; with it cached, openMic runs synchronously in the click', async () => {
+  it('the toggle shows ON whenever mic mode is on, without opening the mic', async () => {
+    const openMic = vi.fn(() => Promise.resolve(fake));
+    act(() => appStore.getState().setMicMode(true));
+    setupMic(micLib({ openMic }));
+    await act(async () => undefined);
+    expect(toggle()).toHaveAttribute('aria-checked', 'true');
+    expect(openMic).not.toHaveBeenCalled();
+  });
+
+  it('preloads the mic engine on mount; with it cached, a tap on a play exercise opens the mic synchronously', async () => {
     const load = vi.fn(() => Promise.resolve(lib));
     const openMic = vi.fn(() => Promise.resolve(fake));
     const lib = micLib({ openMic });
-    setupMic(lib, { load });
+    setupMic(lib, { load, exercises: [playEx, mk('b')] });
     expect(load).toHaveBeenCalledTimes(1);
     await act(async () => undefined); // let the preload settle
     fireEvent.click(toggle());
@@ -249,7 +261,7 @@ describe('LessonScreen mic mode (Task 9)', () => {
     const openMic = vi.fn(() => Promise.resolve(fake));
     const ctx = { resume: vi.fn(() => Promise.resolve()), close: vi.fn(() => Promise.resolve()) } as unknown as AudioContext;
     const createAudioContext = vi.fn(() => ctx);
-    setupMic(micLib({ openMic }), { load: () => pending, createAudioContext });
+    setupMic(micLib({ openMic }), { load: () => pending, createAudioContext, exercises: [playEx, mk('b')] });
     fireEvent.click(toggle());
     expect(createAudioContext).toHaveBeenCalledTimes(1);
     expect(ctx.resume).toHaveBeenCalledTimes(1);
@@ -260,12 +272,42 @@ describe('LessonScreen mic mode (Task 9)', () => {
     expect(ctx.close).not.toHaveBeenCalled();
   });
 
-  it('turning the mic on does not swap the fallback already on screen; the next play exercise listens', async () => {
-    setupMic(micLib(), { exercises: [playEx, { ...playEx, id: 'p2', itemId: 'play-chord:G' }] });
+  it('toggling on while a play exercise shows: the mic opens and that exercise listens right away', async () => {
+    setupMic(micLib(), { exercises: [playEx, mk('b')] });
+    expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
     await turnOn();
-    expect(screen.queryByRole('button', { name: 'Use the screen instead' })).toBeNull();
+    expect(await screen.findByRole('status')).toHaveTextContent(/Listening/);
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use the screen instead' })).toBeInTheDocument();
+  });
+
+  it('toggling on elsewhere does not open the mic; the play exercise then offers Start listening (one tap)', async () => {
+    const openMic = vi.fn(() => Promise.resolve(fake));
+    setupMic(micLib({ openMic }));
+    await act(async () => undefined);
+    await turnOn();
+    expect(openMic).not.toHaveBeenCalled();
+    expect(appStore.getState().micMode).toBe(true);
     await answerCorrect();
-    expect(screen.getByRole('status')).toHaveTextContent(/Listening/);
+    // Never silently the fallback: the play prompt with Start listening and the screen option.
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use the screen instead' })).toBeInTheDocument();
+    fireEvent.click(startListening());
+    expect(openMic).toHaveBeenCalledTimes(1); // inside the tap (iOS)
+    expect(await screen.findByRole('status')).toHaveTextContent(/Listening/);
+  });
+
+  it('a lesson built without play exercises: toggling on says they start next lesson and opens nothing', async () => {
+    const openMic = vi.fn(() => Promise.resolve(fake));
+    setupMic(micLib({ openMic }), { exercises: [mk('a'), mk('b')] });
+    await act(async () => undefined);
+    await turnOn();
+    expect(screen.getByText('Play-it exercises start in your next lesson')).toBeInTheDocument();
+    expect(openMic).not.toHaveBeenCalled();
+    expect(appStore.getState().micMode).toBe(true);
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByText('Play-it exercises start in your next lesson')).toBeNull();
   });
 
   it('mic-correct answer: +5 mic bonus feedback and result mic: true flows to finishLesson', async () => {
@@ -274,7 +316,8 @@ describe('LessonScreen mic mode (Task 9)', () => {
     await turnOn();
     expect(appStore.getState().micMode).toBe(true);
     await answerCorrect();
-    expect(screen.getByRole('status')).toHaveTextContent(/Listening/);
+    fireEvent.click(startListening());
+    expect(await screen.findByRole('status')).toHaveTextContent(/Listening/);
     emit({ state: 'correct' });
     expect(screen.getByText('+5 mic bonus')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -290,6 +333,8 @@ describe('LessonScreen mic mode (Task 9)', () => {
     setupMic(micLib());
     await turnOn();
     await answerCorrect();
+    fireEvent.click(startListening());
+    await screen.findByRole('status');
     emit({ state: 'close', heard: [0], missing: [4, 7], extra: [] });
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     emit({ state: 'timeout' });
@@ -300,19 +345,29 @@ describe('LessonScreen mic mode (Task 9)', () => {
     expect(spy.mock.calls[0]![0].results[1]).toEqual({ itemId: 'play-chord:C', skillId: 'L1', firstTry: true });
   });
 
-  it('"Use the screen instead": fallback answered normally, no mic flag', async () => {
+  it('"Use the screen instead": fallback answered normally, recorded under the fallback item, no mic flag', async () => {
     const spy = vi.spyOn(appStore.getState(), 'finishLesson');
     setupMic(micLib());
     await turnOn();
     await answerCorrect();
+    fireEvent.click(startListening());
+    await screen.findByRole('status');
     fireEvent.click(screen.getByRole('button', { name: 'Use the screen instead' }));
     await answerCorrect();
-    expect(spy.mock.calls[0]![0].results[1]).toEqual({ itemId: 'play-chord:C', skillId: 'L1', firstTry: true });
+    expect(spy.mock.calls[0]![0].results[1]).toEqual({ itemId: 'item-fb', skillId: 'L1', firstTry: true });
+  });
+
+  it('mic mode off: a play exercise answered on its tap fallback is recorded under the fallback item', async () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    setupMic(micLib());
+    await answerCorrect();
+    await answerCorrect();
+    expect(spy.mock.calls[0]![0].results[1]).toEqual({ itemId: 'item-fb', skillId: 'L1', firstTry: true });
   });
 
   it('denied mic → toggle off with a message; the lesson is still answerable', async () => {
     const spy = vi.spyOn(appStore.getState(), 'finishLesson');
-    setupMic(micLib({ openMic: () => Promise.reject(new MicOpenError('denied')) }));
+    setupMic(micLib({ openMic: () => Promise.reject(new MicOpenError('denied')) }), { exercises: [playEx, mk('b')] });
     fireEvent.click(toggle());
     expect(await screen.findByRole('alert')).toHaveTextContent(/Microphone access was blocked/);
     expect(toggle()).toHaveAttribute('aria-checked', 'false');
@@ -320,6 +375,17 @@ describe('LessonScreen mic mode (Task 9)', () => {
     await answerCorrect();
     await answerCorrect();
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('denied from Start listening → mic mode off with a message, the fallback shows', async () => {
+    setupMic(micLib({ openMic: () => Promise.reject(new MicOpenError('denied')) }));
+    await act(async () => undefined);
+    await turnOn();
+    await answerCorrect();
+    fireEvent.click(startListening());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Microphone access was blocked/);
+    expect(toggle()).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
   });
 
   it('no calibration and nothing answered yet → straight to mic setup; mic mode not set by the redirect', async () => {
@@ -346,7 +412,7 @@ describe('LessonScreen mic mode (Task 9)', () => {
 
   it('toggling off while the mic is still opening releases the late mic', async () => {
     let resolve!: (m: FakeMic) => void;
-    setupMic(micLib({ openMic: () => new Promise<FakeMic>((r) => (resolve = r)) }));
+    setupMic(micLib({ openMic: () => new Promise<FakeMic>((r) => (resolve = r)) }), { exercises: [playEx, mk('b')] });
     await act(async () => undefined);
     fireEvent.click(toggle());
     expect(toggle()).toHaveAttribute('aria-busy', 'true');
@@ -357,9 +423,10 @@ describe('LessonScreen mic mode (Task 9)', () => {
     expect(appStore.getState().micMode).toBe(false);
   });
 
-  it('releases the mic when toggled off, when the page is hidden, and on unmount', async () => {
-    const view = setupMic(micLib());
+  it('releases the mic when toggled off, when the page is hidden (mode stays on: Start listening again), and on unmount', async () => {
+    const view = setupMic(micLib(), { exercises: [playEx, mk('b')] });
     await turnOn();
+    await screen.findByRole('status');
     fireEvent.click(toggle());
     expect(fake.stopped).toBe(true);
     expect(toggle()).toHaveAttribute('aria-checked', 'false');
@@ -367,14 +434,17 @@ describe('LessonScreen mic mode (Task 9)', () => {
 
     fake = createFakeMic();
     await turnOn();
+    await screen.findByRole('status');
     const vis = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
     vis.mockRestore();
     expect(fake.stopped).toBe(true);
-    expect(toggle()).toHaveAttribute('aria-checked', 'false');
+    expect(toggle()).toHaveAttribute('aria-checked', 'true');
+    expect(startListening()).toBeInTheDocument();
 
     fake = createFakeMic();
-    await turnOn();
+    fireEvent.click(startListening());
+    await screen.findByRole('status');
     view.unmount();
     expect(fake.stopped).toBe(true);
   });

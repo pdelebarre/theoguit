@@ -588,8 +588,10 @@
       "done": "Terminé"
     },
     "toggle": "Guitare en main",
+    "nextLesson": "Les exercices à jouer à la guitare commencent à ta prochaine leçon",
     "play": {
       "listening": "J'écoute… joue maintenant",
+      "start": "Commencer l'écoute",
       "close": "Presque ! Pas encore tout à fait.",
       "timeout": "Je ne l'ai pas entendu. Réessaie, ou utilise l'écran.",
       "heard": "✓ Entendu : {{notes}}",

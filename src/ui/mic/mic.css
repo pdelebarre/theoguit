@@ -39,6 +39,8 @@
 .mictoggle[aria-checked='true'] .mictoggle__thumb { transform: translateX(16px); }
 .mictoggle[aria-busy='true'] { opacity: 0.7; }
 .mictoggle__error { flex-basis: 100%; }
+.mictoggle__note { flex-basis: 100%; margin: 0; font-weight: 700; color: var(--c-muted); }
+.play__start { display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 380px) { .mictoggle__label { font-size: 0.8rem; } }
 .play { display: flex; flex-direction: column; gap: 12px; }
 .play__status { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; }

@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Answer, Exercise } from '../../../src/content/types';
 import { initI18n } from '../../../src/i18n';
+import { appStore } from '../../../src/store/appStore';
 import { ExerciseView } from '../../../src/ui/exercises/ExerciseView';
 import { MicProvider, type MicLib } from '../../../src/ui/mic/micSession';
 import { createFakeMic } from './fakeMic';
@@ -30,6 +31,7 @@ beforeAll(async () => {
 describe('e2e hook on a play exercise', () => {
   it('answers play/correct while listening and submits it; the fallback answer otherwise', () => {
     const onSubmit = vi.fn<(a: Answer) => void>();
+    act(() => appStore.getState().setMicMode(true));
     const view = render(
       <MicProvider initial={{ mic: createFakeMic(), lib }}>
         <ExerciseView exercise={playEx} onSubmit={onSubmit} onContinue={() => undefined} />
@@ -40,6 +42,7 @@ describe('e2e hook on a play exercise', () => {
     act(() => window.__theoguitSubmit!(a));
     expect(onSubmit).toHaveBeenCalledWith({ type: 'play', result: 'correct' });
     view.unmount();
+    act(() => appStore.getState().setMicMode(false));
 
     render(<ExerciseView exercise={playEx} onSubmit={onSubmit} onContinue={() => undefined} />);
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();

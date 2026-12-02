@@ -17,6 +17,8 @@ export interface MicSession {
   error: string;
   /** Opens the mic; call from the user gesture. 'setup' = no calibration saved yet (mic not opened). */
   open(): Promise<OpenResult>;
+  /** Whether the mic is set up (calibration saved), without opening it. 'error' = the engine failed to load. */
+  ready(): Promise<'ready' | 'setup' | 'error'>;
   close(): void;
   /** Starts fetching the mic chunk (e.g. on hover/focus of the toggle) so the tap does not wait for it. */
   preload(): void;
@@ -39,8 +41,10 @@ export interface MicProviderProps {
 }
 
 /**
- * Holds one MicInput per lesson session, shared by every PlayExercise. Released when closed,
- * when the provider unmounts (lesson ends) or when the page goes to the background.
+ * Holds one MicInput per lesson session, shared by every PlayExercise. It is opened only from a tap
+ * while a play exercise is on screen (the toggle, or the exercise's "Start listening"), then kept for
+ * the lesson; released when closed (toggle off), when the provider unmounts (lesson ends) or when the
+ * page goes to the background.
  */
 export function MicProvider({ children, load = loadMic, initial, createAudioContext = gestureContext }: MicProviderProps) {
   const [mic, setMic] = useState<MicInput | null>(initial?.mic ?? null);
@@ -122,6 +126,16 @@ export function MicProvider({ children, load = loadMic, initial, createAudioCont
     }
   }, [getLib, createAudioContext]);
 
+  const ready = useCallback(async (): Promise<'ready' | 'setup' | 'error'> => {
+    try {
+      const l = await getLib();
+      return l.loadCalibration() ? 'ready' : 'setup';
+    } catch (e) {
+      if (alive.current) setError(errorKey(e));
+      return 'error';
+    }
+  }, [getLib]);
+
   useEffect(() => {
     alive.current = true;
     const off = onPageHidden(close);
@@ -132,6 +146,9 @@ export function MicProvider({ children, load = loadMic, initial, createAudioCont
     };
   }, [close]);
 
-  const value = useMemo<MicSession>(() => ({ mic, lib, opening, error, open, close, preload }), [mic, lib, opening, error, open, close, preload]);
+  const value = useMemo<MicSession>(
+    () => ({ mic, lib, opening, error, open, ready, close, preload }),
+    [mic, lib, opening, error, open, ready, close, preload],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

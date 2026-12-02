@@ -588,8 +588,10 @@
       "done": "Done"
     },
     "toggle": "Guitar in hand",
+    "nextLesson": "Play-it exercises start in your next lesson",
     "play": {
       "listening": "Listening… play it now",
+      "start": "Start listening",
       "close": "Almost! Not quite yet.",
       "timeout": "I didn't hear it. Try again, or use the screen.",
       "heard": "✓ Heard: {{notes}}",

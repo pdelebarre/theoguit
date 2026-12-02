@@ -68,6 +68,7 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = f
 
   const current = shown?.exercise ?? state.queue[state.index];
   const totalUnique = new Set(exercises.map((e) => e.id)).size;
+  const hasPlay = exercises.some((e) => e.type === 'play');
 
   const submit = (a: Answer) => {
     if (!current || shown) return;
@@ -83,7 +84,9 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = f
       answer: a,
       key: `${current.id}:${state.index}`,
     });
-    dispatch({ type: 'answer', correct: result.correct, mic });
+    // A play exercise answered on its tap fallback practised the fallback's item, not the played one.
+    const itemId = current.type === 'play' && a.type !== 'play' ? current.fallback.itemId : undefined;
+    dispatch({ type: 'answer', correct: result.correct, mic, ...(itemId ? { itemId } : {}) });
   };
 
   const finish = () => {
@@ -125,7 +128,13 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = f
           <span aria-hidden="true">✕</span>
         </button>
         <ProgressBar value={totalUnique === 0 ? 0 : solved.size / totalUnique} label={t('lesson.progress')} />
-        {micCapable && <MicToggle answered={state.results.size > 0 || shown !== null} />}
+        {micCapable && (
+          <MicToggle
+            answered={state.results.size > 0 || shown !== null}
+            playOnScreen={!showCard && !shown && current?.type === 'play'}
+            hasPlay={hasPlay}
+          />
+        )}
       </div>
       {showCard && cardKey ? (
         <div className="lesson__card">

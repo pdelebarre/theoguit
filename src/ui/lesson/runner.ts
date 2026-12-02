@@ -15,8 +15,11 @@ export interface RunnerState {
   done: boolean;
 }
 
-/** `mic`: the answer was verified by the microphone (only meaningful when correct). */
-export type RunnerAction = { type: 'answer'; correct: boolean; mic?: boolean } | { type: 'continue' };
+/**
+ * `mic`: the answer was verified by the microphone (only meaningful when correct).
+ * `itemId`: the item actually practised, when not the exercise's own (a play exercise answered on its tap fallback).
+ */
+export type RunnerAction = { type: 'answer'; correct: boolean; mic?: boolean; itemId?: string } | { type: 'continue' };
 
 export function initRunner(queue: Exercise[]): RunnerState {
   return { queue, index: 0, results: new Map(), done: queue.length === 0 };
@@ -33,7 +36,8 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
   const results = new Map(state.results);
   const prev = results.get(ex.id);
   const firstTry = (prev ? prev.firstTry : true) && action.correct;
-  results.set(ex.id, action.correct && action.mic ? { itemId: ex.itemId, firstTry, mic: true } : { itemId: ex.itemId, firstTry });
+  const itemId = action.itemId ?? ex.itemId;
+  results.set(ex.id, action.correct && action.mic ? { itemId, firstTry, mic: true } : { itemId, firstTry });
   const queue = action.correct ? state.queue : [...state.queue, ex];
   const index = state.index + 1;
   return { queue, index, results, done: index >= queue.length };

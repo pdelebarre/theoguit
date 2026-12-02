@@ -69,6 +69,7 @@ beforeAll(async () => {
 beforeEach(() => {
   mic = createFakeMic();
   act(() => appStore.getState().resetProgress());
+  act(() => appStore.getState().setMicMode(true));
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -142,9 +143,19 @@ describe('PlayExercise (mic mode)', () => {
     expect(onSubmit).toHaveBeenCalledWith({ type: 'choice', index: 0 });
   });
 
-  it('with the mic closed the fallback is shown', () => {
+  it('mic mode on but the mic closed: the play prompt with Start listening and the screen option, never the bare fallback', () => {
     setup({ open: false });
+    expect(screen.getByRole('button', { name: 'Start listening' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Use the screen instead' }));
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
+  });
+
+  it('mic mode off: the fallback is shown', () => {
+    act(() => appStore.getState().setMicMode(false));
+    setup();
+    expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start listening' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Use the screen instead' })).toBeNull();
   });
 

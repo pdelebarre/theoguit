@@ -7,6 +7,7 @@ import {
   buildLessonExercises,
   buildReviewExercises,
   buildTestOutExercises,
+  initRunner,
   runnerReducer,
   type RunnerState,
 } from '../../../src/ui/lesson/runner';
@@ -58,6 +59,14 @@ describe('runnerReducer', () => {
     expect(s.done).toBe(true);
     expect([...s.results.values()].map((r) => r.firstTry)).toEqual([false, true, true]);
     expect([...s.results.keys()]).toEqual(['a', 'b', 'c']);
+  });
+
+  it('records the itemId given with the answer (a play exercise answered on its fallback), else the exercise item', () => {
+    let s = initRunner([mk('p', 'play-chord:C'), mk('q', 'q')]);
+    s = runnerReducer(s, { type: 'answer', correct: true, itemId: 'open-chord:C' });
+    s = runnerReducer(s, { type: 'answer', correct: true });
+    expect(s.results.get('p')).toEqual({ itemId: 'open-chord:C', firstTry: true });
+    expect(s.results.get('q')).toEqual({ itemId: 'q', firstTry: true });
   });
 
   it('continue does not change state', () => {
