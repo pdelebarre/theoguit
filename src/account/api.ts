@@ -31,13 +31,16 @@ export class AccountError extends Error {
 }
 
 /** Map any thrown/returned Supabase error to an AccountError. */
-export function toAccountError(e: unknown): AccountError {
+export function toAccountError(e: unknown, opts?: { context?: 'verify' }): AccountError {
   if (e instanceof AccountError) return e;
   if (e instanceof TypeError) return new AccountError('network', e.message);
   const o = (e ?? {}) as { status?: unknown; code?: unknown; message?: unknown; name?: unknown };
   const message = typeof o.message === 'string' ? o.message : undefined;
   const status = typeof o.status === 'number' ? o.status : undefined;
   const code = typeof o.code === 'string' ? o.code : undefined;
+  if (o.name === 'FunctionsFetchError' || o.name === 'FunctionsRelayError') {
+    return new AccountError('network', message);
+  }
   if (status === 429 || code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit') {
     return new AccountError('rate-limited', message);
   }
@@ -48,7 +51,7 @@ export function toAccountError(e: unknown): AccountError {
   ) {
     return new AccountError('network', message);
   }
-  if (status === 400 || code === 'otp_expired' || code === 'validation_failed') {
+  if (opts?.context === 'verify' && (status === 400 || code === 'otp_expired' || code === 'validation_failed')) {
     return new AccountError('invalid-code', message);
   }
   return new AccountError('unknown', message);
@@ -88,11 +91,11 @@ async function build(): Promise<AccountApi> {
     },
   );
 
-  async function wrap<T>(fn: () => Promise<T>): Promise<T> {
+  async function wrap<T>(fn: () => Promise<T>, context?: 'verify'): Promise<T> {
     try {
       return await fn();
     } catch (e) {
-      throw toAccountError(e);
+      throw toAccountError(e, { context });
     }
   }
 
@@ -112,7 +115,7 @@ async function build(): Promise<AccountApi> {
         const user = toUser(data.user);
         if (!user) throw new AccountError('unknown');
         return user;
-      }),
+      }, 'verify'),
     currentUser: () =>
       wrap(async () => {
         const { data, error } = await client.auth.getSession();

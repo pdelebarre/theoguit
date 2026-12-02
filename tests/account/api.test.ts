@@ -93,6 +93,12 @@ describe('auth', () => {
     });
   });
 
+  it('sendCode does not map a 400 to invalid-code', async () => {
+    auth.signInWithOtp.mockResolvedValue({ error: { status: 400, code: 'validation_failed', message: 'bad email' } });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.sendCode('nope')).rejects.toMatchObject({ code: 'unknown' });
+  });
+
   it('maps a fetch TypeError to network', async () => {
     auth.verifyOtp.mockRejectedValue(new TypeError('Failed to fetch'));
     const api = (await (await load()).getAccountApi())!;
@@ -192,10 +198,39 @@ describe('deleteAccount', () => {
     expect(invoke).toHaveBeenCalledWith('delete-account');
   });
 
+  it('maps FunctionsFetchError and FunctionsRelayError to network', async () => {
+    const api = (await (await load()).getAccountApi())!;
+    for (const name of ['FunctionsFetchError', 'FunctionsRelayError']) {
+      invoke.mockResolvedValue({ data: null, error: { name, message: 'x' } });
+      await expect(api.deleteAccount()).rejects.toMatchObject({ code: 'network' });
+    }
+  });
+
+  it('maps FunctionsHttpError 401 to unknown', async () => {
+    invoke.mockResolvedValue({
+      data: null,
+      error: { name: 'FunctionsHttpError', message: 'x', context: { status: 401 } },
+    });
+    const api = (await (await load()).getAccountApi())!;
+    await expect(api.deleteAccount()).rejects.toMatchObject({ code: 'unknown' });
+  });
+
   it('throws on error', async () => {
     invoke.mockResolvedValue({ data: null, error: { message: 'nope' } });
     const api = (await (await load()).getAccountApi())!;
     await expect(api.deleteAccount()).rejects.toMatchObject({ name: 'AccountError' });
+  });
+});
+
+describe('memo', () => {
+  it('retries after a failed build', async () => {
+    createClient.mockImplementationOnce(() => {
+      throw new Error('boom');
+    });
+    const { getAccountApi } = await load();
+    await expect(getAccountApi()).rejects.toMatchObject({ name: 'AccountError' });
+    expect(await getAccountApi()).not.toBeNull();
+    expect(createClient).toHaveBeenCalledTimes(2);
   });
 });
 
