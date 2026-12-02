@@ -1,6 +1,6 @@
 # Theoguit Stage 2 — Design
 
-*Date: 2026-12-01 · Status: draft for approval · Builds on
+*Date: 2026-12-01 · Status: approved · Builds on
 `2026-11-29-theoguit-design.md` (Stage 1 shipped, merged in PR #1).*
 
 Markers: **[decided]** = decided by the owner; **[call]** = designer's
