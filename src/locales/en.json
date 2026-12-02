@@ -585,7 +585,7 @@
       "doneBody": "Your microphone is ready. Mic mode is always your choice, and you can turn it off at any time.",
       "done": "Done"
     },
-    "toggle": "🎸 Guitar in hand",
+    "toggle": "Guitar in hand",
     "play": {
       "listening": "Listening… play it now",
       "close": "Almost! Not quite yet.",
@@ -597,6 +597,12 @@
       "useScreen": "Use the screen instead",
       "appWrong": "The app was wrong",
       "bonus": "+{{n}} mic bonus"
+    },
+    "setupConfirm": {
+      "title": "Set up the mic now?",
+      "body": "This lesson will restart.",
+      "confirm": "Set up the mic",
+      "cancel": "Keep going"
     }
   }
 }

@@ -34,13 +34,23 @@ export interface MicProviderProps {
   load?: MicLoad;
   /** Test seam: start with this mic already open. */
   initial?: { mic: MicInput; lib: MicLib };
+  /** Test seam: how the gesture-time AudioContext is made (null when Web Audio is missing). */
+  createAudioContext?: () => AudioContext | null;
+}
+
+function gestureContext(): AudioContext | null {
+  try {
+    return typeof AudioContext === 'undefined' ? null : new AudioContext();
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Holds one MicInput per lesson session, shared by every PlayExercise. Released when closed,
  * when the provider unmounts (lesson ends) or when the page goes to the background.
  */
-export function MicProvider({ children, load = loadMic, initial }: MicProviderProps) {
+export function MicProvider({ children, load = loadMic, initial, createAudioContext = gestureContext }: MicProviderProps) {
   const [mic, setMic] = useState<MicInput | null>(initial?.mic ?? null);
   const [lib, setLib] = useState<MicLib | null>(initial?.lib ?? null);
   const [opening, setOpening] = useState(false);
@@ -78,14 +88,31 @@ export function MicProvider({ children, load = loadMic, initial }: MicProviderPr
     const my = ++gen.current;
     setError('');
     setOpening(true);
+    // iOS needs the AudioContext created and resumed inside the gesture. With the chunk already loaded
+    // openMic does that itself (called synchronously below); otherwise make one now, before awaiting the chunk.
+    let ctx: AudioContext | null = null;
+    if (!libRef.current) {
+      ctx = createAudioContext();
+      if (ctx) void Promise.resolve(ctx.resume?.()).catch(() => undefined);
+    }
+    const dropCtx = () => {
+      if (ctx) void Promise.resolve(ctx.close()).catch(() => undefined);
+      ctx = null;
+    };
     try {
-      // When the chunk is already loaded, openMic runs synchronously inside the gesture (iOS needs that).
       const l = libRef.current ?? (await getLib());
       if (!l.loadCalibration()) {
+        dropCtx();
         if (my === gen.current && alive.current) setOpening(false);
         return 'setup';
       }
-      const m = await l.openMic();
+      if (my !== gen.current || !alive.current) {
+        dropCtx();
+        return 'cancelled';
+      }
+      const given = ctx;
+      ctx = null; // openMic owns it now (closes it on failure)
+      const m = await l.openMic(given ? { ctx: given } : undefined);
       if (my !== gen.current || !alive.current) {
         m.stop();
         return 'cancelled';
@@ -95,12 +122,13 @@ export function MicProvider({ children, load = loadMic, initial }: MicProviderPr
       setOpening(false);
       return 'on';
     } catch (e) {
+      dropCtx();
       if (my !== gen.current || !alive.current) return 'cancelled';
       setError(errorKey(e));
       setOpening(false);
       return 'error';
     }
-  }, [getLib]);
+  }, [getLib, createAudioContext]);
 
   useEffect(() => {
     alive.current = true;

@@ -43,8 +43,10 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseV
   const session = useMicSession();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [useScreen, setUseScreen] = useState(false);
-  // A play exercise listens only while the lesson's mic is open; otherwise it is its tap fallback.
-  const listening = exercise.type === 'play' && !feedback && !useScreen && !!session?.mic && !!session.lib;
+  // A play exercise listens only if the lesson's mic was open when it appeared (turning the mic on later
+  // does not swap out a fallback already on screen) and while it stays open; otherwise it is its tap fallback.
+  const [micAtMount] = useState(() => !!session?.mic && !!session.lib);
+  const listening = exercise.type === 'play' && micAtMount && !feedback && !useScreen && !!session?.mic && !!session.lib;
   const playView = exercise.type === 'play' && (listening || answered?.type === 'play');
   const live = useRef({ exercise, onSubmit, feedback, listening });
   live.current = { exercise, onSubmit, feedback, listening };

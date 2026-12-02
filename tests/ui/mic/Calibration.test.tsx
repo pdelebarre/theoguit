@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../../../src/i18n';
 import { MicOpenError } from '../../../src/mic/input';
 import { loadCalibration } from '../../../src/mic/calibration';
+import { appStore } from '../../../src/store/appStore';
 import { CalibrationScreen } from '../../../src/ui/mic/CalibrationScreen';
 import { safeReturn } from '../../../src/ui/mic/micLoader';
 import { createFakeMic, silentFrame, sineFrame } from './fakeMic';
@@ -29,6 +30,7 @@ function renderAt(path: string, factory: () => Promise<ReturnType<typeof createF
 describe('CalibrationScreen', () => {
   it('explains privacy first, measures the median noise, saves and returns', async () => {
     const mic = createFakeMic();
+    appStore.getState().setMicMode(false);
     renderAt('/mic-setup?return=/lesson/x', () => Promise.resolve(mic));
     expect(screen.getByText(/Audio never leaves your phone/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Allow microphone' }));
@@ -46,6 +48,7 @@ describe('CalibrationScreen', () => {
     await screen.findByRole('heading', { name: 'All set!' });
     expect(loadCalibration()?.noiseRms).toBeCloseTo(0.004, 5);
     expect(mic.stopped).toBe(true);
+    expect(appStore.getState().micMode).toBe(true); // set up from a lesson: mic mode on for the session
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByTestId('where')).toHaveTextContent('/lesson/x');
   });

@@ -585,7 +585,7 @@
       "doneBody": "Ton micro est prêt. Le mode micro reste toujours ton choix, et tu peux le couper à tout moment.",
       "done": "Terminé"
     },
-    "toggle": "🎸 Guitare en main",
+    "toggle": "Guitare en main",
     "play": {
       "listening": "J'écoute… joue maintenant",
       "close": "Presque ! Pas encore tout à fait.",
@@ -597,6 +597,12 @@
       "useScreen": "Utiliser l'écran à la place",
       "appWrong": "L'appli s'est trompée",
       "bonus": "+{{n}} bonus micro"
+    },
+    "setupConfirm": {
+      "title": "Configurer le micro maintenant ?",
+      "body": "Cette leçon va recommencer.",
+      "confirm": "Configurer le micro",
+      "cancel": "Continuer"
     }
   }
 }

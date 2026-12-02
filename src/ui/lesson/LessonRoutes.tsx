@@ -43,6 +43,7 @@ export function LessonRoute() {
       unitId={lesson.unitId}
       cardKey={lesson.cardKey}
       mode="lesson"
+      micCapable={(lesson.micTemplates?.length ?? 0) > 0}
       exercises={exercises}
     />
   );

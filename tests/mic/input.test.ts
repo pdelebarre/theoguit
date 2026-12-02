@@ -101,6 +101,28 @@ describe('openMic', () => {
       vi.stubGlobal('AudioContext', FakeCtx);
     });
 
+    it('uses a context the caller created in the gesture, and skips analysis while nobody subscribes', async () => {
+      const given = new (globalThis as unknown as { AudioContext: new () => AudioContext }).AudioContext();
+      const read = vi.fn();
+      (given as unknown as { createAnalyser: () => unknown }).createAnalyser = () => ({ fftSize: 0, getFloatTimeDomainData: read });
+      const mic = await openMic({ ctx: given });
+      vi.advanceTimersByTime(500);
+      expect(read).not.toHaveBeenCalled();
+      const off = mic.frames(() => undefined);
+      vi.advanceTimersByTime(200);
+      expect(read).toHaveBeenCalled();
+      off();
+      mic.stop();
+      expect(close).toHaveBeenCalled();
+    });
+
+    it('closes a caller-given context when getUserMedia fails', async () => {
+      const given = new (globalThis as unknown as { AudioContext: new () => AudioContext }).AudioContext();
+      setMedia({ getUserMedia: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')) });
+      await expect(openMic({ ctx: given })).rejects.toMatchObject({ code: 'denied' });
+      expect(close).toHaveBeenCalled();
+    });
+
     it('polls ~20 Hz with a 16 kHz frame, and stop releases the tracks and closes the context', async () => {
       const mic = await openMic();
       expect(constraints).toEqual({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });

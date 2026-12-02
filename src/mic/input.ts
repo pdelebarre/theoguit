@@ -31,17 +31,28 @@ function errorCode(e: unknown): MicError {
 const RESUME_TIMEOUT_MS = 3000;
 const MAX_FFT = 32768;
 
-export async function openMic(): Promise<MicInput> {
+/**
+ * Opens the microphone. `opts.ctx`: an AudioContext the caller already created and resumed inside the
+ * user gesture (iOS), used when the caller had to await something first. Either way the context is
+ * owned by this call from here on: closed on failure and by `stop()`.
+ */
+export async function openMic(opts: { ctx?: AudioContext } = {}): Promise<MicInput> {
+  const given = opts.ctx;
+  const closeGiven = () => void (given && Promise.resolve(given.close()).catch(() => undefined));
   const media = typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
-  if (!media?.getUserMedia) throw new MicOpenError('unavailable');
+  if (!media?.getUserMedia) {
+    closeGiven();
+    throw new MicOpenError('unavailable');
+  }
   // iOS: create and resume the context synchronously, inside the user gesture, before any await.
   let ctx: AudioContext;
   let resumed: Promise<void>;
   try {
-    ctx = new AudioContext();
+    ctx = given ?? new AudioContext();
     resumed = Promise.resolve(ctx.resume?.());
     resumed.catch(() => undefined);
   } catch {
+    closeGiven();
     throw new MicOpenError('unknown');
   }
   const closeCtx = () => void Promise.resolve(ctx.close()).catch(() => undefined);
@@ -78,6 +89,7 @@ export async function openMic(): Promise<MicInput> {
   const buf = new Float32Array(Math.min(MAX_FFT, size));
   const subs = new Set<(f: Frame) => void>();
   const poll = () => {
+    if (subs.size === 0) return; // nobody listening: skip the analysis work
     analyser.getFloatTimeDomainData(buf);
     const n = Math.min(buf.length, inputLengthFor(ctx.sampleRate));
     const f = buildFrame(buf.subarray(buf.length - n), ctx.sampleRate, performance.now());

@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { checkAnswer } from '../../content/check';
@@ -15,7 +15,7 @@ import type { Feedback } from '../exercises/FeedbackPanel';
 import { Mascot, type MascotMood } from '../Mascot';
 import { ProgressBar } from '../ProgressBar';
 import { MicToggle } from '../mic/MicToggle';
-import { MicProvider, type MicProviderProps } from '../mic/micSession';
+import { MicProvider, type MicProviderProps, useMicSession } from '../mic/micSession';
 import type { DoneState } from './EndScreen';
 import { initRunner, runnerReducer } from './runner';
 import './lesson.css';
@@ -27,6 +27,8 @@ export interface LessonScreenProps {
   unitId?: string;
   /** i18n key of the explanation card shown before the first exercise. */
   cardKey?: string;
+  /** The lesson has "play it" variants (Lesson.micTemplates): show the "Guitar in hand" toggle. */
+  micCapable?: boolean;
   /** Test seams for the mic session (fake engine / pre-opened mic). */
   mic?: Omit<MicProviderProps, 'children'>;
 }
@@ -39,7 +41,7 @@ export function LessonScreen({ mic, ...props }: LessonScreenProps) {
   );
 }
 
-function LessonBody({ lessonId, exercises, mode, unitId, cardKey }: Omit<LessonScreenProps, 'mic'>) {
+function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = false }: Omit<LessonScreenProps, 'mic'>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const fmtNote = useNoteFormatter();
@@ -51,6 +53,12 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey }: Omit<LessonS
   const [solved, setSolved] = useState<ReadonlySet<string>>(new Set());
   const unlocked = useRef(false);
   const finished = useRef(false);
+  const session = useMicSession();
+  const preloadMic = session?.preload;
+  // Fetch the mic engine up front in a mic-capable lesson, so the toggle's tap opens the mic inside the gesture (iOS).
+  useEffect(() => {
+    if (micCapable) preloadMic?.();
+  }, [micCapable, preloadMic]);
 
   const unlockAudio = () => {
     if (unlocked.current) return;
@@ -117,7 +125,7 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey }: Omit<LessonS
           <span aria-hidden="true">✕</span>
         </button>
         <ProgressBar value={totalUnique === 0 ? 0 : solved.size / totalUnique} label={t('lesson.progress')} />
-        {mode === 'lesson' && <MicToggle />}
+        {micCapable && <MicToggle answered={state.results.size > 0 || shown !== null} />}
       </div>
       {showCard && cardKey ? (
         <div className="lesson__card">

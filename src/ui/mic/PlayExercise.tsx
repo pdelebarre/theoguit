@@ -29,6 +29,8 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
   const [attempt, setAttempt] = useState(0);
   const [st, setSt] = useState<DetectState>({ state: 'listening' });
   const [missedOnce, setMissedOnce] = useState(false);
+  /** Screen-reader announcement: set on each state change (and once on entering `close`, with the names). */
+  const [announce, setAnnounce] = useState('');
   const done = useRef(false);
   const live = useRef(onResult);
   live.current = onResult;
@@ -57,6 +59,23 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
   const names = (pcs: PitchClass[]) => pcs.map((pc) => fmt(fromMidi(60 + pc, 'sharp'), { octave: false })).join(', ');
   const status =
     st.state === 'close' ? t('mic.play.close') : st.state === 'timeout' ? t('mic.play.timeout') : t('mic.play.listening');
+  const noteLines =
+    st.state === 'close'
+      ? [
+          st.heard.length > 0 ? { kind: 'heard', text: t('mic.play.heard', { notes: names(st.heard) }) } : null,
+          st.missing.length > 0 ? { kind: 'missing', text: t('mic.play.missing', { notes: names(st.missing) }) } : null,
+          st.extra.length > 0 ? { kind: 'extra', text: t('mic.play.extra', { notes: names(st.extra) }) } : null,
+        ].filter((x): x is { kind: string; text: string } => x !== null)
+      : [];
+  // Announce on entering a state only: later `close` updates refresh the list silently.
+  const kind = st.state;
+  const entered = useRef<string>('');
+  useEffect(() => {
+    if (entered.current === kind) return;
+    entered.current = kind;
+    setAnnounce(kind === 'close' ? [status, ...noteLines.map((l) => l.text)].join(' ') : status);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- announce once per state entry, with the names of that moment
+  }, [kind]);
 
   const override = () => {
     if (done.current) return;
@@ -70,13 +89,12 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
       <div className="play__status">
         {st.state === 'listening' && <span className="play__pulse" aria-hidden="true" />}
         <span aria-hidden="true">🎸</span>
-        <p role="status" aria-live="polite">{status}</p>
+        <p aria-hidden="true">{status}</p>
+        <p role="status" aria-live="polite" className="sr-only">{announce}</p>
       </div>
-      {st.state === 'close' && (
+      {noteLines.length > 0 && (
         <ul className="play__notes">
-          {st.heard.length > 0 && <li data-kind="heard">{t('mic.play.heard', { notes: names(st.heard) })}</li>}
-          {st.missing.length > 0 && <li data-kind="missing">{t('mic.play.missing', { notes: names(st.missing) })}</li>}
-          {st.extra.length > 0 && <li data-kind="extra">{t('mic.play.extra', { notes: names(st.extra) })}</li>}
+          {noteLines.map((l) => <li key={l.kind} data-kind={l.kind}>{l.text}</li>)}
         </ul>
       )}
       <div className="play__actions">

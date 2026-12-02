@@ -106,6 +106,16 @@ describe('PlayExercise (mic mode)', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('announces heard/missing once on entering close; later close updates only refresh the list', () => {
+    const { ctl } = setup();
+    emit({ state: 'close', heard: [0, 4], missing: [7], extra: [] }, ctl);
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('Almost! Not quite yet. ✓ Heard: C, E – Missing: G');
+    emit({ state: 'close', heard: [0], missing: [4, 7], extra: [] }, ctl);
+    expect(screen.getByText('– Missing: E, G')).toBeInTheDocument();
+    expect(status).toHaveTextContent('Almost! Not quite yet. ✓ Heard: C, E – Missing: G');
+  });
+
   it('timeout → Try again and Use the screen instead', () => {
     const { ctl } = setup();
     emit({ state: 'timeout' }, ctl);

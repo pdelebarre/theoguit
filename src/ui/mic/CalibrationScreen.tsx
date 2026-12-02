@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { MicTarget } from '../../content/types';
 import type { MicInput } from '../../mic/input';
+import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { type MicFactory, type MicModule, errorKey, loadMic, onPageHidden, safeReturn } from './micLoader';
 import './mic.css';
@@ -117,6 +118,8 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
   const finish = () => {
     release();
     mod.current?.saveCalibration({ noiseRms: noise.current, at: new Date().toISOString() });
+    // Came from a lesson's "Guitar in hand" toggle: the restarted lesson mixes in "play it" exercises.
+    if (back.startsWith('/lesson/')) appStore.getState().setMicMode(true);
     setStep('done');
   };
   const next = () => (step === 'string' ? go('chord') : finish());
