@@ -267,6 +267,12 @@ One stage, shippable as one PR, built in this order **[call]**:
 5. e2e: sign-in flow with a mocked Supabase; mic flow with a fake
    MediaStream fed from fixtures (Chromium `--use-file-for-fake-audio-capture`
    or an injected stream).
+6. **Deploy to Netlify [decided]**: create/connect a Netlify site for the
+   repo through the Netlify connector (owner approves the first deploy),
+   set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` as build env vars,
+   add the production URL to Supabase Auth Site URL + redirect URLs, and
+   smoke-test sign-in (code + link) on the live site. The owner then does
+   the real-guitar mic check on a phone.
 
 ## 8. Left to the builder
 - Detection thresholds, polling rate, smoothing.
@@ -276,5 +282,4 @@ One stage, shippable as one PR, built in this order **[call]**:
 - Debounce timings for sync.
 
 ## 9. Open items for the owner (not blocking the build)
-- Production URL for magic-link redirects (added when deploying).
 - Optional: custom SMTP (Resend) for real-user email volume.
