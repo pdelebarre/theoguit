@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { chromaFromSpectrum, fifthStrength, verifyChord } from '../../src/mic/chroma';
+import { chromaFromSpectrum, fifthStrength, verifyChord, verifyPower } from '../../src/mic/chroma';
 import { CHORD_LEAK, CHORD_PRESENCE } from '../../src/mic/detector';
 import { framesOf } from './frames';
 import { fixture } from './wav';
@@ -50,11 +50,11 @@ describe('verifyChord', () => {
     Array.from({ length: 12 }, (_, pc) => vals[pc] ?? 0);
 
   it('is ok when every chord tone is present and nothing else leaks', () => {
-    expect(verifyChord(chroma({ 0: 1, 4: 0.6, 7: 0.8, 11: 0.2 }), [0, 4, 7])).toEqual({ ok: true, heard: [0, 4, 7], missing: [] });
+    expect(verifyChord(chroma({ 0: 1, 4: 0.6, 7: 0.8, 11: 0.2 }), [0, 4, 7])).toEqual({ ok: true, heard: [0, 4, 7], missing: [], extra: [] });
   });
 
   it('reports missing chord tones', () => {
-    expect(verifyChord(chroma({ 0: 1, 7: 0.8 }), [0, 4, 7])).toEqual({ ok: false, heard: [0, 7], missing: [4] });
+    expect(verifyChord(chroma({ 0: 1, 7: 0.8 }), [0, 4, 7])).toEqual({ ok: false, heard: [0, 7], missing: [4], extra: [] });
   });
 
   it('fails when a non-chord tone leaks above the leak threshold', () => {
@@ -95,8 +95,34 @@ describe('fifthStrength', () => {
     expect(fifthStrength(s, SR, FFT, 4, E2)).toBe(0);
   });
 
+  it('takes root = 2P when the period P has no odd partials (high-root power chord)', () => {
+    const E3 = 2 * E2;
+    const B3 = 1.5 * E3;
+    const chordSpec = spectrumWith([[E3, 1], [B3, 0.5], [2 * E3, 0.6], [2 * B3, 0.3]]); // E3 + B3 repeat at E2
+    expect(fifthStrength(chordSpec, SR, FFT, 4, E2)).toBeCloseTo(0.5, 6);
+    const loneSpec = spectrumWith([[E2, 0.3], [E3, 1], [3 * E2, 0.6], [4 * E2, 0.4], [5 * E2, 0.3], [7 * E2, 0.15]]);
+    expect(fifthStrength(loneSpec, SR, FFT, 4, E2)).toBe(0); // odd partials → root = E2, nothing at 1.5 × E2
+  });
+
   it('is 0 when the periodicity is not the root pitch class', () => {
     const s = spectrumWith([[E2, 0.5], [B2, 0.4]]);
     expect(fifthStrength(s, SR, FFT, 9, E2 / 2)).toBe(0);
+  });
+});
+
+describe('verifyPower', () => {
+  const chroma = (vals: Partial<Record<number, number>>): number[] => Array.from({ length: 12 }, (_, pc) => vals[pc] ?? 0);
+  const fifth = spectrumWith([[82.41, 0.5], [123.47, 0.4], [164.81, 1]]);
+
+  it('tolerates the ninth (3rd harmonic of the fifth string) but reports other strong tones as extra', () => {
+    expect(verifyPower(chroma({ 4: 1, 11: 0.8, 6: 0.6 }), fifth, SR, FFT, [4, 11], () => 41.2).ok).toBe(true);
+    expect(verifyPower(chroma({ 4: 1, 11: 0.8, 8: 0.6 }), fifth, SR, FFT, [4, 11], () => 41.2)).toEqual({ ok: false, heard: [4, 11], missing: [], extra: [8] });
+  });
+
+  it('reports the fifth missing when it is not really played, and only asks for the period when the chroma passes', () => {
+    expect(verifyPower(chroma({ 4: 1, 11: 0.8 }), fifth, SR, FFT, [4, 11], () => null)).toEqual({ ok: false, heard: [4], missing: [11], extra: [] });
+    let asked = false;
+    verifyPower(chroma({ 4: 1 }), fifth, SR, FFT, [4, 11], () => ((asked = true), 41.2));
+    expect(asked).toBe(false);
   });
 });

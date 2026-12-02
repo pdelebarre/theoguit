@@ -13,7 +13,8 @@ import {
 } from '../../src/mic/detector';
 import { chordNotes, OPEN_CHORDS, parseNote, pitchClass, type ChordQuality, type PitchClass } from '../../src/theory';
 import { buildFrame } from '../../src/mic/frame';
-import { framesOf, resample } from './frames';
+import { framesOf, mix, resample, shift } from './frames';
+import type { Wav } from './wav';
 import { fixture } from './wav';
 
 const CALIB = { noiseRms: 0.001 };
@@ -77,6 +78,19 @@ describe('chord targets', () => {
     }
   });
 
+  it.each([-30, 30])('chords stay correct when the guitar is %i cents out of tune', (cents) => {
+    for (const [name, target] of [
+      ['C', chord('C', 'maj')],
+      ['G', chord('G', 'maj')],
+      ['Am', chord('A', 'min')],
+      ['E', chord('E', 'maj')],
+    ] as const) {
+      expect(last(run(target, framesOf(shift(fixture(`chord-${name}`), cents / 100)))).state, name).toBe('correct');
+    }
+    expect(last(run(power('A'), framesOf(shift(fixture('power-A5'), cents / 100)))).state).toBe('correct');
+    expect(last(run(power('E'), framesOf(shift(fixture('power-E5'), cents / 100)))).state).toBe('correct');
+  });
+
   it('C fixture with target E major is close, with G# missing', () => {
     const states = run(chord('E', 'maj'), framesOf(fixture('chord-C')));
     expect(everCorrect(states)).toBe(false);
@@ -132,7 +146,7 @@ describe('power chord targets', () => {
 
   it('a lone string gives close with the fifth missing', () => {
     const s = last(run(power('E'), framesOf(fixture('note-E2'))));
-    expect(s).toEqual({ state: 'close', heard: [pc('E')], missing: [pc('B')] });
+    expect(s).toMatchObject({ state: 'close', heard: [pc('E')], missing: [pc('B')] });
   });
 
   it('A5 fixture is not correct for E5 and vice versa', () => {
@@ -204,6 +218,11 @@ describe('device capture rates (frames built from 48 kHz and 44.1 kHz input)', (
       expect(everCorrect(run(chord('E', 'maj'), at('chord-C')))).toBe(false);
     });
 
+    it.each(['E2', 'A2', 'G3', 'B3', 'C4', 'E4'])('a lone %s string is never a power chord', (name) => {
+      const frames = at(`note-${name}`);
+      for (const target of POWER_TARGETS) expect(everCorrect(run(target, frames)), JSON.stringify(target)).toBe(false);
+    });
+
     it.each(['silence', 'noise'])('%s is never correct for any target', (name) => {
       const frames = at(name, 5000);
       for (const target of ALL_TARGETS) expect(everCorrect(run(target, frames)), JSON.stringify(target)).toBe(false);
@@ -246,7 +265,7 @@ describe('state machine (synthetic frames)', () => {
     const states = run(note('A'), frames);
     const t = states.findIndex((s) => s.state === 'timeout');
     expect(frames[t]!.time).toBe(TIMEOUT_MS);
-    expect(states[t - 1]).toEqual({ state: 'close', heard: [pc('A#')], missing: [pc('A')] });
+    expect(states[t - 1]).toEqual({ state: 'close', heard: [], missing: [pc('A')], extra: [pc('A#')] });
     expect(everCorrect(states)).toBe(false);
   });
 
@@ -255,5 +274,92 @@ describe('state machine (synthetic frames)', () => {
     const states = run(note('A'), seq([WRONG, 32], [A, 20]));
     for (const s of states) if (s.state === 'close') expect(s.missing).toEqual([pc('A')]);
     expect(last(states).state).toBe('correct');
+  });
+});
+
+describe('power chords with roots E2..G3 (G8 play-power range)', () => {
+  const ROOTS = Array.from({ length: 16 }, (_, i) => 40 + i); // E2..G3
+  const hz = (m: number, cents = 0): number => 440 * 2 ** ((m - 69 + cents / 100) / 12);
+  const name = (m: number): string => `${['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][m % 12]}${Math.floor(m / 12) - 1}`;
+  const powerAt = (m: number): MicTarget => ({ kind: 'power', pcs: [m % 12, (m + 7) % 12] });
+
+  /** Plucked string: guitar-like harmonic amplitudes (weak fundamental), exponential decay, 1.5 s. */
+  const GUITAR = [0.3, 1, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1, 0.08, 0.06];
+  function pluck(f0: number, rate: number, delayMs = 0): Float32Array {
+    const n = Math.round(rate * 1.5);
+    const d = Math.round((delayMs / 1000) * rate);
+    const out = new Float32Array(n);
+    for (let i = d; i < n; i++) {
+      const t = (i - d) / rate;
+      let s = 0;
+      GUITAR.forEach((a, h) => {
+        if (f0 * (h + 1) < rate / 2) s += a * Math.sin(2 * Math.PI * f0 * (h + 1) * t + h);
+      });
+      out[i] = 0.08 * s * Math.exp(-t / 1.2);
+    }
+    return out;
+  }
+  const synth = (rate: number, ...voices: Float32Array[]): Wav => ({
+    sampleRate: rate,
+    samples: voices.reduce((acc, v) => acc.map((x, i) => x + v[i]!)),
+  });
+
+  // Realistic voices: the nearest single-note fixture pitch-shifted like the app's sampler.
+  const NOTE_FIXTURES: [string, number][] = [['E2', 40], ['A2', 45], ['G3', 55], ['B3', 59], ['C4', 60], ['E4', 64]];
+  const sampled = (m: number): Wav => {
+    const [n, base] = NOTE_FIXTURES.reduce((a, x) => (Math.abs(x[1] - m) < Math.abs(a[1] - m) ? x : a));
+    return shift(fixture(`note-${n}`), m - base);
+  };
+
+  describe.each([16000, 44100, 48000])('%i Hz synthetic strings', (rate) => {
+    it.each(ROOTS.map((m) => [name(m), m]))('%s power chord (root + fifth) is correct', (_, m) => {
+      const frames = framesOf(synth(rate, pluck(hz(m), rate), pluck(hz(m + 7), rate, 25)));
+      expect(last(run(powerAt(m), frames)).state).toBe('correct');
+    });
+
+    it.each(ROOTS.map((m) => [name(m), m]))('a lone %s string is never correct for any power target', (_, m) => {
+      const frames = framesOf(synth(rate, pluck(hz(m), rate)));
+      for (const target of POWER_TARGETS) expect(everCorrect(run(target, frames)), JSON.stringify(target)).toBe(false);
+    });
+  });
+
+  it.each([-30, 30])('D#3 and E2 boundaries hold when detuned by %i cents', (cents) => {
+    const rate = 16000;
+    for (const m of [51, 40]) {
+      const chordFrames = framesOf(synth(rate, pluck(hz(m, cents), rate), pluck(hz(m + 7, cents), rate, 25)));
+      expect(last(run(powerAt(m), chordFrames)).state, name(m)).toBe('correct');
+      const loneFrames = framesOf(synth(rate, pluck(hz(m, cents), rate)));
+      for (const target of POWER_TARGETS) expect(everCorrect(run(target, loneFrames)), `${name(m)} ${JSON.stringify(target)}`).toBe(false);
+    }
+  });
+
+  it.each(ROOTS.map((m) => [name(m), m]))('sample-based %s power chord is correct; the lone sampled root is not', (_, m) => {
+    const chordFrames = framesOf(mix([[sampled(m), 0], [sampled(m + 7), 25]]));
+    expect(last(run(powerAt(m), chordFrames)).state).toBe('correct');
+    const loneFrames = framesOf(sampled(m));
+    for (const target of POWER_TARGETS) expect(everCorrect(run(target, loneFrames)), JSON.stringify(target)).toBe(false);
+  });
+});
+
+describe('close feedback', () => {
+  const FIXTURES = ['note-E2', 'note-A2', 'note-G3', 'note-B3', 'note-C4', 'note-E4', 'chord-C', 'chord-G', 'chord-Am', 'chord-E', 'chord-E-noise', 'power-A5', 'power-E5', 'silence', 'noise'];
+
+  it('never reports close with nothing missing and nothing extra (every fixture × every target)', () => {
+    for (const name of FIXTURES) {
+      const frames = framesOf(fixture(name));
+      for (const target of ALL_TARGETS) {
+        for (const s of run(target, frames)) {
+          if (s.state === 'close') expect(s.missing.length + s.extra.length, `${name} ${JSON.stringify(target)}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('reports extra tones when every chord tone is there but another one leaks', () => {
+    const s = last(run({ kind: 'power', pcs: [pc('C'), pc('G')] }, framesOf(fixture('chord-C'))));
+    expect(s.state).toBe('close');
+    if (s.state !== 'close') return;
+    expect(s.missing).toEqual([]);
+    expect(s.extra).toContain(pc('E'));
   });
 });

@@ -36,3 +36,29 @@ export function resample(wav: Wav, rate: number): Wav {
   }
   return { sampleRate: rate, samples: out };
 }
+
+/** Pitch-shifts by resampling (like the app's sampler: playbackRate = 2^(semitones/12)), same length. */
+export function shift(wav: Wav, semitones: number): Wav {
+  const step = 2 ** (semitones / 12);
+  const src = wav.samples;
+  const out = new Float32Array(src.length);
+  for (let i = 0; i < out.length; i++) {
+    const p = i * step;
+    const k = Math.floor(p);
+    if (k + 1 >= src.length) break;
+    out[i] = src[k]! + (src[k + 1]! - src[k]!) * (p - k);
+  }
+  return { sampleRate: wav.sampleRate, samples: out };
+}
+
+/** Mixes WAVs of one rate, each delayed by its offset in ms, normalized to -6 dBFS peak. */
+export function mix(parts: [Wav, number][]): Wav {
+  const sampleRate = parts[0]![0].sampleRate;
+  const out = new Float32Array(parts[0]![0].samples.length);
+  for (const [w, ms] of parts) {
+    const d = Math.round((ms / 1000) * sampleRate);
+    for (let i = d; i < out.length; i++) out[i]! += w.samples[i - d] ?? 0;
+  }
+  const peak = out.reduce((p, s) => Math.max(p, Math.abs(s)), 0) || 1;
+  return { sampleRate, samples: out.map((s) => (s / peak) * 0.5) };
+}
