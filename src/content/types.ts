@@ -49,3 +49,9 @@ export interface Template { id: string; skillId: string; generate(rng: Rng): Exe
 export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[] }
 
 export interface Unit { id: string; track: 'theory' | 'guitar'; level: 1 | 2; titleKey: string; lessons: Lesson[]; softPrereq?: string[] }
+
+/** What a mic "play it" exercise listens for (pitch classes, C = 0). */
+export type MicTarget =
+  | { kind: 'note'; pc: PitchClass }
+  | { kind: 'chord'; pcs: PitchClass[] }
+  | { kind: 'power'; pcs: [PitchClass, PitchClass] };
