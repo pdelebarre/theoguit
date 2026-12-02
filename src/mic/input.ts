@@ -28,39 +28,62 @@ function errorCode(e: unknown): MicError {
   return 'unknown';
 }
 
+const RESUME_TIMEOUT_MS = 3000;
+const MAX_FFT = 32768;
+
 export async function openMic(): Promise<MicInput> {
   const media = typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
   if (!media?.getUserMedia) throw new MicOpenError('unavailable');
+  // iOS: create and resume the context synchronously, inside the user gesture, before any await.
+  let ctx: AudioContext;
+  let resumed: Promise<void>;
+  try {
+    ctx = new AudioContext();
+    resumed = Promise.resolve(ctx.resume?.());
+    resumed.catch(() => undefined);
+  } catch {
+    throw new MicOpenError('unknown');
+  }
+  const closeCtx = () => void Promise.resolve(ctx.close()).catch(() => undefined);
   let stream: MediaStream;
   try {
     stream = await media.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) {
+    closeCtx();
     throw new MicOpenError(errorCode(e));
   }
   const release = () => stream.getTracks().forEach((t) => t.stop());
-  let ctx: AudioContext;
   let analyser: AnalyserNode;
   try {
-    ctx = new AudioContext();
-    await ctx.resume?.();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new Error('resume timeout')), RESUME_TIMEOUT_MS);
+    });
+    try {
+      await Promise.race([resumed, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
     analyser = ctx.createAnalyser();
-    analyser.fftSize = RING; // used only as a ring buffer of the latest 16384 samples
+    // Only a ring buffer of the latest samples; at least what buildFrame needs at this rate.
+    analyser.fftSize = Math.min(MAX_FFT, Math.max(RING, 2 ** Math.ceil(Math.log2(inputLengthFor(ctx.sampleRate)))));
     ctx.createMediaStreamSource(stream).connect(analyser);
   } catch {
     release();
+    closeCtx();
     throw new MicOpenError('unknown');
   }
 
-  const buf = new Float32Array(RING);
+  const size = Math.max(RING, 2 ** Math.ceil(Math.log2(inputLengthFor(ctx.sampleRate))));
+  const buf = new Float32Array(Math.min(MAX_FFT, size));
   const subs = new Set<(f: Frame) => void>();
-  let timer: ReturnType<typeof setInterval> | null = null;
   const poll = () => {
     analyser.getFloatTimeDomainData(buf);
-    const n = Math.min(RING, inputLengthFor(ctx.sampleRate));
-    const f = buildFrame(buf.subarray(RING - n), ctx.sampleRate, performance.now());
+    const n = Math.min(buf.length, inputLengthFor(ctx.sampleRate));
+    const f = buildFrame(buf.subarray(buf.length - n), ctx.sampleRate, performance.now());
     for (const cb of [...subs]) cb(f);
   };
-  timer = setInterval(poll, POLL_MS);
+  let timer: ReturnType<typeof setInterval> | null = setInterval(poll, POLL_MS);
 
   return {
     frames(cb) {
@@ -72,7 +95,7 @@ export async function openMic(): Promise<MicInput> {
       timer = null;
       subs.clear();
       release();
-      void ctx.close().catch(() => undefined);
+      closeCtx();
     },
   };
 }

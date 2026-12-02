@@ -42,7 +42,8 @@ describe('TunerScreen', () => {
     const v = Number(screen.getByRole('meter').getAttribute('aria-valuenow'));
     expect(v).toBeGreaterThanOrEqual(28);
     expect(v).toBeLessThanOrEqual(32);
-    expect(screen.getByText(/loosen/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/loosen/);
+    expect(screen.getByRole('status')).not.toHaveTextContent(/cents/);
     expect(screen.queryByText(/In tune/)).toBeNull();
   });
 

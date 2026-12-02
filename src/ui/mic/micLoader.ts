@@ -9,3 +9,14 @@ export function errorKey(e: unknown): string {
   const code = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : 'unknown';
   return `mic.errors.${code === 'denied' || code === 'unavailable' ? code : 'unknown'}`;
 }
+
+/** Only in-app paths: no protocol-relative URLs, backslashes or control characters. */
+// eslint-disable-next-line no-control-regex
+export const safeReturn = (r: string | null): string => (r && /^\/(?![/\\])[^\\\u0000-\u001f]*$/.test(r) ? r : '/settings');
+
+/** Calls `onHidden` when the page goes to the background (the mic must not keep listening). */
+export function onPageHidden(onHidden: () => void): () => void {
+  const h = () => { if (document.visibilityState === 'hidden') onHidden(); };
+  document.addEventListener('visibilitychange', h);
+  return () => document.removeEventListener('visibilitychange', h);
+}

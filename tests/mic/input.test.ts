@@ -11,6 +11,9 @@ afterEach(() => {
 });
 
 describe('openMic', () => {
+  beforeEach(() => {
+    vi.stubGlobal('AudioContext', class { sampleRate = 48000; resume = () => Promise.resolve(); close = vi.fn().mockResolvedValue(undefined); });
+  });
   it('maps NotAllowedError to denied', async () => {
     setMedia({ getUserMedia: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')) });
     await expect(openMic()).rejects.toMatchObject({ name: 'MicOpenError', code: 'denied' });
@@ -23,6 +26,50 @@ describe('openMic', () => {
     await expect(openMic()).rejects.toMatchObject({ code: 'unavailable' });
     setMedia({ getUserMedia: vi.fn().mockRejectedValue(new Error('boom')) });
     await expect(openMic()).rejects.toMatchObject({ code: 'unknown' });
+  });
+
+  it('closes the already-created audio context when getUserMedia fails', async () => {
+    const close = vi.fn().mockResolvedValue(undefined);
+    const resume = vi.fn().mockResolvedValue(undefined);
+    let order = '';
+    class Ctx { sampleRate = 48000; constructor() { order += 'ctx,'; } resume = () => { order += 'resume,'; return resume(); }; close = close; }
+    vi.stubGlobal('AudioContext', Ctx);
+    setMedia({ getUserMedia: vi.fn().mockImplementation(() => { order += 'gum'; return Promise.reject(new DOMException('no', 'NotAllowedError')); }) });
+    await expect(openMic()).rejects.toMatchObject({ code: 'denied' });
+    expect(order).toBe('ctx,resume,gum'); // created and resumed synchronously, before getUserMedia
+    expect(close).toHaveBeenCalled();
+  });
+
+  it('gives up with unknown when the context never resumes, releasing everything', async () => {
+    vi.useFakeTimers();
+    const track = { stop: vi.fn() };
+    const close = vi.fn().mockResolvedValue(undefined);
+    class Ctx { sampleRate = 48000; resume = () => new Promise<void>(() => undefined); close = close; }
+    vi.stubGlobal('AudioContext', Ctx);
+    setMedia({ getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) });
+    const p = openMic();
+    const assertion = expect(p).rejects.toMatchObject({ code: 'unknown' });
+    await vi.advanceTimersByTimeAsync(3100);
+    await assertion;
+    expect(track.stop).toHaveBeenCalled();
+    expect(close).toHaveBeenCalled();
+  });
+
+  it('sizes the analyser ring to the next power of two when the rate needs more than 16384 samples', async () => {
+    vi.useFakeTimers();
+    const an = { fftSize: 0, getFloatTimeDomainData: vi.fn() };
+    class Ctx {
+      sampleRate = 96000;
+      resume = () => Promise.resolve();
+      close = vi.fn().mockResolvedValue(undefined);
+      createMediaStreamSource() { return { connect: vi.fn() }; }
+      createAnalyser() { return an; }
+    }
+    vi.stubGlobal('AudioContext', Ctx);
+    setMedia({ getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) });
+    const mic = await openMic();
+    expect(an.fftSize).toBe(32768);
+    mic.stop();
   });
 
   describe('with a fake audio graph', () => {

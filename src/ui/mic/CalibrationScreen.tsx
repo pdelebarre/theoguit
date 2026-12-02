@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { MicTarget } from '../../content/types';
 import type { MicInput } from '../../mic/input';
 import { Button } from '../Button';
-import { type MicFactory, type MicModule, errorKey, loadMic } from './micLoader';
+import { type MicFactory, type MicModule, errorKey, loadMic, onPageHidden, safeReturn } from './micLoader';
 import './mic.css';
 
 const MEASURE_MS = 1000;
@@ -21,9 +21,6 @@ const median = (xs: number[]): number => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
-/** Only in-app paths: anything else (e.g. //host) falls back to /settings. */
-const safeReturn = (r: string | null): string => (r && r.startsWith('/') && !r.startsWith('//') ? r : '/settings');
-
 export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -41,15 +38,36 @@ export function CalibrationScreen({ micFactory }: { micFactory?: MicFactory } = 
     mic.current?.stop();
     mic.current = null;
   };
-  useEffect(() => release, []);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    void loadMic().catch(() => undefined); // preload so the tap does not wait for the chunk
+    const off = onPageHidden(() => {
+      release();
+      setPassed(false);
+      setTimedOut(false);
+      setStep((s) => (s === 'done' || s === 'error' ? s : 'intro'));
+    });
+    return () => {
+      alive.current = false;
+      off();
+      release();
+    };
+  }, []);
 
   const allow = async () => {
     setStep('opening');
     try {
       mod.current = await loadMic();
-      mic.current = await (micFactory ?? mod.current.openMic)();
+      const m = await (micFactory ?? mod.current.openMic)();
+      if (!alive.current) {
+        m.stop();
+        return;
+      }
+      mic.current = m;
       setStep('quiet');
     } catch (e) {
+      if (!alive.current) return;
       setError(errorKey(e));
       setStep('error');
     }

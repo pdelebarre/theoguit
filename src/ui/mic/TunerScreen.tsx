@@ -7,7 +7,7 @@ import { STANDARD_TUNING, fromMidi } from '../../theory';
 import type { StringNum } from '../../theory';
 import type { MicInput } from '../../mic/input';
 import { Button } from '../Button';
-import { type MicFactory, type MicModule, errorKey, loadMic } from './micLoader';
+import { type MicFactory, type MicModule, errorKey, loadMic, onPageHidden } from './micLoader';
 import './mic.css';
 
 const IN_TUNE_CENTS = 10;
@@ -37,8 +37,14 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
   };
   useEffect(() => {
     alive.current = true;
+    void loadMic().catch(() => undefined); // preload so the tap does not wait for the chunk
+    const off = onPageHidden(() => {
+      stop();
+      setPhase((p) => (p === 'on' ? 'idle' : p));
+    });
     return () => {
       alive.current = false;
+      off();
       stop();
     };
   }, []);
@@ -80,6 +86,7 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
   const cents = reading ? Math.max(-50, Math.min(50, Math.round(reading.cents))) : 0;
   const inTune = reading !== null && Math.abs(reading.cents) <= IN_TUNE_CENTS;
   const status = !reading ? t('mic.tuner.listening') : inTune ? `${t('mic.tuner.inTune')} ✓` : reading.cents < 0 ? t('mic.tuner.low') : t('mic.tuner.high');
+  const centsText = reading && !inTune ? t('mic.tuner.cents', { value: cents > 0 ? `+${cents}` : `${cents}` }) : '';
 
   return (
     <section className="tuner">
@@ -105,9 +112,9 @@ export function TunerScreen({ micFactory }: { micFactory?: MicFactory } = {}) {
             <span className="tuner__tick tuner__tick--l" aria-hidden="true">♭</span>
             <span className="tuner__tick tuner__tick--r" aria-hidden="true">♯</span>
           </div>
-          <p className="tuner__status" role="status" data-state={!reading ? 'idle' : inTune ? 'good' : 'off'}>
-            {status}
-            {reading && !inTune && <span className="tuner__cents"> · {t('mic.tuner.cents', { value: cents > 0 ? `+${cents}` : `${cents}` })}</span>}
+          <p className="tuner__status" data-state={!reading ? 'idle' : inTune ? 'good' : 'off'}>
+            <span role="status">{status}</span>
+            {centsText && <span className="tuner__cents"> · {centsText}</span>}
           </p>
           <Button variant="secondary" onClick={() => { stop(); setPhase('idle'); }}>{t('mic.tuner.stop')}</Button>
         </>
