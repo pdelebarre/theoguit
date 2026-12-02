@@ -24,6 +24,7 @@ function optionTexts(opts: Option[]): Text[] {
 
 function textsOf(ex: Exercise): Text[] {
   const ts: Text[] = [ex.prompt.text];
+  if (ex.type === 'play') ts.push(...textsOf(ex.fallback));
   if (ex.type === 'choice') ts.push(...optionTexts(ex.options));
   if (ex.type === 'order') ts.push(...optionTexts(ex.items));
   return ts;
@@ -53,7 +54,10 @@ export function validateContent(units: Unit[], templates: Record<string, Templat
       checkKey(`card.${l.id}`, `lesson ${l.id}`);
       const total = l.templates.reduce((n, t) => n + t.count, 0);
       if (total < 10 || total > 12) errors.push(`lesson ${l.id}: total ${total} exercises, expected 10-12`);
-      for (const { templateId } of l.templates) {
+      for (const { templateId, share } of l.micTemplates ?? []) {
+        if (!(share > 0 && share <= 1)) errors.push(`lesson ${l.id}: mic template ${templateId} share ${share} not in (0,1]`);
+      }
+      for (const { templateId } of [...l.templates, ...(l.micTemplates ?? [])]) {
         if (!templates[templateId]) {
           errors.push(`lesson ${l.id}: unknown template ${templateId}`);
           continue;

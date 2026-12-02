@@ -292,6 +292,15 @@
     "fret-count": {
       "prompt": "Which fret is marked?"
     },
+    "play-note": {
+      "prompt": "Play {{note}} on string {{string}}"
+    },
+    "play-chord": {
+      "prompt": "Play {{chord}}"
+    },
+    "play-power": {
+      "prompt": "Play {{chord}}"
+    },
     "note-on-string": {
       "prompt": "Tap {{note}} on string {{string}}."
     },

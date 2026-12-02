@@ -15,6 +15,8 @@ export const E2E = import.meta.env.VITE_E2E === '1';
 /** The correct answer for an exercise (test hook only). */
 export function correctAnswerFor(ex: Exercise): Answer {
   switch (ex.type) {
+    case 'play':
+      return correctAnswerFor(ex.fallback);
     case 'choice':
       return { type: 'choice', index: ex.correct };
     case 'fret-tap':

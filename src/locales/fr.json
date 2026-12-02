@@ -292,6 +292,15 @@
     "fret-count": {
       "prompt": "Quelle case est marquée ?"
     },
+    "play-note": {
+      "prompt": "Joue {{note}} sur la corde {{string}}"
+    },
+    "play-chord": {
+      "prompt": "Joue {{chord}}"
+    },
+    "play-power": {
+      "prompt": "Joue {{chord}}"
+    },
     "note-on-string": {
       "prompt": "Touche {{note}} sur la corde {{string}}."
     },

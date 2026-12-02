@@ -13,6 +13,8 @@ function samePosSet(a: FretPos[], b: FretPos[]): boolean {
 
 export function checkAnswer(ex: Exercise, a: Answer): CheckResult {
   switch (ex.type) {
+    case 'play':
+      return a.type === 'play' ? { correct: true } : checkAnswer(ex.fallback, a);
     case 'choice':
       return { correct: a.type === 'choice' && a.index === ex.correct };
     case 'fret-tap':

@@ -178,7 +178,7 @@ export function nameMarkedNote(strings: StringNum[], skillId: string, id: string
   };
 }
 
-const noteOnStringLow = noteOnString([6, 5], 'G2-1', 'note-on-string');
+export const noteOnStringLow = noteOnString([6, 5], 'G2-1', 'note-on-string');
 const nameMarkedNoteLow = nameMarkedNote([6, 5], 'G2-2', 'name-marked-note');
 
 // G3 ---------------------------------------------------------------------------------------------
@@ -200,7 +200,7 @@ function chordOptions(rng: Rng, name: ChordName): { options: Option[]; correct: 
   return buildOptions(rng, chordOpt(name), picks.map(chordOpt), 4);
 }
 
-const openChordName: Template = {
+export const openChordName: Template = {
   id: 'open-chord-name',
   skillId: 'G3-1',
   generate(rng) {

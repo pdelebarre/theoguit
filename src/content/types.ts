@@ -35,18 +35,23 @@ export type Exercise = { id: string; itemId: string; skillId: string; prompt: Pr
   | { type: 'fret-tap'; fretRange: [number, number]; strings?: StringNum[]; accept: FretPos[] }
   | { type: 'fret-build'; fretRange: [number, number]; strings?: StringNum[]; target: { pitchClasses: PitchClass[]; exactPositions?: FretPos[] } }
   | { type: 'order'; items: Option[]; correctOrder: number[] }
+  | { type: 'play'; target: MicTarget; fallback: Exercise }
 );
 
 export type Answer =
   | { type: 'choice'; index: number }
   | { type: 'fret-tap'; pos: FretPos }
   | { type: 'fret-build'; positions: FretPos[] }
-  | { type: 'order'; order: number[] };
+  | { type: 'order'; order: number[] }
+  | { type: 'play'; result: 'correct' | 'override' };
 
 export interface Template { id: string; skillId: string; generate(rng: Rng): Exercise }
 
 /** skillId = lesson id */
-export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[] }
+export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[];
+  /** Mic mode: `share` of the lesson's exercises are replaced by this play template. */
+  micTemplates?: { templateId: string; share: number }[];
+}
 
 export interface Unit { id: string; track: 'theory' | 'guitar'; level: 1 | 2; titleKey: string; lessons: Lesson[]; softPrereq?: string[] }
 

@@ -69,13 +69,24 @@ function spreadItems(list: Exercise[]): Exercise[] {
   return out;
 }
 
-export function buildLessonExercises(lesson: Lesson, rng: Rng): Exercise[] {
+export function buildLessonExercises(lesson: Lesson, rng: Rng, opts: { mic?: boolean } = {}): Exercise[] {
   const all: Exercise[] = [];
   for (const { templateId, count } of lesson.templates) {
     const t = getTemplate(templateId);
     for (let i = 0; i < count; i++) all.push({ ...t.generate(rng), skillId: lesson.id });
   }
-  return uniqueIds(spreadItems(rng.shuffle(all)));
+  const list = spreadItems(rng.shuffle(all));
+  if (opts.mic) {
+    for (const { templateId, share } of lesson.micTemplates ?? []) {
+      const t = getTemplate(templateId);
+      const n = Math.min(list.length, Math.round(share * all.length));
+      for (const i of rng.shuffle(list.map((_, k) => k)).filter((k) => list[k]!.type !== 'play').slice(0, n)) {
+        const ex = t.generate(rng);
+        if (ex.type === 'play') list[i] = { ...ex, skillId: lesson.id, fallback: { ...ex.fallback, skillId: lesson.id } };
+      }
+    }
+  }
+  return uniqueIds(list);
 }
 
 export function buildReviewExercises(

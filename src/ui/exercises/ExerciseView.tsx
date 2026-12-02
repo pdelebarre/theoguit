@@ -29,6 +29,8 @@ function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: 
       return <FretBuildExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
     case 'order':
       return <OrderExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
+    case 'play':
+      return <Body exercise={exercise.fallback} onChange={onChange} revealed={revealed} />;
   }
 }
 
@@ -48,9 +50,11 @@ function Inner({ exercise, onSubmit, feedback, onContinue }: ExerciseViewProps) 
       delete window.__theoguitSubmit;
     };
   }, []);
+  // Until the mic UI lands, a play exercise is shown as its tap fallback.
+  const shown = exercise.type === 'play' ? exercise.fallback : exercise;
   return (
     <section className="exercise">
-      <PromptView prompt={exercise.prompt} hideMedia={!!inlinePromptBoard(exercise)} />
+      <PromptView prompt={shown.prompt} hideMedia={!!inlinePromptBoard(shown)} />
       <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />
       {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} />}
       {feedback ? (
