@@ -10,6 +10,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
   if (origin && allowedOrigins.includes(origin)) {
@@ -18,8 +19,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
   return headers;
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
-  const cors = corsHeaders(req.headers.get('Origin'));
+async function handle(req: Request, cors: Record<string, string>): Promise<Response> {
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: cors });
@@ -48,7 +48,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
   });
   const { error: delError } = await admin.auth.admin.deleteUser(data.user.id);
   if (delError) {
+    console.error('deleteUser failed:', delError.message);
     return new Response(null, { status: 500, headers: cors });
   }
   return new Response(null, { status: 204, headers: cors });
+}
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  const cors = corsHeaders(req.headers.get('Origin'));
+  try {
+    return await handle(req, cors);
+  } catch (e) {
+    console.error('delete-account failed:', e instanceof Error ? e.message : 'unknown');
+    return new Response(null, { status: 500, headers: cors });
+  }
 });
