@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { hintFor } from '../../content/help';
 import type { Answer, Exercise } from '../../content/types';
+import { useText } from '../../i18n';
 import { appStore, useAppStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { E2E, correctAnswerFor } from '../e2eHook';
@@ -8,6 +10,7 @@ import { PlayExercise } from '../mic/PlayExercise';
 import { useMicSession } from '../mic/micSession';
 import { ChoiceExercise } from './ChoiceExercise';
 import { FeedbackPanel, type Feedback } from './FeedbackPanel';
+import { HintButton } from './HintButton';
 import { FretBuildExercise } from './FretBuildExercise';
 import { FretTapExercise } from './FretTapExercise';
 import { OrderExercise } from './OrderExercise';
@@ -22,6 +25,12 @@ export interface ExerciseViewProps {
   onContinue: () => void;
   /** With feedback: the answer that was given (a 'play' answer keeps the mic view instead of revealing the fallback). */
   answered?: Answer;
+  /** Show the 💡 Hint button (lessons, review, test-out; not placement). */
+  showHint?: boolean;
+  /** Called once when the hint is revealed (the lesson counts the exercise as not first-try). */
+  onHint?: () => void;
+  /** Wrong-answer feedback offers "Review the lesson card" (lessons with a card). */
+  onReviewCard?: () => void;
 }
 
 function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: (a: Answer | null) => void; revealed: boolean }) {
@@ -39,8 +48,11 @@ function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: 
   }
 }
 
-function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseViewProps) {
+function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, onHint, onReviewCard }: ExerciseViewProps) {
   const { t } = useTranslation();
+  const text = useText();
+  const [hintUsed, setHintUsed] = useState(false);
+  const hint = showHint ? hintFor(exercise) : null;
   const session = useMicSession();
   const micMode = useAppStore((s) => s.micMode);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -100,8 +112,22 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered }: ExerciseV
   return (
     <section className="exercise">
       <PromptView prompt={shown.prompt} hideMedia={!!inlinePromptBoard(shown)} />
+      {hint && !feedback && (
+        <HintButton
+          used={hintUsed}
+          onClick={() => {
+            setHintUsed(true);
+            onHint?.();
+          }}
+        />
+      )}
+      {hint && hintUsed && (
+        <div className="hint" role="status" aria-live="polite">
+          <p className="hint__text"><span aria-hidden="true">💡 </span>{text(hint)}</p>
+        </div>
+      )}
       {body}
-      {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} />}
+      {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} exercise={exercise} answer={answered} {...(onReviewCard ? { onReviewCard } : {})} />}
       {feedback ? (
         <Button size="lg" onClick={onContinue}>{t('lesson.continue')}</Button>
       ) : (

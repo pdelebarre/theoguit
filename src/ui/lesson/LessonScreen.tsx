@@ -10,6 +10,7 @@ import { XP_MIC_BONUS } from '../../game/xp';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { CardDialog } from './CardDialog';
 import { ExerciseView } from '../exercises/ExerciseView';
 import type { Feedback } from '../exercises/FeedbackPanel';
 import { Mascot, type MascotMood } from '../Mascot';
@@ -49,6 +50,7 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = f
   const [state, dispatch] = useReducer(runnerReducer, exercises, initRunner);
   const [showCard, setShowCard] = useState(!!cardKey);
   const [confirming, setConfirming] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [shown, setShown] = useState<{ exercise: Exercise; feedback: Feedback; answer: Answer; key: string } | null>(null);
   const [solved, setSolved] = useState<ReadonlySet<string>>(new Set());
   const unlocked = useRef(false);
@@ -152,11 +154,15 @@ function LessonBody({ lessonId, exercises, mode, unitId, cardKey, micCapable = f
             feedback={shown?.feedback}
             answered={shown?.answer}
             onContinue={next}
+            showHint
+            onHint={() => dispatch({ type: 'hint' })}
+            {...(cardKey && mode === 'lesson' ? { onReviewCard: () => setReviewing(true) } : {})}
           />
         </>
       ) : (
         <Button size="lg" onClick={finish}>{t('lesson.continue')}</Button>
       )}
+      {reviewing && cardKey && <CardDialog cardKey={cardKey} onClose={() => setReviewing(false)} />}
       {confirming && (
         <ConfirmDialog
           title={t('lesson.quitTitle')}

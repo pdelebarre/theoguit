@@ -60,9 +60,9 @@ export interface Template {
   skillId: string;
   generate(rng: Rng): Exercise;
   /** Nudge toward the answer without revealing it. */
-  hint?(ex: Exercise): Text;
+  hint(ex: Exercise): Text;
   /** Line 1 states/derives the answer; optional line 2 comments on the learner's answer. */
-  explain?(ex: Exercise, answer?: Answer): Text[];
+  explain(ex: Exercise, answer?: Answer): Text[];
 }
 
 /** skillId = lesson id */

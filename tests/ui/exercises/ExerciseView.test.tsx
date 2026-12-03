@@ -162,12 +162,28 @@ describe('feedback panel', () => {
     expect(screen.getByRole('status').textContent).toBe(first);
   });
 
-  it('wrong: shows explanation text', () => {
-    render(
-      <ExerciseView exercise={choice} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false, explanation: { key: 'interval.P5' } }} />,
-    );
-    expect(screen.getByRole('status')).toHaveAttribute('data-correct', 'false');
-    expect(screen.getAllByText('perfect 5th').length).toBeGreaterThan(1);
+  it('wrong: shows the Why lines, including the correct answer', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} answered={{ type: 'choice', index: ex.type === 'choice' && ex.correct === 0 ? 1 : 0 }} />);
+    const fb = document.querySelector('.feedback') as HTMLElement;
+    expect(fb).toHaveAttribute('data-correct', 'false');
+    expect(fb).toHaveTextContent('Why:');
+    expect(fb.querySelectorAll('.feedback__why p').length).toBeGreaterThan(1);
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+  });
+
+  it('correct: no Why lines', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: true }} />);
+    expect(screen.queryByText('Why:')).toBeNull();
+  });
+
+  it('wrong with onReviewCard: shows the review button', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    const onReviewCard = vi.fn();
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} onReviewCard={onReviewCard} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Review the lesson card' }));
+    expect(onReviewCard).toHaveBeenCalled();
   });
 });
 

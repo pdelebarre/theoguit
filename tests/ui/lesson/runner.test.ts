@@ -31,6 +31,8 @@ function fixtureTemplate(id: string, skillId: string, n: number): Template {
   return {
     id,
     skillId,
+    hint: () => ({ key: 'h' }),
+    explain: () => [],
     generate: (rng) => {
       const k = rng.int(0, n - 1);
       return { ...mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId), templateId: id };
@@ -40,6 +42,27 @@ function fixtureTemplate(id: string, skillId: string, n: number): Template {
 
 afterEach(() => {
   for (const k of Object.keys(TEMPLATES)) delete TEMPLATES[k];
+});
+
+describe('runnerReducer hint', () => {
+  const start = (): RunnerState => ({ queue: [mk('a'), mk('b')], index: 0, results: new Map(), done: false });
+  it('marks the current exercise as not first-try, without advancing', () => {
+    const s = runnerReducer(start(), { type: 'hint' });
+    expect(s.index).toBe(0);
+    expect(s.results.get('a')).toEqual({ itemId: 'a', firstTry: false });
+  });
+  it('a later correct answer keeps firstTry false', () => {
+    let s = runnerReducer(start(), { type: 'hint' });
+    s = runnerReducer(s, { type: 'answer', correct: true });
+    expect(s.results.get('a')!.firstTry).toBe(false);
+    expect(s.index).toBe(1);
+  });
+  it('hint on a later exercise leaves earlier results alone', () => {
+    let s = runnerReducer(start(), { type: 'answer', correct: true });
+    s = runnerReducer(s, { type: 'hint' });
+    expect(s.results.get('a')?.firstTry).toBe(true);
+    expect(s.results.get('b')?.firstTry).toBe(false);
+  });
 });
 
 describe('runnerReducer', () => {

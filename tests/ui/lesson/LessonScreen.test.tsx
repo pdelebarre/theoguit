@@ -11,6 +11,8 @@ import type { Exercise } from '../../../src/content/types';
 import type { DetectState } from '../../../src/mic/detector';
 import { MicOpenError } from '../../../src/mic/input';
 import type { MicLib } from '../../../src/ui/mic/micSession';
+import { getTemplate } from '../../../src/content/templates';
+import { createRng } from '../../../src/content/rng';
 import { createFakeMic, silentFrame, type FakeMic } from '../mic/fakeMic';
 
 const mk = (id: string): Exercise => ({
@@ -39,6 +41,21 @@ function setup(extra?: { cardKey?: string }) {
           <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[mk('a'), mk('b')]} {...extra} />} />
           <Route path="/done" element={<EndScreen />} />
           <Route path="/" element={<div>home</div>} />
+        </Routes>
+      </MemoryRouter>
+    </AudioProvider>,
+  );
+}
+
+const realExercise = (): Exercise => getTemplate('interval-name').generate(createRng(5));
+function setupReal(extra?: { cardKey?: string }) {
+  const ex = realExercise();
+  return render(
+    <AudioProvider engine={engine}>
+      <MemoryRouter initialEntries={['/lesson/L1']}>
+        <Routes>
+          <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[ex]} {...extra} />} />
+          <Route path="/done" element={<EndScreen />} />
         </Routes>
       </MemoryRouter>
     </AudioProvider>,
@@ -99,6 +116,67 @@ describe('LessonScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(engine.ensureStarted).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
+  });
+
+  it('hint then a correct answer: 5 XP for that exercise, no perfect bonus', async () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    const a = { ...getTemplate('interval-name').generate(createRng(5)), id: 'ra' };
+    const b = { ...getTemplate('interval-name').generate(createRng(6)), id: 'rb' };
+    render(
+      <AudioProvider engine={engine}>
+        <MemoryRouter initialEntries={['/lesson/L1']}>
+          <Routes>
+            <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[a, b]} />} />
+            <Route path="/done" element={<EndScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </AudioProvider>,
+    );
+    const solve = (ex: Exercise) => {
+      fireEvent.click(document.querySelectorAll('.option')[ex.type === 'choice' ? ex.correct : 0] as HTMLElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    };
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    solve(a);
+    solve(b);
+    expect(spy.mock.calls[0]![0].results.map((r) => r.firstTry)).toEqual([false, true]);
+    expect(screen.getByText(/15 XP/)).toBeInTheDocument();
+    expect(screen.queryByText(/perfect bonus/)).toBeNull();
+  });
+
+  it('wrong answer shows Why lines with the correct answer; retry shows the hint button again', () => {
+    setupReal();
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    const ex = realExercise();
+    const wrong = ex.type === 'choice' ? (ex.correct === 0 ? 1 : 0) : 0;
+    fireEvent.click(document.querySelectorAll('.option')[wrong] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('Why:')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: /Hint$/ })).toBeEnabled();
+  });
+
+  it('card dialog: opens from a wrong answer, closes with Escape and restores focus', () => {
+    setupReal({ cardKey: 'lesson.praise.0' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const ex = realExercise();
+    const wrong = ex.type === 'choice' ? (ex.correct === 0 ? 1 : 0) : 0;
+    fireEvent.click(document.querySelectorAll('.option')[wrong] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const btn = screen.getByRole('button', { name: 'Review the lesson card' });
+    btn.focus();
+    fireEvent.click(btn);
+    const dlg = screen.getByRole('dialog');
+    expect(dlg).toHaveAttribute('aria-modal', 'true');
+    expect(dlg).toHaveTextContent('Nice!');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(btn).toHaveFocus();
+    fireEvent.click(btn);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('close opens a confirm dialog; Keep going dismisses, Quit goes home', () => {

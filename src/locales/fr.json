@@ -78,7 +78,13 @@
     "keepGoing": "Continuer",
     "quit": "Quitter",
     "notFound": "Cette leçon est introuvable.",
-    "nothingToReview": "Rien à réviser"
+    "nothingToReview": "Rien à réviser",
+    "hint": "Indice",
+    "hintUsed": "Indice utilisé",
+    "why": "Pourquoi :",
+    "reviewCard": "Revoir la fiche de la leçon",
+    "cardTitle": "Fiche de la leçon",
+    "closeCard": "Fermer"
   },
   "end": {
     "title": "Leçon terminée !",

@@ -78,7 +78,13 @@
     "keepGoing": "Keep going",
     "quit": "Quit",
     "notFound": "We could not find this lesson.",
-    "nothingToReview": "Nothing to review"
+    "nothingToReview": "Nothing to review",
+    "hint": "Hint",
+    "hintUsed": "Hint used",
+    "why": "Why:",
+    "reviewCard": "Review the lesson card",
+    "cardTitle": "Lesson card",
+    "closeCard": "Close"
   },
   "end": {
     "title": "Lesson complete!",

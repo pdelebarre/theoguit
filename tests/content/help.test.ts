@@ -42,7 +42,7 @@ describe('hintFor / explainFor', () => {
   });
 
   it('returns null / [] for an unknown template or one without hooks', () => {
-    reg({ id: 'fx-bare', skillId: 's', generate: gen('fx-bare') });
+    reg({ id: 'fx-bare', skillId: 's', generate: gen('fx-bare') } as unknown as Template);
     expect(hintFor(choice('nope'))).toBeNull();
     expect(explainFor(choice('nope'))).toEqual([]);
     expect(hintFor(choice('fx-bare'))).toBeNull();
@@ -51,7 +51,7 @@ describe('hintFor / explainFor', () => {
 
   it('play: explanation delegates to the fallback unless answered with a play answer', () => {
     reg({ id: 'fx-fb', skillId: 's', generate: gen('fx-fb'), hint: () => ({ key: 'fb-h' }), explain: () => [{ key: 'fb-e' }] });
-    reg({ id: 'fx-play', skillId: 's', generate: gen('fx-play'), explain: () => [{ key: 'play-e' }] });
+    reg({ id: 'fx-play', skillId: 's', generate: gen('fx-play'), explain: () => [{ key: 'play-e' }] } as unknown as Template);
     const ex = play('fx-play', choice('fx-fb'));
     expect(explainFor(ex)).toEqual([{ key: 'fb-e' }]);
     expect(explainFor(ex, { type: 'choice', index: 0 } as Answer)).toEqual([{ key: 'fb-e' }]);
@@ -59,9 +59,9 @@ describe('hintFor / explainFor', () => {
   });
 
   it('play: hint is the play template own hint if defined, else the fallback hint', () => {
-    reg({ id: 'fx-fb2', skillId: 's', generate: gen('fx-fb2'), hint: () => ({ key: 'fb-h' }) });
-    reg({ id: 'fx-play2', skillId: 's', generate: gen('fx-play2') });
-    reg({ id: 'fx-play3', skillId: 's', generate: gen('fx-play3'), hint: () => ({ key: 'own-h' }) });
+    reg({ id: 'fx-fb2', skillId: 's', generate: gen('fx-fb2'), hint: () => ({ key: 'fb-h' }), explain: () => [] });
+    reg({ id: 'fx-play2', skillId: 's', generate: gen('fx-play2') } as unknown as Template);
+    reg({ id: 'fx-play3', skillId: 's', generate: gen('fx-play3'), hint: () => ({ key: 'own-h' }), explain: () => [] });
     expect(hintFor(play('fx-play2', choice('fx-fb2')))).toEqual({ key: 'fb-h' });
     expect(hintFor(play('fx-play3', choice('fx-fb2')))).toEqual({ key: 'own-h' });
   });
