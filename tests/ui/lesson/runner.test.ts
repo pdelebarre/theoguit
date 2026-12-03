@@ -19,7 +19,7 @@ import { selectReviewItems } from '../../../src/game/review';
 
 const mk = (id: string, itemId = id, skillId = 'L1'): Exercise => ({
   id,
-  itemId,
+  templateId: 't1', itemId,
   skillId,
   prompt: { text: { key: 'x' } },
   type: 'choice',
@@ -31,15 +31,38 @@ function fixtureTemplate(id: string, skillId: string, n: number): Template {
   return {
     id,
     skillId,
+    hint: () => ({ key: 'h' }),
+    explain: () => [],
     generate: (rng) => {
       const k = rng.int(0, n - 1);
-      return mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId);
+      return { ...mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId), templateId: id };
     },
   };
 }
 
 afterEach(() => {
   for (const k of Object.keys(TEMPLATES)) delete TEMPLATES[k];
+});
+
+describe('runnerReducer hint', () => {
+  const start = (): RunnerState => ({ queue: [mk('a'), mk('b')], index: 0, results: new Map(), done: false });
+  it('marks the current exercise as not first-try, without advancing', () => {
+    const s = runnerReducer(start(), { type: 'hint' });
+    expect(s.index).toBe(0);
+    expect(s.results.get('a')).toEqual({ itemId: 'a', firstTry: false });
+  });
+  it('a later correct answer keeps firstTry false', () => {
+    let s = runnerReducer(start(), { type: 'hint' });
+    s = runnerReducer(s, { type: 'answer', correct: true });
+    expect(s.results.get('a')!.firstTry).toBe(false);
+    expect(s.index).toBe(1);
+  });
+  it('hint on a later exercise leaves earlier results alone', () => {
+    let s = runnerReducer(start(), { type: 'answer', correct: true });
+    s = runnerReducer(s, { type: 'hint' });
+    expect(s.results.get('a')?.firstTry).toBe(true);
+    expect(s.results.get('b')?.firstTry).toBe(false);
+  });
 });
 
 describe('runnerReducer', () => {
@@ -176,5 +199,14 @@ describe('skill stamping (C1)', () => {
     const sk = store.getState().progress.skills['X-3']!;
     expect(sk.lastPracticed).toBe(today);
     expect(isDecayed(sk, today)).toBe(false);
+  });
+});
+
+describe('templateId through the runner', () => {
+  it('lesson and review exercises keep the generating template id', () => {
+    registerTemplates([fixtureTemplate('ta', 'L1', 5)]);
+    const lesson: Lesson = { id: 'L1', unitId: 'u', templates: [{ templateId: 'ta', count: 3 }] };
+    for (const e of buildLessonExercises(lesson, createRng(3))) expect(e.templateId).toBe('ta');
+    for (const e of buildReviewExercises([{ skillId: 'L1' }], createRng(3), () => lesson)) expect(e.templateId).toBe('ta');
   });
 });

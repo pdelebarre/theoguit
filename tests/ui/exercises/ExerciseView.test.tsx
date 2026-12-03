@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { initI18n, NoteContextProvider } from '../../../src/i18n';
+import i18n from 'i18next';
+import { initI18n, NoteContextProvider, renderText } from '../../../src/i18n';
 import { AudioProvider, createSilentEngine } from '../../../src/audio/engine';
 import { ExerciseView } from '../../../src/ui/exercises/ExerciseView';
-import type { Exercise } from '../../../src/content/types';
+import type { Answer, Exercise, Option, Text } from '../../../src/content/types';
 import { getTemplate } from '../../../src/content/templates';
 import { createRng } from '../../../src/content/rng';
 
@@ -11,7 +12,12 @@ beforeAll(async () => {
   await initI18n('en');
 });
 
-const base = { itemId: 'i', skillId: 's' };
+const textOf = (o: Option): Text => {
+  if (!('text' in o)) throw new Error('expected a text option');
+  return o.text;
+};
+
+const base = { templateId: 't', itemId: 'i', skillId: 's' };
 const T = (key: string) => ({ key });
 
 const choice: Exercise = {
@@ -88,6 +94,17 @@ describe('ExerciseView', () => {
     expect(screen.getByText('Missing: Sol')).toBeInTheDocument();
   });
 
+  it('wrong feedback shows the missing notes once: the Why lines carry them when present', () => {
+    const ex = getTemplate('scale-position').generate(createRng(2));
+    render(
+      <NoteContextProvider value={{ naming: 'letter', locale: 'en' }}>
+        <ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false, detail: { missing: [10] } }} answered={{ type: 'fret-build', positions: [] }} />
+      </NoteContextProvider>,
+    );
+    expect(screen.queryByText(/^Missing:/)).toBeNull();
+    expect(document.querySelectorAll('.feedback__why p').length).toBeGreaterThan(1);
+  });
+
   it('order: tap appends, tapping an answer item removes it, Check submits the order', () => {
     const onSubmit = vi.fn();
     render(<ExerciseView exercise={order} onSubmit={onSubmit} onContinue={vi.fn()} />);
@@ -162,12 +179,51 @@ describe('feedback panel', () => {
     expect(screen.getByRole('status').textContent).toBe(first);
   });
 
-  it('wrong: shows explanation text', () => {
-    render(
-      <ExerciseView exercise={choice} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false, explanation: { key: 'interval.P5' } }} />,
-    );
-    expect(screen.getByRole('status')).toHaveAttribute('data-correct', 'false');
-    expect(screen.getAllByText('perfect 5th').length).toBeGreaterThan(1);
+  it('wrong: shows the Why lines, including the correct answer', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} answered={{ type: 'choice', index: ex.type === 'choice' && ex.correct === 0 ? 1 : 0 }} />);
+    const fb = document.querySelector('.feedback') as HTMLElement;
+    expect(fb).toHaveAttribute('data-correct', 'false');
+    expect(fb).toHaveTextContent('Why:');
+    expect(fb.querySelectorAll('.feedback__why p').length).toBeGreaterThan(1);
+    const right = ex.type === 'choice' ? renderText(i18n.t.bind(i18n), textOf(ex.options[ex.correct]!), { naming: 'letter', locale: 'en' }) : '';
+    expect(right).not.toBe('');
+    expect(fb.querySelector('.feedback__why')).toHaveTextContent(right);
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+  });
+
+  it('play exercise: Why uses the play explanation for a mic answer and the fallback explanation otherwise', () => {
+    const ex = getTemplate('play-chord').generate(createRng(2));
+    if (ex.type !== 'play') throw new Error('expected play');
+    const lines = (answered: Answer) => {
+      const { unmount } = render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} answered={answered} />);
+      const n = document.querySelectorAll('.feedback__why p').length - 1;
+      const txt = document.querySelector('.feedback__why')!.textContent;
+      unmount();
+      return { n, txt };
+    };
+    const mic = lines({ type: 'play', result: 'correct' });
+    expect(mic.n).toBeGreaterThan(0);
+    expect(mic.txt).toBe(lines({ type: 'play', result: 'override' }).txt);
+    const wrongIdx = ex.fallback.type === 'choice' ? (ex.fallback.correct === 0 ? 1 : 0) : 0;
+    const tap = lines({ type: 'choice', index: wrongIdx });
+    expect(tap.n).toBeGreaterThan(0);
+    // The tap answer is wrong, so its Why comments on it (a "yours" line) beyond the mic one.
+    expect(tap.n).toBeGreaterThanOrEqual(mic.n);
+  });
+
+  it('correct: no Why lines', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: true }} />);
+    expect(screen.queryByText('Why:')).toBeNull();
+  });
+
+  it('wrong with onReviewCard: shows the review button', () => {
+    const ex = getTemplate('interval-name').generate(createRng(3));
+    const onReviewCard = vi.fn();
+    render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} onReviewCard={onReviewCard} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Review the lesson card' }));
+    expect(onReviewCard).toHaveBeenCalled();
   });
 });
 

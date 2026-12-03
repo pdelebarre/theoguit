@@ -1,20 +1,24 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { initI18n } from '../../../src/i18n';
+import i18n from 'i18next';
+import { initI18n, renderText } from '../../../src/i18n';
 import { appStore } from '../../../src/store/appStore';
 import { AudioProvider, createSilentEngine, type AudioEngine } from '../../../src/audio/engine';
 import { LessonScreen } from '../../../src/ui/lesson/LessonScreen';
 import { EndScreen } from '../../../src/ui/lesson/EndScreen';
 import { lessonSeed } from '../../../src/ui/lesson/seed';
-import type { Exercise } from '../../../src/content/types';
+import type { Exercise, Option, Text } from '../../../src/content/types';
 import type { DetectState } from '../../../src/mic/detector';
 import { MicOpenError } from '../../../src/mic/input';
 import type { MicLib } from '../../../src/ui/mic/micSession';
+import { getTemplate } from '../../../src/content/templates';
+import { createRng } from '../../../src/content/rng';
 import { createFakeMic, silentFrame, type FakeMic } from '../mic/fakeMic';
 
 const mk = (id: string): Exercise => ({
   id,
+  templateId: 't',
   itemId: `item-${id}`,
   skillId: 'L1',
   prompt: { text: { key: 'lesson.check' } },
@@ -22,6 +26,11 @@ const mk = (id: string): Exercise => ({
   options: [{ text: { key: 'lesson.play' } }, { text: { key: 'lesson.wrong' } }],
   correct: 0,
 });
+
+const textOf = (o: Option): Text => {
+  if (!('text' in o)) throw new Error('expected a text option');
+  return o.text;
+};
 
 function Where() {
   const loc = useLocation();
@@ -38,6 +47,21 @@ function setup(extra?: { cardKey?: string }) {
           <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[mk('a'), mk('b')]} {...extra} />} />
           <Route path="/done" element={<EndScreen />} />
           <Route path="/" element={<div>home</div>} />
+        </Routes>
+      </MemoryRouter>
+    </AudioProvider>,
+  );
+}
+
+const realExercise = (): Exercise => getTemplate('interval-name').generate(createRng(5));
+function setupReal(extra?: { cardKey?: string; mode?: 'lesson' | 'review' | 'testout' }) {
+  const ex = realExercise();
+  return render(
+    <AudioProvider engine={engine}>
+      <MemoryRouter initialEntries={['/lesson/L1']}>
+        <Routes>
+          <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode={extra?.mode ?? 'lesson'} exercises={[ex]} cardKey={extra?.cardKey} />} />
+          <Route path="/done" element={<EndScreen />} />
         </Routes>
       </MemoryRouter>
     </AudioProvider>,
@@ -100,6 +124,93 @@ describe('LessonScreen', () => {
     expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
   });
 
+  it('hint then a correct answer: 5 XP for that exercise, no perfect bonus', async () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    const a = { ...getTemplate('interval-name').generate(createRng(5)), id: 'ra' };
+    const b = { ...getTemplate('interval-name').generate(createRng(6)), id: 'rb' };
+    render(
+      <AudioProvider engine={engine}>
+        <MemoryRouter initialEntries={['/lesson/L1']}>
+          <Routes>
+            <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[a, b]} />} />
+            <Route path="/done" element={<EndScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </AudioProvider>,
+    );
+    const solve = (ex: Exercise) => {
+      fireEvent.click(document.querySelectorAll('.option')[ex.type === 'choice' ? ex.correct : 0] as HTMLElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    };
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    solve(a);
+    solve(b);
+    expect(spy.mock.calls[0]![0].results.map((r) => r.firstTry)).toEqual([false, true]);
+    expect(screen.getByText(/15 XP/)).toBeInTheDocument();
+    expect(screen.queryByText(/perfect bonus/)).toBeNull();
+  });
+
+  it('wrong answer shows Why lines with the correct answer; retry shows the hint button again', () => {
+    setupReal();
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    const ex = realExercise();
+    const wrong = ex.type === 'choice' ? (ex.correct === 0 ? 1 : 0) : 0;
+    fireEvent.click(document.querySelectorAll('.option')[wrong] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('Why:')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: /Hint$/ })).toBeEnabled();
+  });
+
+  it('hint, wrong, then correct on the retry: 5 XP for that exercise (not double-penalised)', () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    setupReal();
+    const ex = realExercise();
+    const right = ex.type === 'choice' ? ex.correct : 0;
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    fireEvent.click(document.querySelectorAll('.option')[right === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(document.querySelectorAll('.option')[right] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(spy.mock.calls[0]![0].results.map((r) => r.firstTry)).toEqual([false]);
+    expect(spy.mock.results[0]!.value.xp).toMatchObject({ base: 5, bonus: 0 });
+  });
+
+  it.each(['review', 'testout'] as const)('no "Review the lesson card" button in %s mode', (mode) => {
+    setupReal({ mode, cardKey: 'lesson.praise.0' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const ex = realExercise();
+    fireEvent.click(document.querySelectorAll('.option')[ex.type === 'choice' && ex.correct === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('Why:')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+  });
+
+  it('card dialog: opens from a wrong answer, closes with Escape and restores focus', () => {
+    setupReal({ cardKey: 'lesson.praise.0' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const ex = realExercise();
+    const wrong = ex.type === 'choice' ? (ex.correct === 0 ? 1 : 0) : 0;
+    fireEvent.click(document.querySelectorAll('.option')[wrong] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const btn = screen.getByRole('button', { name: 'Review the lesson card' });
+    btn.focus();
+    fireEvent.click(btn);
+    const dlg = screen.getByRole('dialog');
+    expect(dlg).toHaveAttribute('aria-modal', 'true');
+    expect(dlg).toHaveTextContent('Nice!');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(btn).toHaveFocus();
+    fireEvent.click(btn);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('close opens a confirm dialog; Keep going dismisses, Quit goes home', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Close lesson' }));
@@ -145,7 +256,7 @@ describe('LessonScreen mic mode (Task 9)', () => {
   const fallback = mk('fb');
   const playEx: Exercise = {
     id: 'p',
-    itemId: 'play-chord:C',
+    templateId: 'play-chord', itemId: 'play-chord:C',
     skillId: 'L1',
     prompt: { text: { key: 'lesson.check' } },
     type: 'play',
@@ -326,6 +437,32 @@ describe('LessonScreen mic mode (Task 9)', () => {
       { itemId: 'play-chord:C', skillId: 'L1', firstTry: true, mic: true },
     ]);
     expect(spy.mock.results[0]!.value.xp).toEqual({ base: 20, bonus: 10, micBonus: 5, total: 35 });
+  });
+
+  it('hinted + mic-verified correct: 5 base + 5 mic bonus, no perfect bonus', async () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    const real = { ...getTemplate('play-chord').generate(createRng(2)), skillId: 'L1' };
+    setupMic(micLib(), { exercises: [real] });
+    await turnOn();
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    await screen.findAllByText(/Listening/);
+    emit({ state: 'correct' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(spy.mock.calls[0]![0].results).toEqual([{ itemId: real.itemId, skillId: 'L1', firstTry: false, mic: true }]);
+    expect(spy.mock.results[0]!.value.xp).toEqual({ base: 5, bonus: 0, micBonus: 5, total: 10 });
+  });
+
+  it('play exercise: a wrong tap on the fallback shows the fallback Why (correct answer included)', () => {
+    const real = getTemplate('play-chord').generate(createRng(2));
+    if (real.type !== 'play' || real.fallback.type !== 'choice') throw new Error('expected play with choice fallback');
+    const fb = real.fallback;
+    setupMic(micLib(), { exercises: [{ ...real, skillId: 'L1' }], micCapable: false });
+    fireEvent.click(document.querySelectorAll('.option')[fb.correct === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const why = document.querySelector('.feedback__why') as HTMLElement;
+    expect(why).not.toBeNull();
+    const right = renderText(i18n.t.bind(i18n), textOf(fb.options[fb.correct]!), { naming: 'letter', locale: 'en' });
+    expect(why).toHaveTextContent(right);
   });
 
   it('"The app was wrong" after Try again: correct, first try kept, no mic bonus, report recorded', async () => {

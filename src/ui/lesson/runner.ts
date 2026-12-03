@@ -19,7 +19,8 @@ export interface RunnerState {
  * `mic`: the answer was verified by the microphone (only meaningful when correct).
  * `itemId`: the item actually practised, when not the exercise's own (a play exercise answered on its tap fallback).
  */
-export type RunnerAction = { type: 'answer'; correct: boolean; mic?: boolean; itemId?: string } | { type: 'continue' };
+export type RunnerAction = { type: 'answer'; correct: boolean; mic?: boolean; itemId?: string } | { type: 'hint' }
+  | { type: 'continue' };
 
 export function initRunner(queue: Exercise[]): RunnerState {
   return { queue, index: 0, results: new Map(), done: queue.length === 0 };
@@ -27,7 +28,8 @@ export function initRunner(queue: Exercise[]): RunnerState {
 
 /**
  * `answer` consumes the current exercise: a wrong one is appended to the end of
- * the queue. `continue` is a UI acknowledgement and leaves the state untouched.
+ * the queue. `hint` marks the current exercise as not first-try (hint cost: 5 XP, no perfect bonus).
+ * `continue` is a UI acknowledgement and leaves the state untouched.
  */
 export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerState {
   if (action.type === 'continue' || state.done) return state;
@@ -35,6 +37,10 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
   if (!ex) return { ...state, done: true };
   const results = new Map(state.results);
   const prev = results.get(ex.id);
+  if (action.type === 'hint') {
+    results.set(ex.id, { ...(prev ?? { itemId: ex.itemId }), firstTry: false });
+    return { ...state, results };
+  }
   const firstTry = (prev ? prev.firstTry : true) && action.correct;
   const itemId = action.itemId ?? ex.itemId;
   results.set(ex.id, action.correct && action.mic ? { itemId, firstTry, mic: true } : { itemId, firstTry });

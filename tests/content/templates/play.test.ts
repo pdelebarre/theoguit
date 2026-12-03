@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { getTemplate } from '../../../src/content/templates';
 import { checkAnswer } from '../../../src/content/check';
@@ -10,6 +10,9 @@ import { UNITS } from '../../../src/content/curriculum';
 import { TEMPLATES } from '../../../src/content/templates';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { explainFor, hintFor } from '../../../src/content/help';
+import type { Note } from '../../../src/theory';
+import { EN, FR, checkFrench, checkHelpContract, initHelpI18n, mentions, render, withoutRules } from './helpTestUtil';
 
 const SEEDS = 200;
 const sorted = (a: number[]) => [...a].sort((x, y) => x - y);
@@ -82,5 +85,65 @@ describe('play templates', () => {
     const errs = validateContent(bad, TEMPLATES, { en, fr }).join('\n');
     expect(errs).toMatch(/unknown template nope/);
     expect(errs).toMatch(/share 0/);
+  });
+});
+
+describe('play hints and explanations', () => {
+  const IDS = ['play-note-low', 'play-note-upper', 'play-chord', 'play-power'];
+  beforeAll(initHelpI18n);
+  it('have their own hint and explanation that never leak (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(IDS);
+    for (const id of IDS) expect(getTemplate(id).hint, id).toBeTypeOf('function');
+  });
+  it('hints name no target note that the prompt does not already show', () => {
+    for (const id of IDS) {
+      for (let s = 1; s <= SEEDS; s++) {
+        const ex = gen(id, s);
+        const hint = getTemplate(id).hint?.(ex);
+        expect(hint, id).toBeDefined();
+        const shown = new Set<number>();
+        for (const p of Object.values(ex.prompt.text.params ?? {})) {
+          if (typeof p !== 'object') continue;
+          if ('note' in p) shown.add(pitchClass(p.note));
+          if ('chord' in p) shown.add(pitchClass(p.chord.root));
+        }
+        const pcs = ex.target.kind === 'note' ? [ex.target.pc] : ex.target.pcs;
+        for (const ctx of [EN, FR]) {
+          const h = render(withoutRules(hint as never), ctx);
+          for (const pc of pcs) {
+            if (shown.has(pc)) continue;
+            for (const spell of [{ letter: 'C', acc: 0 }, { letter: 'D', acc: 0 }, { letter: 'E', acc: 0 }, { letter: 'F', acc: 0 }, { letter: 'G', acc: 0 }, { letter: 'A', acc: 0 }, { letter: 'B', acc: 0 }, { letter: 'C', acc: 1 }, { letter: 'E', acc: -1 }, { letter: 'F', acc: 1 }, { letter: 'A', acc: -1 }, { letter: 'B', acc: -1 }] as Note[]) {
+              if (pitchClass(spell) !== pc) continue;
+              const name = { key: 'ex.common.note', params: { note: { note: spell } } };
+              expect(mentions(h, name, ctx), `${id}#${s} ${ctx.locale}: ${h}`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+  it('hintFor / explainFor use the play template for the mic path and the fallback otherwise', () => {
+    for (const id of IDS) {
+      const ex = gen(id, 3);
+      expect(hintFor(ex)?.key.startsWith('help.play')).toBe(true);
+      const mic = explainFor(ex, { type: 'play', result: 'correct' });
+      expect(mic).toHaveLength(1);
+      const tapped = explainFor(ex);
+      expect(tapped.length).toBeGreaterThan(0);
+    }
+  });
+  it('mic explanation lists exactly the notes the target listens for', () => {
+    for (const id of ['play-chord', 'play-power']) {
+      for (let s = 1; s <= SEEDS; s++) {
+        const ex = gen(id, s);
+        const t = (getTemplate(id).explain as NonNullable<ReturnType<typeof getTemplate>['explain']>)(ex, { type: 'play', result: 'correct' })[0]!;
+        const p = t.params as Record<string, { list?: Note[]; note?: Note }>;
+        const pcs = id === 'play-chord' ? (p.list?.list ?? []).map(pitchClass) : [pitchClass(p.root?.note as Note), pitchClass(p.fifth?.note as Note)];
+        expect(sorted(pcs), `${id}#${s}`).toEqual(sorted([...(ex.target as { pcs: number[] }).pcs]));
+      }
+    }
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(IDS, ['Do', 'Mi', 'La']);
   });
 });

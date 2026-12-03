@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Media, Option, Param, Text } from '../../../src/content/types';
 import { BEATS, noteToString, parseNote, pitchClass, type Note, type NoteValue } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { checkFrench, checkHelpContract, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -270,6 +271,47 @@ describe('cards and titles', () => {
     for (const u of ['T1', 'T2', 'T3']) {
       expect(typeof lookup(en, `unit.${u}`)).toBe('string');
       expect(typeof lookup(fr, `unit.${u}`)).toBe('string');
+    }
+  });
+});
+
+describe('hints and explanations', () => {
+  const HELP_IDS = ['alphabet-next', 'sharp-flat', 'enharmonic', 'step-identify', 'step-apply', 'rhythm-beats', 'rhythm-bar'];
+  beforeAll(initHelpI18n);
+  it('every template has a hint and a why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(HELP_IDS);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
+  });
+});
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const FRAC: Record<string, number> = { '½': 0.5 };
+  const parseSum = (s: string): number => s.split(' + ').reduce((a, p) => a + (FRAC[p] ?? Number(p)), 0);
+
+  it('rhythm-bar: the written sum matches the bar and the stated total', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('rhythm-bar', s);
+      const values = (ex.prompt.media as { values: NoteValue[] }).values;
+      const expected = values.reduce((a, v) => a + (BEATS[v] as number), 0);
+      const t = why(ex);
+      expect(parseSum(t.params?.sum as string), `#${s}`).toBe(expected);
+      if (t.params?.count !== undefined) expect(t.params.count).toBe(expected);
+    }
+  });
+
+  it('chromatic paths (sharp-flat, step-apply, step-identify) have one semitone per step and end on the answer', () => {
+    for (const id of ['sharp-flat', 'step-apply', 'step-identify']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const path = (why(ex).params?.path as { notes: Note[] }).notes;
+        for (let i = 1; i < path.length; i++) expect(Math.abs(mod(pitchClass(path[i] as Note) - pitchClass(path[i - 1] as Note) + 6, 12) - 6), `${id}#${s}`).toBe(1);
+        const last = path[path.length - 1] as Note;
+        if (id !== 'step-identify') expect(noteToString(last), `${id}#${s}`).toBe(noteToString(correctNote(ex)));
+        else expect(noteToString(last)).toBe(noteToString(promptNote(ex, 'b')));
+      }
     }
   });
 });

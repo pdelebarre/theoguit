@@ -78,7 +78,13 @@
     "keepGoing": "Continuer",
     "quit": "Quitter",
     "notFound": "Cette leçon est introuvable.",
-    "nothingToReview": "Rien à réviser"
+    "nothingToReview": "Rien à réviser",
+    "hint": "Indice",
+    "hintUsed": "Indice utilisé",
+    "why": "Pourquoi :",
+    "reviewCard": "Revoir la fiche de la leçon",
+    "cardTitle": "Fiche de la leçon",
+    "closeCard": "Fermer"
   },
   "end": {
     "title": "Leçon terminée !",
@@ -607,6 +613,318 @@
       "body": "Cette leçon va recommencer.",
       "confirm": "Configurer le micro",
       "cancel": "Continuer"
+    }
+  },
+  "help": {
+    "common": {
+      "yoursSame": "{{note}} est la note de départ : il faut te déplacer.",
+      "yoursAbove_one": "{{note}} est à {{count}} demi-ton au-dessus de {{from}}.",
+      "yoursAbove_other": "{{note}} est à {{count}} demi-tons au-dessus de {{from}}.",
+      "yoursBelow_one": "{{note}} est à {{count}} demi-ton en dessous de {{from}}.",
+      "yoursBelow_other": "{{note}} est à {{count}} demi-tons en dessous de {{from}}."
+    },
+    "alphabet-next": {
+      "hint_one": "Les sept noms de notes tournent en boucle : après le dernier, on repart du premier. À partir de {{note}}, avance de {{count}} nom.",
+      "hint_other": "Les sept noms de notes tournent en boucle : après le dernier, on repart du premier. À partir de {{note}}, avance de {{count}} noms.",
+      "why": "{{path}} : en avançant de {{count}} depuis {{note}}, tu arrives sur {{answer}}.",
+      "yoursSame": "{{note}} est la note de départ : il faut avancer.",
+      "yours_one": "{{note}} se trouve {{count}} nom après {{start}}.",
+      "yours_other": "{{note}} se trouve {{count}} noms après {{start}}.",
+      "yoursBefore_one": "{{note}} se trouve {{count}} nom avant {{start}}.",
+      "yoursBefore_other": "{{note}} se trouve {{count}} noms avant {{start}}."
+    },
+    "sharp-flat": {
+      "hintUp": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, monte d'une case sur le manche, vers les notes aiguës. Rappelle-toi : {{gaps}}",
+      "hintDown": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, descends d'une case sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
+      "hintUpGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : {{gaps}} {{note}} ouvre l'une de ces paires en montant.",
+      "hintDownGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : {{gaps}} {{note}} est le haut de l'une de ces paires.",
+      "whyUp": "{{path}} : une case plus haut que {{note}}, c'est {{answer}}.",
+      "whyDown": "{{path}} : une case plus bas que {{note}}, c'est {{answer}}."
+    },
+    "enharmonic": {
+      "hintSharp": "Un même son, deux noms. {{note}} est un demi-ton au-dessus d'une note naturelle ; il est aussi un demi-ton en dessous de la note naturelle suivante. Nomme-le depuis cet autre côté.",
+      "hintFlat": "Un même son, deux noms. {{note}} est un demi-ton en dessous d'une note naturelle ; il est aussi un demi-ton au-dessus de la note naturelle précédente. Nomme-le depuis cet autre côté.",
+      "why": "{{a}} et {{b}} sont le même son : il est un demi-ton au-dessus de {{low}} et un demi-ton en dessous de {{high}}.",
+      "yours_one": "{{note}} est à {{count}} demi-ton de {{from}} : le son est donc différent.",
+      "yours_other": "{{note}} est à {{count}} demi-tons de {{from}} : le son est donc différent."
+    },
+    "step-identify": {
+      "hint": "Compte les cases de {{a}} à {{b}} sur une seule corde. {{frets}} {{gaps}} Toute autre distance porte un autre nom.",
+      "whyHalf": "{{path}} : de {{a}} à {{b}}, il y a une case, soit un demi-ton.",
+      "whyWhole": "{{path}} : de {{a}} à {{b}}, il y a deux cases, soit un ton (deux demi-tons).",
+      "whyNeither": "{{path}} : de {{a}} à {{b}}, il y a {{count}} demi-tons. Ce n'est ni l'un ni l'autre (ni demi-ton, ni ton).",
+      "yoursHalf": "Un demi-ton, c'est exactement une case ; de {{a}} à {{b}}, il y en a {{count}}.",
+      "yoursWhole_one": "Un ton, c'est exactement deux cases ; de {{a}} à {{b}}, il y en a {{count}}.",
+      "yoursWhole_other": "Un ton, c'est exactement deux cases ; de {{a}} à {{b}}, il y en a {{count}}.",
+      "yoursNeither_one": "« Ni l'un ni l'autre » vaut pour les écarts autres qu'une ou deux cases, mais de {{a}} à {{b}}, il y en a {{count}}.",
+      "yoursNeither_other": "« Ni l'un ni l'autre » vaut pour les écarts autres qu'une ou deux cases, mais de {{a}} à {{b}}, il y en a {{count}}."
+    },
+    "step-apply": {
+      "hintWholeUp": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, monte de deux cases sur le manche. Rappelle-toi : {{gaps}}",
+      "hintWholeDown": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, descends de deux cases sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
+      "hintHalfUp": "Ici, un demi-ton vaut une case. À partir de {{note}}, monte d'une case sur le manche. Rappelle-toi : {{gaps}}",
+      "hintHalfDown": "Ici, un demi-ton vaut une case. À partir de {{note}}, descends d'une case sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
+      "whyWholeUp": "{{path}} : un ton au-dessus de {{note}}, c'est deux cases plus haut, donc {{answer}}.",
+      "whyWholeDown": "{{path}} : un ton en dessous de {{note}}, c'est deux cases plus bas, donc {{answer}}.",
+      "whyHalfUp": "{{path}} : un demi-ton au-dessus de {{note}}, c'est une case plus haut, donc {{answer}}.",
+      "whyHalfDown": "{{path}} : un demi-ton en dessous de {{note}}, c'est une case plus bas, donc {{answer}}."
+    },
+    "rhythm-beats": {
+      "hint": "Compte en temps de noire : tape du pied une fois par temps. Chaque valeur dure moitié moins que la précédente : ronde, blanche, noire, croche.",
+      "whyWhole": "Une ronde dure 4 temps : elle remplit toute une mesure à 4/4.",
+      "whyHalf": "Une blanche dure 2 temps : la moitié d'une mesure à 4/4.",
+      "whyQuarter": "Une noire dure 1 temps : celui que tu marques du pied.",
+      "whyEighth": "Une croche dure un demi-temps : deux croches tiennent dans un temps.",
+      "yoursWhole": "4 temps, c'est la durée d'une ronde.",
+      "yoursHalf": "2 temps, c'est la durée d'une blanche.",
+      "yoursQuarter": "1 temps, c'est la durée d'une noire.",
+      "yoursEighth": "Un demi-temps, c'est la durée d'une croche.",
+      "yoursOther": "{{count}} temps, c'est la durée d'une blanche pointée, pas ce que tu vois ici."
+    },
+    "rhythm-bar": {
+      "hintComplete": "Additionne les temps de chaque note : {{values}}. Une mesure à 4/4 doit faire exactement quatre temps.",
+      "hintCount": "Additionne les temps de chaque note : {{values}}.",
+      "whyYes": "Oui : {{sum}} = 4 temps, une mesure à 4/4 complète.",
+      "whyNo_one": "Non : {{sum}} = {{total}} temps, mais une mesure à 4/4 en demande exactement 4.",
+      "whyNo_other": "Non : {{sum}} = {{total}} temps, mais une mesure à 4/4 en demande exactement 4.",
+      "whyCount_one": "{{sum}} = {{count}} temps.",
+      "whyCount_other": "{{sum}} = {{count}} temps.",
+      "yoursYes_one": "« Oui » voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
+      "yoursYes_other": "« Oui » voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
+      "yoursNo": "« Non » voudrait dire que la mesure est trop courte ou trop longue, mais elle fait exactement 4 temps.",
+      "yoursOver_one": "{{count}} temps, c'est {{diff}} de trop.",
+      "yoursOver_other": "{{count}} temps, c'est {{diff}} de trop.",
+      "yoursUnder_one": "{{count}} temps, il en manque {{diff}}.",
+      "yoursUnder_other": "{{count}} temps, il en manque {{diff}}."
+    },
+    "interval-semitones": {
+      "hint": "Monte la gamme majeure depuis la note grave (essaie depuis {{note}}) : un ton couvre deux demi-tons, un demi-ton en couvre un. Arrête-toi à la note qui correspond au numéro de l'intervalle ({{interval}}) : une tierce, c'est la troisième note, une quinte la cinquième… puis additionne. Les intervalles majeurs et justes collent à la gamme ; les mineurs sont d'un demi-ton plus petits.",
+      "hintTritone": "Le triton se trouve pile entre la quarte juste et la quinte juste. Cherche combien de demi-tons font ces deux intervalles, puis trouve ce qui se situe entre les deux.",
+      "why_one": "{{interval}} = {{count}} demi-ton : {{path}}.",
+      "why_other": "{{interval}} = {{count}} demi-tons : {{path}}.",
+      "whyLong_one": "{{interval}} = {{count}} demi-ton.",
+      "whyLong_other": "{{interval}} = {{count}} demi-tons.",
+      "yours_one": "{{count}} demi-ton = {{interval}}, et non {{want}}.",
+      "yours_other": "{{count}} demi-tons = {{interval}}, et non {{want}}."
+    },
+    "interval-name": {
+      "hint": "Compte les noms de notes de {{a}} à {{b}}, extrémités comprises : tu obtiens le numéro de l'intervalle (seconde, tierce, quarte…). Compte ensuite les demi-tons pour distinguer juste, majeur et mineur.",
+      "why_one": "{{a}} → {{b}} : {{interval}}, {{count}} demi-ton ({{path}}).",
+      "why_other": "{{a}} → {{b}} : {{interval}}, {{count}} demi-tons ({{path}}).",
+      "whyLong_one": "{{a}} → {{b}} : {{interval}}, {{count}} demi-ton.",
+      "whyLong_other": "{{a}} → {{b}} : {{interval}}, {{count}} demi-tons.",
+      "yoursWider_one": "{{interval}} = {{count}} demi-ton : plus large que {{a}} → {{b}}.",
+      "yoursWider_other": "{{interval}} = {{count}} demi-tons : plus large que {{a}} → {{b}}.",
+      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroite que {{a}} → {{b}}.",
+      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroite que {{a}} → {{b}}."
+    },
+    "interval-above": {
+      "hintOctave": "Une octave, c'est 12 demi-tons vers le haut : le nom de la note fait tout le tour des sept noms de notes. Sur quelle note arrives-tu ?",
+      "hint_one": "En montant de {{count}} demi-ton depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans la suite {{names}} (puis on recommence). Trouve la note qui respecte les deux.",
+      "hint_other": "En montant de {{count}} demi-tons depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans la suite {{names}} (puis on recommence). Trouve la note qui respecte les deux.",
+      "why_one": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-ton : {{path}}).",
+      "why_other": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-tons : {{path}}).",
+      "whyLong_one": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-ton).",
+      "whyLong_other": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-tons).",
+      "yoursRoot": "{{note}} est la note de départ elle-même, pas une note au-dessus.",
+      "yoursNamed_one": "{{note}} est à {{count}} demi-ton au-dessus de {{root}} (intervalle : {{interval}}).",
+      "yoursNamed_other": "{{note}} est à {{count}} demi-tons au-dessus de {{root}} (intervalle : {{interval}}).",
+      "yoursPlain_one": "{{note}} est à {{count}} demi-ton au-dessus de {{root}}.",
+      "yoursPlain_other": "{{note}} est à {{count}} demi-tons au-dessus de {{root}}."
+    },
+    "interval-ear": {
+      "hint": "Réécoute les deux notes. Décide d'abord si elles sont proches ou éloignées. Puis chante la gamme depuis la première note (do, ré, mi…) et vois en combien de pas tu atteins la deuxième note.",
+      "why_one": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-ton ({{path}}).",
+      "why_other": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-tons ({{path}}).",
+      "whyLong_one": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-ton.",
+      "whyLong_other": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-tons.",
+      "yoursWider_one": "{{interval}} = {{count}} demi-ton : plus large que ce que tu as entendu.",
+      "yoursWider_other": "{{interval}} = {{count}} demi-tons : plus large que ce que tu as entendu.",
+      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroite que ce que tu as entendu.",
+      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroite que ce que tu as entendu."
+    },
+    "scale-step-pattern": {
+      "hint": "À partir du degré 1, la gamme majeure monte ainsi : {{pattern}} ; compte jusqu'au pas qui part du degré {{from}}.",
+      "whyWhole": "Pas de la gamme majeure : {{pattern}}. Du degré {{from}} au degré {{to}}, c'est un ton.",
+      "whyHalf": "Pas de la gamme majeure : {{pattern}}. Du degré {{from}} au degré {{to}}, c'est un demi-ton.",
+      "yoursHalf": "Un demi-ton ferait une case ; du degré {{from}} au degré {{to}}, il y a deux cases.",
+      "yoursWhole": "Un ton ferait deux cases ; du degré {{from}} au degré {{to}}, il y a une case."
+    },
+    "scale-degree": {
+      "hint": "Construis la gamme de {{tonic}} majeur : monte avec {{pattern}}, en utilisant chaque nom de note une seule fois, dans l'ordre. Tu cherches le degré {{deg}}.",
+      "why": "{{tonic}} majeur : {{scale}}. Le degré {{deg}} est {{answer}}.",
+      "yoursInScale": "{{note}} est le degré {{k}} de {{tonic}} majeur, pas le degré {{deg}}.",
+      "yoursRespell": "{{note}} sonne comme une note de {{tonic}} majeur, mais elle s'y écrit {{right}} : chaque nom de note est utilisé une seule fois.",
+      "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
+    },
+    "scale-order": {
+      "hint": "Pars de {{tonic}} et monte avec {{pattern}}. Chaque nom de note est utilisé une seule fois, dans l'ordre, puis on recommence.",
+      "why": "{{tonic}} majeur : {{scale}} ({{pattern}})."
+    },
+    "key-sig-count": {
+      "hint": "{{sharps}} {{flats}} Compte les pas sur le cycle des quintes depuis la tonalité sans altération : chaque quinte vers le haut ajoute un dièse, chaque quarte vers le haut (une quinte vers le bas) ajoute un bémol.",
+      "whySharps_one": "{{tonic}} majeur a {{count}} dièse : {{list}}.",
+      "whySharps_other": "{{tonic}} majeur a {{count}} dièses : {{list}}.",
+      "whyFlats_one": "{{tonic}} majeur a {{count}} bémol : {{list}}.",
+      "whyFlats_other": "{{tonic}} majeur a {{count}} bémols : {{list}}.",
+      "whyNone": "{{tonic}} majeur n'a aucun dièse ni bémol : que des notes naturelles.",
+      "yoursSharps_one": "{{count}} dièse, c'est {{key}} majeur, et non {{tonic}} majeur.",
+      "yoursSharps_other": "{{count}} dièses, c'est {{key}} majeur, et non {{tonic}} majeur.",
+      "yoursFlats_one": "{{count}} bémol, c'est {{key}} majeur, et non {{tonic}} majeur.",
+      "yoursFlats_other": "{{count}} bémols, c'est {{key}} majeur, et non {{tonic}} majeur.",
+      "yoursNone": "Aucun dièse ni bémol, c'est {{key}} majeur, et non {{tonic}} majeur."
+    },
+    "key-from-sig": {
+      "hintSharps": "{{order}} Retiens que la tonique est à un demi-ton au-dessus du dernier dièse. Tu peux aussi monter de quinte juste en quinte juste depuis la tonalité sans altération, une fois par dièse.",
+      "hintFlats": "{{order}} {{flatsKey}} Tu peux aussi monter de quarte juste en quarte juste depuis la tonalité sans altération, une fois par bémol.",
+      "hintFlat": "Avec un seul bémol, il n'y a pas d'avant-dernier bémol : monte d'une quarte juste depuis la tonalité sans altération.",
+      "hintNone": "Une seule tonalité majeure n'utilise que des notes naturelles. Construis la gamme majeure depuis chaque note naturelle : laquelle n'a besoin ni de dièse ni de bémol ?",
+      "whySharps_one": "{{count}} dièse : {{list}}. La tonique est à un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
+      "whySharps_other": "{{count}} dièses : {{list}}. La tonique est à un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
+      "whyFlats": "{{count}} bémols : {{list}}. La tonalité porte le nom de l'avant-dernier bémol : {{answer}} majeur.",
+      "whyFlat": "{{count}} bémol : {{list}}. Un seul bémol, c'est le cas à retenir par cœur : {{answer}} majeur.",
+      "whyNone": "Aucun dièse ni bémol : {{answer}} majeur, la seule tonalité qui n'a que des notes naturelles.",
+      "yoursSharps_one": "{{note}} majeur a {{count}} dièse.",
+      "yoursSharps_other": "{{note}} majeur a {{count}} dièses.",
+      "yoursFlats_one": "{{note}} majeur a {{count}} bémol.",
+      "yoursFlats_other": "{{note}} majeur a {{count}} bémols.",
+      "yoursNone": "{{note}} majeur n'a ni dièse ni bémol."
+    },
+    "fretpath": {
+      "whyOpen": "Corde {{string}}, en comptant depuis la corde à vide : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyFive": "Corde {{string}}, en comptant depuis la case 5 : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyTwelve": "Corde {{string}}, en comptant depuis la case 12 (la note à vide, une octave plus haut) : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyAtOpen": "Sur la corde {{string}}, {{note}} est la note de la corde à vide, et la case 12 la redonne une octave plus haut.",
+      "whyAtFive": "Sur la corde {{string}}, la case 5 donne {{note}}."
+    },
+    "string-name": {
+      "hintWhich": "{{lines}} Les cordes sont numérotées de la plus fine, la plus aiguë, à la plus épaisse, la plus grave. Compare la corde marquée aux cinq autres.",
+      "hintTap": "Cherche {{note}} dans l'accordage des cordes à vide. {{tuning}} Touche ensuite la corde correspondante, sans appuyer sur aucune case.",
+      "whyWhich": "Corde {{n}} : les cordes sont numérotées de la plus fine (1) à la plus épaisse (6), et celle-ci sonne {{note}} à vide.",
+      "yoursWhich": "La corde {{m}} donne {{note}} à vide, pas la corde marquée.",
+      "whyTap": "{{note}} est la note à vide de la corde {{n}}. {{tuning}}",
+      "yoursTap": "Tu as touché la corde {{m}}, qui donne {{note}} à vide.",
+      "yoursTapFretted": "La note demandée est une corde à vide : joue-la sans appuyer sur aucune case."
+    },
+    "fret-count": {
+      "hint": "Compte les cases à partir du sillet, la barre épaisse à gauche du manche : la case juste après le sillet est la première, la suivante la deuxième, et ainsi de suite jusqu'au point marqué.",
+      "why": "En comptant depuis le sillet, le point marqué est dans la case numéro {{n}} : case {{n}}.",
+      "yoursLower_one": "La case {{m}} est à {{count}} case du point marqué, plus près du sillet.",
+      "yoursLower_other": "La case {{m}} est à {{count}} cases du point marqué, plus près du sillet.",
+      "yoursHigher_one": "La case {{m}} est à {{count}} case du point marqué, plus loin du sillet.",
+      "yoursHigher_other": "La case {{m}} est à {{count}} cases du point marqué, plus loin du sillet."
+    },
+    "note-on-string": {
+      "hint": "Pars de la note à vide de la corde {{string}}. {{tuning}} {{adjacent}} {{octave}} Compte ensuite les cases une par une, à raison d'un demi-ton chacune. {{gaps}}",
+      "yours": "Tu as touché {{note}} (case {{fret}}), pas {{target}}."
+    },
+    "name-marked-note": {
+      "hint": "Corde {{string}}, case {{fret}} : trouve d'abord la note à vide de cette corde. {{tuning}} Pars ensuite du repère le plus proche de la case {{fret}} : la corde à vide, la case 5 ou la case 12. {{adjacent}} {{octave}} Compte les cases restantes à raison d'un demi-ton chacune. {{gaps}}"
+    },
+    "note-anywhere": {
+      "hint": "On retrouve la même note sur plusieurs cordes. Pour {{note}}, cherche sur chaque corde à tour de rôle : pars de sa note à vide et compte les cases. {{tuning}} {{adjacent}} {{gaps}}",
+      "whyLandmark": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, c'est un repère : la corde à vide, ou la case 5.",
+      "whyOpen": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, depuis la corde à vide : {{path}}.",
+      "whyFive": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, depuis la case 5 : {{path}}."
+    },
+    "open-chord-name": {
+      "hint": "Repère la corde la plus grave qui est jouée (la première sans croix) : sa note, à vide ou appuyée, donne le nom de l'accord. {{tuning}} {{gaps}} Deux réponses peuvent avoir ce nom, l'une majeure et l'autre mineure : la mineure sonne plus sombre, la majeure plus lumineuse.",
+      "why": "Voici {{chord}} : ses notes sont {{list}}, et la note la plus grave ({{root}}) est la fondamentale.",
+      "yours": "{{chord}} est formé de {{list}} : ce n'est pas ce que joue ce diagramme."
+    },
+    "open-chord-ear": {
+      "hintQuality": "Écoute encore et demande-toi quelle couleur tu entends : lumineuse et ouverte, ou plus sombre et plus mélancolique ? Une seule note décide, la tierce de l'accord : gardée haute, elle sonne lumineux ; abaissée d'un demi-ton, elle sonne sombre.",
+      "hintName": "Écoute encore et repère la note la plus grave : c'est la fondamentale, qui donne son nom à l'accord. Décide ensuite si la couleur est lumineuse ou sombre : deux accords sur la même fondamentale ne diffèrent que par cela.",
+      "why": "L'accord est {{chord}} : ses notes sont {{list}}.",
+      "whyMajor": "L'accord est {{chord}}, un accord majeur : ses notes sont {{list}}, et la tierce est à 4 demi-tons de la fondamentale, ce qui donne le son lumineux.",
+      "whyMinor": "L'accord est {{chord}}, un accord mineur : ses notes sont {{list}}, et la tierce n'est qu'à 3 demi-tons de la fondamentale, ce qui donne le son plus sombre.",
+      "yours": "{{chord}} est formé de {{list}} : il sonne autrement.",
+      "yoursMajor": "Majeur sonnerait plus lumineux : sa tierce est à 4 demi-tons de la fondamentale, un de plus qu'ici.",
+      "yoursMinor": "Mineur sonnerait plus sombre : sa tierce est à 3 demi-tons de la fondamentale, un de moins qu'ici."
+    },
+    "tab-read": {
+      "hintWhere": "Dans une tablature, les six lignes sont les six cordes : la ligne du haut est la corde 1 (la plus fine) et celle du bas la corde 6. Le chiffre écrit sur une ligne est la case à appuyer ; 0 veut dire que la corde est jouée à vide.",
+      "hintNote": "Dans une tablature, la ligne du haut est la corde 1 et celle du bas la corde 6 ; le chiffre sur une ligne est la case (0 = corde à vide). Nomme ensuite la note : pars de la note à vide de cette corde. {{tuning}} {{adjacent}} {{octave}} Compte le reste à raison d'un demi-ton par case. {{gaps}}",
+      "whyWhere": "Corde {{string}}, case {{fret}} : le chiffre est sur la ligne {{string}} en comptant depuis le haut, et le chiffre écrit ({{fret}}) est la case.",
+      "yoursFret": "Corde {{ps}}, case {{pf}} : la corde est la bonne, mais le chiffre sur la ligne est {{fret}}, pas {{pf}}.",
+      "yoursString": "Corde {{ps}}, case {{pf}} : la case est la bonne, mais le chiffre est sur la ligne {{string}} en partant du haut, pas sur la ligne {{ps}}.",
+      "yoursBoth": "Corde {{ps}}, case {{pf}} : rien ne correspond, la tablature indique la corde {{string}}, case {{fret}}."
+    },
+    "diagram-read": {
+      "hint": "Lis la ligne de la corde {{string}}. Les six lignes vont de la corde 6 (la plus épaisse) à gauche à la corde 1 (la plus fine) à droite. Un point sur la ligne indique la case à appuyer (les cases se comptent depuis le sillet), un o au-dessus de la ligne veut dire que la corde sonne sans doigt, et un x qu'elle n'est pas jouée.",
+      "whyFret": "Dans le diagramme de {{chord}}, le point de la corde {{string}} est sur la case {{n}} : appuie sur cette case.",
+      "whyOpen": "Dans le diagramme de {{chord}}, la corde {{string}} porte un o et aucun point : c'est une corde à vide, jouée sans doigt.",
+      "whyMuted": "Dans le diagramme de {{chord}}, la corde {{string}} porte un x : elle est étouffée (non jouée), tu ne la grattes pas.",
+      "yoursOpen": "Corde à vide voudrait dire un o au-dessus de la corde {{string}}, sans point dessus.",
+      "yoursMuted": "Étouffée (non jouée) voudrait dire un x au-dessus de la corde {{string}}.",
+      "yoursFret": "Case {{m}} voudrait dire un point sur la case {{m}} de la corde {{string}}."
+    },
+    "interval-shape": {
+      "hint_one": "L'intervalle demandé ({{interval}}) est à {{count}} demi-ton au-dessus de la fondamentale. Combine les déplacements : une case le long d'une corde vaut un demi-ton, et changer de corde en ajoute davantage. {{jump}} Trouve une combinaison qui fait {{count}}.",
+      "hint_other": "L'intervalle demandé ({{interval}}) est à {{count}} demi-tons au-dessus de la fondamentale. Combine les déplacements : une case le long d'une corde vaut un demi-ton, et changer de corde en ajoute davantage. {{jump}} Trouve une combinaison qui fait {{count}}.",
+      "why_one": "L'intervalle demandé ({{interval}}) fait {{count}} demi-ton : de la corde {{rs}}, case {{rf}} à la corde {{string}}, case {{fret}}. Le changement de corde ajoute le premier nombre, le changement de case le second : {{sum}} = {{count}}.",
+      "why_other": "L'intervalle demandé ({{interval}}) fait {{count}} demi-tons : de la corde {{rs}}, case {{rf}} à la corde {{string}}, case {{fret}}. Le changement de corde ajoute le premier nombre, le changement de case le second : {{sum}} = {{count}}.",
+      "yoursAbove_one": "L'endroit touché est à {{count}} demi-ton au-dessus de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}}.",
+      "yoursAbove_other": "L'endroit touché est à {{count}} demi-tons au-dessus de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}}.",
+      "yoursBelow_one": "L'endroit touché est à {{count}} demi-ton en dessous de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}} au-dessus.",
+      "yoursBelow_other": "L'endroit touché est à {{count}} demi-tons en dessous de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}} au-dessus.",
+      "yoursRoot": "L'endroit touché est la fondamentale elle-même : éloigne-toi d'elle."
+    },
+    "scale-position": {
+      "hint": "Pars de la fondamentale marquée, {{tonic}}, et monte la gamme majeure : {{pattern}}. {{frets}} Chacun des sept noms de note est utilisé une fois. Touche ensuite chacune de ces notes là où tu la trouves dans les cases marquées.",
+      "why": "{{tonic}} majeur : {{scale}} ({{pattern}}). Touche chacune de ces sept notes.",
+      "yoursExtra": "{{note}} (corde {{string}}, case {{fret}}) n'est pas dans la gamme de {{tonic}} majeur.",
+      "yoursMissing": "Il manque encore : {{list}}."
+    },
+    "scale-position-missing": {
+      "hint": "Monte la gamme de {{tonic}} majeur depuis la fondamentale : {{pattern}}. Compare ses sept notes avec les points du manche : l'une d'elles n'a pas de point, et c'est là qu'il faut toucher.",
+      "why": "{{tonic}} majeur : {{scale}}. Le degré {{deg}} est {{note}}, et il n'a pas de point : c'est celui à toucher.",
+      "yoursShown": "{{note}} est le degré {{k}} de {{tonic}} majeur, et il a déjà un point.",
+      "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
+    },
+    "power-build": {
+      "hint": "{{shape}} Pour trouver la fondamentale de {{chord}}, pars des notes à vide. {{tuning}}",
+      "why": "{{chord}} = {{root}} + {{fifth}} : touche la fondamentale {{root}} et la quinte {{fifth}} (tu peux ajouter {{root}} à l'octave).",
+      "yoursExtra": "{{note}} n'est pas dans {{chord}} : il ne contient que {{root}} et {{fifth}}.",
+      "yoursMissing": "Il manque encore {{note}}."
+    },
+    "power-name": {
+      "hint": "{{shape}} Le point le plus grave est la fondamentale, et l'accord porte son nom. Trouve cette note en partant de la note à vide de sa corde. {{tuning}}",
+      "why": "{{chord}} : le point le plus grave (corde {{s}}, case {{f}}) est la fondamentale, {{root}}, et l'autre point est la quinte, {{fifth}}.",
+      "yours": "{{chord}} a {{root}} pour fondamentale, pas la note du point le plus grave."
+    },
+    "root-find": {
+      "hint": "{{shape}}",
+      "why": "{{chord}} = {{root}} + {{fifth}} : la fondamentale {{root}} est le point le plus grave (corde {{s}}, case {{f}}), et le point du haut est encore {{root}}, à l'octave.",
+      "yoursFifth": "Ce point est la quinte ({{note}}), pas la fondamentale.",
+      "yoursOther": "{{note}} n'est pas la fondamentale de {{chord}}."
+    },
+    "play-note": {
+      "hint": "Sur la corde {{string}}, pars du repère le plus proche (la corde à vide, la case 5 ou la case 12) et avance case par case, un demi-ton chacune, jusqu'à entendre {{note}}. {{tuning}} {{adjacent}} {{octave}} {{gaps}}"
+    },
+    "play-chord": {
+      "hint": "Appuie-toi sur le diagramme de {{chord}} : gratte à partir de la corde la plus grave sans croix et laisse les cordes marquées d'une croix silencieuses. Ta note la plus grave est la fondamentale. Les accords majeurs sonnent plus lumineux et les accords mineurs plus sombres : vérifie à l'oreille.",
+      "why": "{{chord}} est formé de {{list}} : laisse sonner toutes ces notes et garde les cordes marquées d'une croix silencieuses."
+    },
+    "play-power": {
+      "hint": "{{shape}} Pour {{chord}}, joue seulement ces deux cordes (l'octave sur la corde suivante est permise) et garde les autres silencieuses.",
+      "why": "{{chord}} = {{root}} + {{fifth}} : joue la fondamentale {{root}} et la quinte {{fifth}} (tu peux ajouter {{root}} à l'octave)."
+    },
+    "rule": {
+      "sharpsOrder": "Les dièses s'ajoutent dans cet ordre : {{order}}.",
+      "flatsOrder": "Les bémols s'ajoutent dans cet ordre : {{order}}.",
+      "flatsKey": "L'avant-dernier bémol donne le nom de la tonalité.",
+      "naturalGaps": "{{a}}–{{b}} et {{c}}–{{d}} sont déjà à un demi-ton l'un de l'autre, sans note entre eux.",
+      "stepFrets": "Un demi-ton, c'est 1 case ; un ton, c'est 2 cases.",
+      "majorSteps": "ton, ton, demi-ton, ton, ton, ton, demi-ton",
+      "beatValues": "ronde = 4 temps, blanche = 2, noire = 1, croche = ½",
+      "noteNames": "{{names}}",
+      "tuning": "De la corde 6 à la corde 1, les cordes à vide sont : {{order}}.",
+      "adjacentStrings": "La case 5 d'une corde sonne comme la corde à vide voisine plus fine (sur la corde 3, c'est la case 4 qui sonne comme la corde 2 à vide).",
+      "octaveFret": "La case 12 redonne la note à vide, une octave plus haut.",
+      "stringJump": "En passant d'une corde à la corde plus fine voisine, la même case sonne 5 demi-tons plus haut (4 de la corde 3 à la corde 2).",
+      "stringLines": "Sur le diagramme, la corde 1 est la ligne du haut et la corde 6 celle du bas.",
+      "powerShape": "Un accord de puissance est une fondamentale et sa quinte : avec la fondamentale sur la corde 6 ou 5, la quinte est sur la corde plus fine voisine, deux cases plus haut."
     }
   }
 }

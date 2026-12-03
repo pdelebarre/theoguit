@@ -5,7 +5,7 @@ import { createRng } from '../../src/content/rng';
 import { getTemplate, registerTemplates, TEMPLATES } from '../../src/content/templates';
 import type { Exercise, Option } from '../../src/content/types';
 
-const base = { id: 'x', itemId: 'i', skillId: 's', prompt: { text: { key: 'k' } } };
+const base = { id: 'x', templateId: 't', itemId: 'i', skillId: 's', prompt: { text: { key: 'k' } } };
 
 describe('checkAnswer', () => {
   it('choice', () => {
@@ -64,7 +64,7 @@ describe('templates registry', () => {
     expect(() => getTemplate('nope')).toThrow('Unknown template: nope');
   });
   it('registers and rejects duplicates', () => {
-    const t = { id: 'test.t', skillId: 's', generate: () => ({ ...base, type: 'choice' as const, options: [], correct: 0 }) };
+    const t = { id: 'test.t', skillId: 's', hint: () => ({ key: 'h' }), explain: () => [], generate: () => ({ ...base, type: 'choice' as const, options: [], correct: 0 }) };
     registerTemplates([t]);
     expect(getTemplate('test.t')).toBe(t);
     expect(() => registerTemplates([t])).toThrow();

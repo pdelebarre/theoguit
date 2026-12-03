@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { noteToString, parseNote, pitchClass, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { EN, FR, checkFrench, checkHelpContract, initHelpI18n, optText, mentions, render } from './helpTestUtil';
 
 const SEEDS = 200;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -455,5 +456,106 @@ describe('cards, titles and units', () => {
   it('T5 cards quote the pattern and the C major scale', () => {
     expect((en.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
     expect((fr.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
+  });
+});
+
+describe('scale-order hint', () => {
+  beforeAll(initHelpI18n);
+  it('never spells the correct sequence in order, even with rule params rendered (200 seeds)', () => {
+    const t = getTemplate('scale-order');
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('scale-order', s);
+      if (ex.type !== 'order') throw new Error('expected order');
+      for (const ctx of [EN, FR]) {
+        const hint = render(t.hint?.(ex) as Text, ctx);
+        const names = ex.correctOrder.map((i) => render(optText(ex.items[i]), ctx));
+        const letters = (x: string) => x.replace(/[\s,;:→.()-]+/g, '');
+        expect(letters(hint), `#${s} ${ctx.locale}: ${hint}`).not.toContain(letters(names.slice(0, 4).join('')));
+      }
+    }
+  });
+});
+
+describe('hints and explanations', () => {
+  const HELP_IDS = ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear', 'scale-step-pattern', 'scale-degree', 'scale-order', 'key-sig-count', 'key-from-sig'];
+  beforeAll(initHelpI18n);
+  it('every template has a hint and a why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(HELP_IDS);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
+  });
+});
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const pathOf = (t: Text): Note[] | undefined => (t.params?.path as { notes: Note[] } | undefined)?.notes;
+
+  it('interval why lines: half-step count and a one-semitone-per-step path ending on the answer', () => {
+    for (const id of ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const iv = id === 'interval-semitones' || id === 'interval-above' ? (ex.prompt.text.params?.interval as { interval: string }).interval : ivOf(correctOpt(ex));
+        const t = why(ex);
+        const count = t.params?.count;
+        expect(count, `${id}#${s}`).toBe((IV[iv] as { semis: number }).semis);
+        const path = pathOf(t);
+        if ((count as number) < 2 || (count as number) > 7) {
+          expect(path, `${id}#${s} no path outside 2-7`).toBeUndefined();
+          continue;
+        }
+        expect(path, `${id}#${s}`).toHaveLength((count as number) + 1);
+        for (let i = 1; i < (path as Note[]).length; i++) expect(mod(pitchClass((path as Note[])[i] as Note) - pitchClass((path as Note[])[i - 1] as Note), 12)).toBe(1);
+        const first = (path as Note[])[0] as Note;
+        const last = (path as Note[])[(path as Note[]).length - 1] as Note;
+        if (id === 'interval-semitones') expect(noteToString(first)).toBe('C');
+        if (id === 'interval-name') {
+          expect(noteToString(first)).toBe(noteToString(promptNote(ex, 'a')));
+          expect(noteToString(last)).toBe(noteToString(promptNote(ex, 'b')));
+        }
+        if (id === 'interval-above') {
+          expect(noteToString(first)).toBe(noteToString(promptNote(ex, 'note')));
+          expect(noteToString(last)).toBe(noteToString(noteOf(correctOpt(ex))));
+        }
+        if (id === 'interval-ear') {
+          const cue = (ex.prompt.media as { cue: { notes: Note[] } }).cue.notes;
+          expect(pitchClass(first)).toBe(pitchClass(cue[0] as Note));
+          expect(pitchClass(last)).toBe(pitchClass(cue[1] as Note));
+        }
+      }
+    }
+  });
+
+  it('key-signature accidental lists follow the order of sharps/flats for the key', () => {
+    const SHARPS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+    const FLATS = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+    for (const id of ['key-sig-count', 'key-from-sig']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const key = noteToString(id === 'key-sig-count' ? promptNote(ex, 'tonic') : noteOf(correctOpt(ex)));
+        const sig = sigOf(key);
+        const expected = sig > 0 ? SHARPS.slice(0, sig).map((l) => `${l}#`) : FLATS.slice(0, -sig).map((l) => `${l}b`);
+        const t = why(ex);
+        const list = (t.params?.list as { list: Note[] }).list.map(noteToString);
+        expect(list, `${id}#${s} ${key}`).toEqual(expected);
+        expect(t.params?.count).toBe(Math.abs(sig));
+      }
+    }
+  });
+});
+
+describe('key-from-sig one-flat hint', () => {
+  it('never contains the answer, even with the general rules rendered', () => {
+    let seen = 0;
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('key-from-sig', s);
+      if (ex.prompt.text.key !== 'ex.key-from-sig.flats' || ex.prompt.text.params?.count !== 1) continue;
+      seen++;
+      const hint = getTemplate('key-from-sig').hint?.(ex) as Text;
+      for (const ctx of [{ naming: 'letter', locale: 'en' }, { naming: 'solfege', locale: 'fr' }] as const) {
+        expect(mentions(render(hint, ctx), textOf(correctOpt(ex)), ctx), `${ctx.locale} ${render(hint, ctx)}`).toBe(false);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

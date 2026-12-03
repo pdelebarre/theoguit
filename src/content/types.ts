@@ -1,10 +1,20 @@
 import type { Note, PitchClass, IntervalName, ChordQuality, Voicing, NoteValue, StringNum, FretPos } from '../theory';
 import type { Rng } from './rng';
 
+export type RuleName =
+  | 'sharpsOrder' | 'flatsOrder' | 'flatsKey' | 'naturalGaps' | 'stepFrets' | 'majorSteps' | 'beatValues' | 'noteNames'
+  | 'tuning' | 'adjacentStrings' | 'octaveFret' | 'stringJump' | 'powerShape' | 'stringLines';
+
 export type Param =
   | string
   | number
-  | { note: Note }
+  | { note: Note; /** also show the common name for unusual spellings, e.g. E♯ (= F) */ alt?: true }
+  /** A list of notes, rendered joined with arrows (a path or a spelled scale). */
+  | { notes: Note[] }
+  /** A list of notes, rendered comma-separated (e.g. the accidentals of a key signature). */
+  | { list: Note[] }
+  /** A general theory rule, rendered from `help.rule.<name>` in the user's naming (hints use these; the leak test ignores them). */
+  | { rule: RuleName }
   | { interval: IntervalName }
   | { chord: { root: Note; q: ChordQuality } };
 
@@ -30,7 +40,7 @@ export interface Prompt { text: Text; media?: Media }
 
 export type Option = { text: Text } | { media: Media };
 
-export type Exercise = { id: string; itemId: string; skillId: string; prompt: Prompt } & (
+export type Exercise = { id: string; templateId: string; itemId: string; skillId: string; prompt: Prompt } & (
   | { type: 'choice'; options: Option[]; correct: number }
   | { type: 'fret-tap'; fretRange: [number, number]; strings?: StringNum[]; accept: FretPos[] }
   | { type: 'fret-build'; fretRange: [number, number]; strings?: StringNum[]; target: { pitchClasses: PitchClass[]; exactPositions?: FretPos[] } }
@@ -45,7 +55,15 @@ export type Answer =
   | { type: 'order'; order: number[] }
   | { type: 'play'; result: 'correct' | 'override' };
 
-export interface Template { id: string; skillId: string; generate(rng: Rng): Exercise }
+export interface Template {
+  id: string;
+  skillId: string;
+  generate(rng: Rng): Exercise;
+  /** Nudge toward the answer without revealing it. */
+  hint(ex: Exercise): Text;
+  /** Line 1 states/derives the answer; optional line 2 comments on the learner's answer. */
+  explain(ex: Exercise, answer?: Answer): Text[];
+}
 
 /** skillId = lesson id */
 export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[];

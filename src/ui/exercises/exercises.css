@@ -22,3 +22,8 @@
 .feedback__title { font-weight: 800; font-size: 1.125rem; }
 .audio-play { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .audio-play__hint { margin: 0; font-size: 0.9rem; color: var(--c-muted); }
+
+.hint__btn { align-self: flex-start; min-height: 44px; }
+.hint__text { margin: 0; padding: 10px 14px; border-radius: var(--radius); border: 2px dashed var(--c-border, currentColor); background: var(--c-surface); }
+.feedback__why { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.feedback .btn { margin-top: 8px; }
