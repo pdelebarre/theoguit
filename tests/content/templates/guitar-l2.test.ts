@@ -544,7 +544,7 @@ describe('explanation correctness (independent tables)', () => {
         const delta = target.fret - root.fret;
         const terms: number[] = [];
         for (let st = root.string; st > target.string; st--) terms.push((OPEN_MIDI[st - 1] as number) - (OPEN_MIDI[st] as number));
-        const expected = terms.length === 0 ? String(delta) : `${terms.join(' + ')}${delta === 0 ? '' : ` ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`}`;
+        const expected = `${terms.join(' + ') || '0'} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`; // both terms always shown
         expect(t.params?.sum, `${id}#${s}`).toBe(expected);
         expect(terms.reduce((a, b) => a + b, 0) + delta).toBe(SEMIS[iv]);
       }

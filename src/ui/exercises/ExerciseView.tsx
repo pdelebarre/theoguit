@@ -52,7 +52,6 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
   const { t } = useTranslation();
   const text = useText();
   const [hintUsed, setHintUsed] = useState(false);
-  const hint = showHint ? hintFor(exercise) : null;
   const session = useMicSession();
   const micMode = useAppStore((s) => s.micMode);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -85,6 +84,8 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
   };
 
   const shown = exercise.type === 'play' && !playView ? exercise.fallback : exercise;
+  // The hint follows the displayed form: the play template's own hint names the chord, so it is for the mic view only.
+  const hint = showHint ? hintFor(shown) : null;
   let body;
   if (listening && exercise.type === 'play' && session?.mic && session.lib) {
     body = (

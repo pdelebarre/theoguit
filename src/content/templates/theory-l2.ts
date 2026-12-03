@@ -388,7 +388,7 @@ const scaleOrder: Template = {
     };
   },
   hint(ex) {
-    return { key: 'help.scale-order.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), pattern: ruleP('majorSteps'), names: ruleP('noteNames') } };
+    return { key: 'help.scale-order.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), pattern: ruleP('majorSteps') } };
   },
   explain(ex) {
     const tonic = promptNote(ex, 'tonic');

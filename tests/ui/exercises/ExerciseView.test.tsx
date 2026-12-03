@@ -94,6 +94,17 @@ describe('ExerciseView', () => {
     expect(screen.getByText('Missing: Sol')).toBeInTheDocument();
   });
 
+  it('wrong feedback shows the missing notes once: the Why lines carry them when present', () => {
+    const ex = getTemplate('scale-position').generate(createRng(2));
+    render(
+      <NoteContextProvider value={{ naming: 'letter', locale: 'en' }}>
+        <ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false, detail: { missing: [10] } }} answered={{ type: 'fret-build', positions: [] }} />
+      </NoteContextProvider>,
+    );
+    expect(screen.queryByText(/^Missing:/)).toBeNull();
+    expect(document.querySelectorAll('.feedback__why p').length).toBeGreaterThan(1);
+  });
+
   it('order: tap appends, tapping an answer item removes it, Check submits the order', () => {
     const onSubmit = vi.fn();
     render(<ExerciseView exercise={order} onSubmit={onSubmit} onContinue={vi.fn()} />);

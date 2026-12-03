@@ -46,7 +46,7 @@ export function FeedbackPanel({ exerciseId, feedback, exercise, answer, onReview
         {feedback.correct ? t(`lesson.praise.${praiseIndex(exerciseId)}`) : t('lesson.wrong')}
       </p>
       {feedback.correct && feedback.micBonus ? <p className="feedback__mic"><span aria-hidden="true">🎸 </span>{t('mic.play.bonus', { n: feedback.micBonus })}</p> : null}
-      {!feedback.correct && missing.length > 0 && <p>{t('lesson.missing', { notes: names })}</p>}
+      {!feedback.correct && missing.length > 0 && why.length <= 1 && <p>{t('lesson.missing', { notes: names })}</p>}
       {why.length > 0 && (
         <div className="feedback__why">
           <p><strong>{t('lesson.why')}</strong></p>

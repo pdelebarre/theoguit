@@ -758,7 +758,7 @@
       "yoursOut": "{{note}} is not in the {{tonic}} major scale."
     },
     "scale-order": {
-      "hint": "Start on {{tonic}} and climb with {{pattern}}. Each note name is used exactly once, in order ({{names}}, then it starts again).",
+      "hint": "Start on {{tonic}} and climb with {{pattern}}. Each note name is used exactly once, in alphabetical order, then it starts again.",
       "why": "{{tonic}} major: {{scale}} ({{pattern}})."
     },
     "key-sig-count": {

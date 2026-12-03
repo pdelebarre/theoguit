@@ -5,7 +5,7 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { noteToString, parseNote, pitchClass, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { checkFrench, checkHelpContract, initHelpI18n, mentions, render } from './helpTestUtil';
+import { EN, FR, checkFrench, checkHelpContract, initHelpI18n, optText, mentions, render } from './helpTestUtil';
 
 const SEEDS = 200;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -456,6 +456,23 @@ describe('cards, titles and units', () => {
   it('T5 cards quote the pattern and the C major scale', () => {
     expect((en.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
     expect((fr.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
+  });
+});
+
+describe('scale-order hint', () => {
+  beforeAll(initHelpI18n);
+  it('never spells the correct sequence in order, even with rule params rendered (200 seeds)', () => {
+    const t = getTemplate('scale-order');
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('scale-order', s);
+      if (ex.type !== 'order') throw new Error('expected order');
+      for (const ctx of [EN, FR]) {
+        const hint = render(t.hint?.(ex) as Text, ctx);
+        const names = ex.correctOrder.map((i) => render(optText(ex.items[i]), ctx));
+        const letters = (x: string) => x.replace(/[\s,;:→.()-]+/g, '');
+        expect(letters(hint), `#${s} ${ctx.locale}: ${hint}`).not.toContain(letters(names.slice(0, 4).join('')));
+      }
+    }
   });
 });
 

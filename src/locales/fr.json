@@ -715,8 +715,8 @@
       "whyLong_other": "{{a}} → {{b}} : {{interval}}, {{count}} demi-tons.",
       "yoursWider_one": "{{interval}} = {{count}} demi-ton : plus large que {{a}} → {{b}}.",
       "yoursWider_other": "{{interval}} = {{count}} demi-tons : plus large que {{a}} → {{b}}.",
-      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroit que {{a}} → {{b}}.",
-      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroit que {{a}} → {{b}}."
+      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroite que {{a}} → {{b}}.",
+      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroite que {{a}} → {{b}}."
     },
     "interval-above": {
       "hintOctave": "Une octave, c'est 12 demi-tons vers le haut : le nom de la note fait tout le tour des sept noms de notes. Sur quelle note arrives-tu ?",
@@ -740,8 +740,8 @@
       "whyLong_other": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-tons.",
       "yoursWider_one": "{{interval}} = {{count}} demi-ton : plus large que ce que tu as entendu.",
       "yoursWider_other": "{{interval}} = {{count}} demi-tons : plus large que ce que tu as entendu.",
-      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroit que ce que tu as entendu.",
-      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroit que ce que tu as entendu."
+      "yoursNarrower_one": "{{interval}} = {{count}} demi-ton : plus étroite que ce que tu as entendu.",
+      "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroite que ce que tu as entendu."
     },
     "scale-step-pattern": {
       "hint": "À partir du degré 1, la gamme majeure monte ainsi : {{pattern}} ; compte jusqu'au pas qui part du degré {{from}}.",
@@ -758,7 +758,7 @@
       "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
     },
     "scale-order": {
-      "hint": "Pars de {{tonic}} et monte avec {{pattern}}. Chaque nom de note est utilisé une seule fois, dans l'ordre ({{names}}, puis on recommence).",
+      "hint": "Pars de {{tonic}} et monte avec {{pattern}}. Chaque nom de note est utilisé une seule fois, dans l'ordre, puis on recommence.",
       "why": "{{tonic}} majeur : {{scale}} ({{pattern}})."
     },
     "key-sig-count": {

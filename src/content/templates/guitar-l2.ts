@@ -141,8 +141,8 @@ export function intervalShape(ivs: IntervalName[], skillId: string, id: string):
       // One term per string crossed (5, or 4 from string 3 to string 2), then the fret move.
       const terms: string[] = [];
       for (let st = root.string; st > target.string; st--) terms.push(String(pitchOf({ string: (st - 1) as StringNum, fret: 0 }) - pitchOf({ string: st as StringNum, fret: 0 })));
-      let sum = terms.join(' + ');
-      if (delta !== 0 || terms.length === 0) sum = sum ? `${sum} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}` : String(delta);
+      // Always both terms, the string part first ("0" on the same string), so the line matches its wording.
+      const sum = `${terms.join(' + ') || '0'} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`;
       const lines: Text[] = [
         { key: 'help.interval-shape.why', params: { interval: { interval: iv }, count: semis, rs: root.string, rf: root.fret, string: target.string, fret: target.fret, sum } },
       ];
