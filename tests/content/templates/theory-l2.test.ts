@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { noteToString, parseNote, pitchClass, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { checkFrench, checkHelpContract, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -455,5 +456,16 @@ describe('cards, titles and units', () => {
   it('T5 cards quote the pattern and the C major scale', () => {
     expect((en.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
     expect((fr.card as Record<string, string>)['T5-1']).toContain('{{C}} {{D}} {{E}} {{F}} {{G}} {{A}} {{B}} {{C}}');
+  });
+});
+
+describe('hints and explanations', () => {
+  const HELP_IDS = ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear', 'scale-step-pattern', 'scale-degree', 'scale-order', 'key-sig-count', 'key-from-sig'];
+  beforeAll(initHelpI18n);
+  it('every template has a hint and a why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(HELP_IDS);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
   });
 });

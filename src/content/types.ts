@@ -5,6 +5,8 @@ export type Param =
   | string
   | number
   | { note: Note }
+  /** A list of notes, rendered joined with arrows (a path or a spelled scale). */
+  | { notes: Note[] }
   | { interval: IntervalName }
   | { chord: { root: Note; q: ChordQuality } };
 

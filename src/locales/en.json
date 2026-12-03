@@ -608,5 +608,178 @@
       "confirm": "Set up the mic",
       "cancel": "Keep going"
     }
+  },
+  "help": {
+    "common": {
+      "yoursSame": "{{note}} is the note you started on: you have to move.",
+      "yoursAbove_one": "{{note}} is {{count}} half step above {{from}}.",
+      "yoursAbove_other": "{{note}} is {{count}} half steps above {{from}}.",
+      "yoursBelow_one": "{{note}} is {{count}} half step below {{from}}.",
+      "yoursBelow_other": "{{note}} is {{count}} half steps below {{from}}."
+    },
+    "alphabet-next": {
+      "hint_one": "The seven note names go round in a loop: after the last one, the first comes again. From {{note}}, move {{count}} name forward.",
+      "hint_other": "The seven note names go round in a loop: after the last one, the first comes again. From {{note}}, move {{count}} names forward.",
+      "why": "{{path}}: {{count}} forward from {{note}} lands on {{answer}}.",
+      "yoursSame": "{{note}} is the note you started on: you have to move forward.",
+      "yours_one": "{{note}} is {{count}} name after {{start}}.",
+      "yours_other": "{{note}} is {{count}} names after {{start}}."
+    },
+    "sharp-flat": {
+      "hintUp": "Here, a half step is the distance between two neighbouring frets. From {{note}}, move one fret up the neck, toward the higher notes.",
+      "hintDown": "Here, a half step is the distance between two neighbouring frets. From {{note}}, move one fret down the neck, toward the nut.",
+      "hintUpGap": "Here, a half step is the distance between two neighbouring frets. Careful: some natural notes have no sharp or flat between them, and {{note}} starts one of those pairs going up.",
+      "hintDownGap": "Here, a half step is the distance between two neighbouring frets. Careful: some natural notes have no sharp or flat between them, and {{note}} is the top of one of those pairs.",
+      "whyUp": "{{path}}: one fret up from {{note}} lands on {{answer}}.",
+      "whyDown": "{{path}}: one fret down from {{note}} lands on {{answer}}."
+    },
+    "enharmonic": {
+      "hintSharp": "One sound, two names. {{note}} is a half step above one natural note; it is also a half step below the next natural note. Name it from that other side.",
+      "hintFlat": "One sound, two names. {{note}} is a half step below one natural note; it is also a half step above the previous natural note. Name it from that other side.",
+      "why": "{{a}} and {{b}} are the same sound: it sits a half step above {{low}} and a half step below {{high}}.",
+      "yours_one": "{{note}} is {{count}} half step away from {{from}}, so it sounds different.",
+      "yours_other": "{{note}} is {{count}} half steps away from {{from}}, so it sounds different."
+    },
+    "step-identify": {
+      "hint": "Count the frets from {{a}} to {{b}} on a single string: one fret is the smallest step on the guitar, two frets are twice that, and any other distance has a different name. Careful: some natural notes have no sharp or flat between them.",
+      "whyHalf": "{{path}}: {{a}} to {{b}} is one fret, a half step.",
+      "whyWhole": "{{path}}: {{a}} to {{b}} is two frets, a whole step (two half steps).",
+      "whyNeither": "{{path}}: {{a}} to {{b}} is {{count}} half steps, so it is neither a half step nor a whole step.",
+      "yoursHalf": "A half step is exactly one fret; {{a}} to {{b}} is {{count}} frets.",
+      "yoursWhole_one": "A whole step is exactly two frets; {{a}} to {{b}} is {{count}} fret.",
+      "yoursWhole_other": "A whole step is exactly two frets; {{a}} to {{b}} is {{count}} frets.",
+      "yoursNeither_one": "“Neither” is for gaps other than one or two frets, but {{a}} to {{b}} is {{count}} fret.",
+      "yoursNeither_other": "“Neither” is for gaps other than one or two frets, but {{a}} to {{b}} is {{count}} frets."
+    },
+    "step-apply": {
+      "hintWholeUp": "Here, a whole step is two half steps, which means two frets. From {{note}}, move two frets up the neck. Careful: some natural notes have no sharp or flat between them.",
+      "hintWholeDown": "Here, a whole step is two half steps, which means two frets. From {{note}}, move two frets down the neck, toward the nut. Careful: some natural notes have no sharp or flat between them.",
+      "hintHalfUp": "Here, a half step is one fret. From {{note}}, move one fret up the neck. Careful: some natural notes have no sharp or flat between them.",
+      "hintHalfDown": "Here, a half step is one fret. From {{note}}, move one fret down the neck, toward the nut. Careful: some natural notes have no sharp or flat between them.",
+      "whyWholeUp": "{{path}}: a whole step up from {{note}} is two frets, so {{answer}}.",
+      "whyWholeDown": "{{path}}: a whole step down from {{note}} is two frets, so {{answer}}.",
+      "whyHalfUp": "{{path}}: a half step up from {{note}} is one fret, so {{answer}}.",
+      "whyHalfDown": "{{path}}: a half step down from {{note}} is one fret, so {{answer}}."
+    },
+    "rhythm-beats": {
+      "hint": "Count in quarter-note beats, one foot tap each. Every note value lasts half as long as the one before it: whole, half, quarter, eighth.",
+      "whyWhole": "A whole note lasts 4 beats: it fills a whole 4/4 bar.",
+      "whyHalf": "A half note lasts 2 beats: half of a 4/4 bar.",
+      "whyQuarter": "A quarter note lasts 1 beat: one foot tap.",
+      "whyEighth": "An eighth note lasts half a beat: two eighth notes fit in one beat.",
+      "yoursWhole": "4 beats is the length of a whole note.",
+      "yoursHalf": "2 beats is the length of a half note.",
+      "yoursQuarter": "1 beat is the length of a quarter note.",
+      "yoursEighth": "Half a beat is the length of an eighth note.",
+      "yoursOther": "{{count}} beats is the length of a dotted half note, not what you see here."
+    },
+    "rhythm-bar": {
+      "hintComplete": "Add up the beats of every note. Each value is twice as long as the next smaller one (eighth, quarter, half, whole), and a quarter note is one beat. A 4/4 bar must add up to exactly four beats.",
+      "hintCount": "Add up the beats of every note. Each value is twice as long as the next smaller one (eighth, quarter, half, whole), and a quarter note is one beat.",
+      "whyYes": "Yes: {{sum}} = 4 beats, a full 4/4 bar.",
+      "whyNo_one": "No: {{sum}} = {{total}} beat, but a 4/4 bar needs exactly 4.",
+      "whyNo_other": "No: {{sum}} = {{total}} beats, but a 4/4 bar needs exactly 4.",
+      "whyCount_one": "{{sum}} = {{count}} beat.",
+      "whyCount_other": "{{sum}} = {{count}} beats.",
+      "yoursYes_one": "Yes would mean the bar adds up to exactly 4 beats, but this one makes {{total}} beat.",
+      "yoursYes_other": "Yes would mean the bar adds up to exactly 4 beats, but this one makes {{total}} beats.",
+      "yoursNo": "No would mean the bar is too short or too long, but it adds up to exactly 4 beats.",
+      "yoursOver_one": "{{count}} beat is {{diff}} too many.",
+      "yoursOver_other": "{{count}} beats is {{diff}} too many.",
+      "yoursUnder_one": "{{count}} beat is {{diff}} too few.",
+      "yoursUnder_other": "{{count}} beats is {{diff}} too few."
+    },
+    "interval-semitones": {
+      "hint": "Climb the major scale from the lower note: a whole step covers two half steps, a half step covers one. Stop at the note matching the interval's number ({{interval}}): a third is the third note, a fifth the fifth note… then add up. Major and perfect intervals match the scale exactly; minor ones are one half step smaller.",
+      "hintTritone": "The tritone sits right between the perfect 4th and the perfect 5th. Work out how many half steps each of those has, then find what lies in between.",
+      "why_one": "{{interval}} = {{count}} half step: {{path}}.",
+      "why_other": "{{interval}} = {{count}} half steps: {{path}}.",
+      "whyLong_one": "{{interval}} = {{count}} half step.",
+      "whyLong_other": "{{interval}} = {{count}} half steps.",
+      "yours_one": "{{count}} half step = {{interval}}, not {{want}}.",
+      "yours_other": "{{count}} half steps = {{interval}}, not {{want}}."
+    },
+    "interval-name": {
+      "hint": "Count the letter names from {{a}} to {{b}}, including both ends: that gives the interval number (2nd, 3rd, 4th…). Then count the half steps to tell perfect, major and minor apart.",
+      "why_one": "{{a}} → {{b}}: {{interval}}, {{count}} half step ({{path}}).",
+      "why_other": "{{a}} → {{b}}: {{interval}}, {{count}} half steps ({{path}}).",
+      "whyLong_one": "{{a}} → {{b}}: {{interval}}, {{count}} half step.",
+      "whyLong_other": "{{a}} → {{b}}: {{interval}}, {{count}} half steps.",
+      "yoursWider_one": "{{interval}} = {{count}} half step: wider than {{a}} → {{b}}.",
+      "yoursWider_other": "{{interval}} = {{count}} half steps: wider than {{a}} → {{b}}.",
+      "yoursNarrower_one": "{{interval}} = {{count}} half step: narrower than {{a}} → {{b}}.",
+      "yoursNarrower_other": "{{interval}} = {{count}} half steps: narrower than {{a}} → {{b}}."
+    },
+    "interval-above": {
+      "hintOctave": "An octave is 12 half steps up: the letter name goes all the way round the musical alphabet. Which note do you end up on?",
+      "hint_one": "Going up {{count}} half step from {{note}} ({{interval}}), the letter name moves {{n}} forward in the musical alphabet. Find the note that fits both.",
+      "hint_other": "Going up {{count}} half steps from {{note}} ({{interval}}), the letter name moves {{n}} forward in the musical alphabet. Find the note that fits both.",
+      "why_one": "{{interval}} above {{note}}: {{answer}} ({{count}} half step: {{path}}).",
+      "why_other": "{{interval}} above {{note}}: {{answer}} ({{count}} half steps: {{path}}).",
+      "whyLong_one": "{{interval}} above {{note}}: {{answer}} ({{count}} half step).",
+      "whyLong_other": "{{interval}} above {{note}}: {{answer}} ({{count}} half steps).",
+      "yoursRoot": "{{note}} is the starting note itself, not a note above it.",
+      "yoursNamed_one": "{{note}} is {{count}} half step above {{root}} (interval: {{interval}}).",
+      "yoursNamed_other": "{{note}} is {{count}} half steps above {{root}} (interval: {{interval}}).",
+      "yoursPlain_one": "{{note}} is {{count}} half step above {{root}}.",
+      "yoursPlain_other": "{{note}} is {{count}} half steps above {{root}}."
+    },
+    "interval-ear": {
+      "hint": "Replay the two notes. First decide whether they are close together or far apart. Then sing up the scale from the first note (do, re, mi…) and see how many steps it takes to reach the second.",
+      "why_one": "You heard {{a}} → {{b}}: {{interval}}, {{count}} half step ({{path}}).",
+      "why_other": "You heard {{a}} → {{b}}: {{interval}}, {{count}} half steps ({{path}}).",
+      "whyLong_one": "You heard {{a}} → {{b}}: {{interval}}, {{count}} half step.",
+      "whyLong_other": "You heard {{a}} → {{b}}: {{interval}}, {{count}} half steps.",
+      "yoursWider_one": "{{interval}} = {{count}} half step: wider than what you heard.",
+      "yoursWider_other": "{{interval}} = {{count}} half steps: wider than what you heard.",
+      "yoursNarrower_one": "{{interval}} = {{count}} half step: narrower than what you heard.",
+      "yoursNarrower_other": "{{interval}} = {{count}} half steps: narrower than what you heard."
+    },
+    "scale-step-pattern": {
+      "hint": "A major scale has seven steps. Only two of them are the smaller kind; the other five are the bigger kind. Hum up the scale (do, re, mi…) and listen for where the pitch rises the least.",
+      "whyWhole": "Major scale steps: whole, whole, half, whole, whole, whole, half. Degree {{from}} to {{to}} is a whole step.",
+      "whyHalf": "Major scale steps: whole, whole, half, whole, whole, whole, half. Degree {{from}} to {{to}} is a half step.",
+      "yoursHalf": "A half step would be one fret; degrees {{from}} to {{to}} are two frets apart.",
+      "yoursWhole": "A whole step would be two frets; degrees {{from}} to {{to}} are one fret apart."
+    },
+    "scale-degree": {
+      "hint": "Build the {{tonic}} major scale: climb with whole, whole, half, whole, whole, whole, half, using each letter name once, in order. You are looking for degree {{deg}}.",
+      "why": "{{tonic}} major: {{scale}}. Degree {{deg}} is {{answer}}.",
+      "yoursInScale": "{{note}} is degree {{k}} of {{tonic}} major, not degree {{deg}}.",
+      "yoursRespell": "{{note}} sounds like a note of {{tonic}} major, but there it is spelled {{right}}: each letter name is used once.",
+      "yoursOut": "{{note}} is not in the {{tonic}} major scale."
+    },
+    "scale-order": {
+      "hint": "Start on {{tonic}} and climb: whole, whole, half, whole, whole, whole, half. Each letter name is used exactly once, in alphabetical order (after the last letter, start again).",
+      "why": "{{tonic}} major: {{scale}} (whole, whole, half, whole, whole, whole, half)."
+    },
+    "key-sig-count": {
+      "hint": "Count the steps around the circle of fifths, starting from the key with a clean signature: each fifth up adds one sharp, each fourth up (a fifth down) adds one flat.",
+      "whySharps_one": "{{tonic}} major has {{count}} sharp: {{list}}.",
+      "whySharps_other": "{{tonic}} major has {{count}} sharps: {{list}}.",
+      "whyFlats_one": "{{tonic}} major has {{count}} flat: {{list}}.",
+      "whyFlats_other": "{{tonic}} major has {{count}} flats: {{list}}.",
+      "whyNone": "{{tonic}} major has no sharps or flats: only natural notes.",
+      "yoursSharps_one": "{{count}} sharp belongs to {{key}} major, not {{tonic}} major.",
+      "yoursSharps_other": "{{count}} sharps belong to {{key}} major, not {{tonic}} major.",
+      "yoursFlats_one": "{{count}} flat belongs to {{key}} major, not {{tonic}} major.",
+      "yoursFlats_other": "{{count}} flats belong to {{key}} major, not {{tonic}} major.",
+      "yoursNone": "No sharps or flats is {{key}} major, not {{tonic}} major."
+    },
+    "key-from-sig": {
+      "hintSharps": "Start from the key with no sharps or flats and climb by perfect fifths, once for each sharp in the signature.",
+      "hintFlats": "Start from the key with no sharps or flats and climb by perfect fourths (or go down by perfect fifths), once for each flat in the signature.",
+      "hintNone": "Only one major key uses just the natural notes. Try building the major scale from each natural note: which one needs no sharp or flat?",
+      "whySharps_one": "{{count}} sharp: {{list}}. The key is a half step above the last sharp ({{last}}): {{answer}} major.",
+      "whySharps_other": "{{count}} sharps: {{list}}. The key is a half step above the last sharp ({{last}}): {{answer}} major.",
+      "whyFlats": "{{count}} flats: {{list}}. The key is named after the second-to-last flat: {{answer}} major.",
+      "whyFlat": "{{count}} flat: {{list}}. A single flat is the one case to learn by heart: {{answer}} major.",
+      "whyNone": "No sharps or flats: {{answer}} major, the key with only natural notes.",
+      "yoursSharps_one": "{{note}} major has {{count}} sharp.",
+      "yoursSharps_other": "{{note}} major has {{count}} sharps.",
+      "yoursFlats_one": "{{note}} major has {{count}} flat.",
+      "yoursFlats_other": "{{note}} major has {{count}} flats.",
+      "yoursNone": "{{note}} major has no sharps or flats."
+    }
   }
 }

@@ -1,4 +1,15 @@
 import { buildOptions } from '../options';
+import {
+  cap,
+  chosenText,
+  chromaticPath,
+  correctText,
+  noteP,
+  noteParam,
+  notesP,
+  numberParam,
+  promptNote,
+} from './help-util';
 import type { Rng } from '../rng';
 import type { Exercise, Option, Template, Text } from '../types';
 import {
@@ -34,6 +45,26 @@ function noteDistractors(correct: Note, prefer: 'sharp' | 'flat'): Option[] {
     .map(noteOpt);
 }
 
+/** Signed distance in half steps from `from` to `to`, folded into -5..6. */
+function signedSemitones(from: Note, to: Note): number {
+  const d = (pitchClass(to) - pitchClass(from) + 12) % 12;
+  return d > 6 ? d - 12 : d;
+}
+
+/** "N is k half steps above/below X" (or "where you started") for a wrong note answer to a step question. */
+function yoursFromNote(chosen: Note, from: Note): Text {
+  const d = signedSemitones(from, chosen);
+  const params = { note: noteP(chosen), from: noteP(from), count: Math.abs(d) };
+  if (d === 0) return { key: 'help.common.yoursSame', params };
+  return { key: d > 0 ? 'help.common.yoursAbove' : 'help.common.yoursBelow', params };
+}
+
+/** Suffix of the step-apply prompt key: WholeUp, WholeDown, HalfUp or HalfDown. */
+const stepSuffix = (ex: Exercise): string => cap(ex.prompt.text.key.split('.').pop() as string);
+
+/** Beats as text: whole numbers plain, halves as a vulgar fraction. */
+const fmtBeats = (b: number): string => (Number.isInteger(b) ? String(b) : `${Math.floor(b) || ''}½`);
+
 const NATURALS: Note[] = MUSICAL_ALPHABET.map((letter) => ({ letter, acc: 0 }));
 const SINGLE_ACCIDENTALS = ['C#', 'D#', 'F#', 'G#', 'A#', 'Db', 'Eb', 'Gb', 'Ab', 'Bb'].map(parseNote);
 /** Naturals plus the ten single-accidental notes; no E#/Fb/B#/Cb or double accidentals in level 1. */
@@ -54,6 +85,26 @@ const alphabetNext: Template = {
     const note = { note: { letter, acc: 0 as const } };
     const text: Text = n === 1 ? { key: 'ex.alphabet-next.one', params: { note } } : { key: 'ex.alphabet-next.many', params: { note, n } };
     return { id: exId('alphabet-next', itemId, rng), templateId: 'alphabet-next', itemId, skillId: 'T1-1', prompt: { text }, type: 'choice', options, correct };
+  },
+  hint(ex) {
+    const n = ex.itemId.split(':')[2];
+    return { key: 'help.alphabet-next.hint', params: { note: noteP(promptNote(ex)), count: Number(n) } };
+  },
+  explain(ex, answer) {
+    const [, letter, n] = ex.itemId.split(':') as [string, Letter, string];
+    const path = Array.from({ length: Number(n) + 1 }, (_, i): Note => ({ letter: nextLetter(letter, i), acc: 0 }));
+    const lines: Text[] = [
+      { key: 'help.alphabet-next.why', params: { path: notesP(path), count: Number(n), note: noteP(path[0] as Note), answer: noteP(path[path.length - 1] as Note) } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = noteParam(c);
+      const d = (MUSICAL_ALPHABET.indexOf(chosen.letter) - MUSICAL_ALPHABET.indexOf(letter) + 7) % 7;
+      lines.push(d === 0
+        ? { key: 'help.alphabet-next.yoursSame', params: { note: noteP(chosen) } }
+        : { key: 'help.alphabet-next.yours', params: { note: noteP(chosen), start: noteP(path[0] as Note), count: d } });
+    }
+    return lines;
   },
 };
 
@@ -79,6 +130,24 @@ const sharpFlat: Template = {
       correct,
     };
   },
+  hint(ex) {
+    const x = promptNote(ex);
+    const up = ex.prompt.text.key.endsWith('.up');
+    // E-F and B-C (going up), F-E and C-B (going down) have no note between them.
+    const gap = x.acc === 0 && (up ? x.letter === 'E' || x.letter === 'B' : x.letter === 'F' || x.letter === 'C');
+    return { key: `help.sharp-flat.hint${up ? 'Up' : 'Down'}${gap ? 'Gap' : ''}`, params: { note: noteP(x) } };
+  },
+  explain(ex, answer) {
+    const x = promptNote(ex);
+    const up = ex.prompt.text.key.endsWith('.up');
+    const right = noteParam(correctText(ex));
+    const lines: Text[] = [
+      { key: `help.sharp-flat.why${up ? 'Up' : 'Down'}`, params: { note: noteP(x), answer: noteP(right), path: notesP([x, right]) } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) lines.push(yoursFromNote(noteParam(c), x));
+    return lines;
+  },
 };
 
 // T1-3 -------------------------------------------------------------------------------------------
@@ -101,6 +170,23 @@ const enharmonic: Template = {
       options,
       correct,
     };
+  },
+  hint(ex) {
+    const x = promptNote(ex);
+    return { key: x.acc > 0 ? 'help.enharmonic.hintSharp' : 'help.enharmonic.hintFlat', params: { note: noteP(x) } };
+  },
+  explain(ex, answer) {
+    const x = promptNote(ex);
+    const right = noteParam(correctText(ex));
+    const low: Note = x.acc > 0 ? { letter: x.letter, acc: 0 } : { letter: nextLetter(x.letter, -1), acc: 0 };
+    const high: Note = x.acc > 0 ? { letter: nextLetter(x.letter, 1), acc: 0 } : { letter: x.letter, acc: 0 };
+    const lines: Text[] = [{ key: 'help.enharmonic.why', params: { a: noteP(x), b: noteP(right), low: noteP(low), high: noteP(high) } }];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = noteParam(c);
+      lines.push({ key: 'help.enharmonic.yours', params: { note: noteP(chosen), from: noteP(x), count: Math.abs(signedSemitones(x, chosen)) } });
+    }
+    return lines;
   },
 };
 
@@ -127,6 +213,25 @@ const stepIdentify: Template = {
       correct,
     };
   },
+  hint(ex) {
+    return { key: 'help.step-identify.hint', params: { a: noteP(promptNote(ex, 'a')), b: noteP(promptNote(ex, 'b')) } };
+  },
+  explain(ex, answer) {
+    const a = promptNote(ex, 'a');
+    const b = promptNote(ex, 'b');
+    const semis = (pitchClass(b) - pitchClass(a) + 12) % 12;
+    const kind = correctText(ex).key.replace('ex.common.', '');
+    const path = chromaticPath(a, semis, 1, a.acc < 0 ? 'flat' : 'sharp', b);
+    const lines: Text[] = [
+      { key: `help.step-identify.why${kind === 'halfStep' ? 'Half' : kind === 'wholeStep' ? 'Whole' : 'Neither'}`, params: { a: noteP(a), b: noteP(b), path: notesP(path), count: semis } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = c.key === 'ex.common.halfStep' ? 'Half' : c.key === 'ex.common.wholeStep' ? 'Whole' : 'Neither';
+      lines.push({ key: `help.step-identify.yours${chosen}`, params: { a: noteP(a), b: noteP(b), count: semis } });
+    }
+    return lines;
+  },
 };
 
 // T2-2 / T2-3 ------------------------------------------------------------------------------------
@@ -152,6 +257,23 @@ const stepApply: Template = {
       correct,
     };
   },
+  hint(ex) {
+    return { key: `help.step-apply.hint${stepSuffix(ex)}`, params: { note: noteP(promptNote(ex)) } };
+  },
+  explain(ex, answer) {
+    const x = promptNote(ex);
+    const suffix = stepSuffix(ex);
+    const dir = suffix.endsWith('Up') ? 1 : -1;
+    const semis = suffix.startsWith('Whole') ? 2 : 1;
+    const right = noteParam(correctText(ex));
+    const prefer = x.acc > 0 ? 'sharp' : x.acc < 0 ? 'flat' : dir === 1 ? 'sharp' : 'flat';
+    const lines: Text[] = [
+      { key: `help.step-apply.why${suffix}`, params: { note: noteP(x), answer: noteP(right), path: notesP(chromaticPath(x, semis, dir, prefer, right)) } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) lines.push(yoursFromNote(noteParam(c), x));
+    return lines;
+  },
 };
 
 // T3-1 -------------------------------------------------------------------------------------------
@@ -176,6 +298,20 @@ const rhythmBeats: Template = {
       options,
       correct,
     };
+  },
+  hint() {
+    return { key: 'help.rhythm-beats.hint' };
+  },
+  explain(ex, answer) {
+    const v = ex.itemId.split(':')[1] as NoteValue;
+    const lines: Text[] = [{ key: `help.rhythm-beats.why${cap(v)}` }];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const beats = c.key === 'ex.common.halfBeat' ? 0.5 : numberParam(c);
+      const name = (Object.keys(BEATS) as NoteValue[]).find((k) => BEATS[k] === beats);
+      lines.push(name ? { key: `help.rhythm-beats.yours${cap(name)}` } : { key: 'help.rhythm-beats.yoursOther', params: { count: beats } });
+    }
+    return lines;
   },
 };
 
@@ -239,6 +375,32 @@ const rhythmBar: Template = {
       type: 'choice',
       ...built,
     };
+  },
+  hint(ex) {
+    return { key: ex.prompt.text.key.endsWith('.complete') ? 'help.rhythm-bar.hintComplete' : 'help.rhythm-bar.hintCount' };
+  },
+  explain(ex, answer) {
+    const values = ex.prompt.media?.kind === 'rhythm' ? ex.prompt.media.values : [];
+    const sum = values.map((v) => fmtBeats(BEATS[v])).join(' + ');
+    const t = total(values);
+    const complete = ex.prompt.text.key.endsWith('.complete');
+    const lines: Text[] = [
+      complete
+        ? t === 4
+          ? { key: 'help.rhythm-bar.whyYes', params: { sum } }
+          : { key: 'help.rhythm-bar.whyNo', params: { sum, total: fmtBeats(t), count: t } }
+        : { key: 'help.rhythm-bar.whyCount', params: { sum, count: t } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) {
+      if (c.key === 'ex.common.yes') lines.push({ key: 'help.rhythm-bar.yoursYes', params: { total: fmtBeats(t), count: t } });
+      else if (c.key === 'ex.common.no') lines.push({ key: 'help.rhythm-bar.yoursNo' });
+      else {
+        const n = numberParam(c);
+        lines.push({ key: `help.rhythm-bar.yours${n > t ? 'Over' : 'Under'}`, params: { count: n, diff: fmtBeats(Math.abs(n - t)) } });
+      }
+    }
+    return lines;
   },
 };
 

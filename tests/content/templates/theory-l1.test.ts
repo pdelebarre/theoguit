@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Media, Option, Param, Text } from '../../../src/content/types';
 import { BEATS, noteToString, parseNote, pitchClass, type Note, type NoteValue } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { checkFrench, checkHelpContract, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -271,5 +272,16 @@ describe('cards and titles', () => {
       expect(typeof lookup(en, `unit.${u}`)).toBe('string');
       expect(typeof lookup(fr, `unit.${u}`)).toBe('string');
     }
+  });
+});
+
+describe('hints and explanations', () => {
+  const HELP_IDS = ['alphabet-next', 'sharp-flat', 'enharmonic', 'step-identify', 'step-apply', 'rhythm-beats', 'rhythm-bar'];
+  beforeAll(initHelpI18n);
+  it('every template has a hint and a why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(HELP_IDS);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
   });
 });

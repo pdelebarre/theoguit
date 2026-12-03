@@ -1,12 +1,28 @@
 import { buildOptions } from '../options';
+import {
+  chosenText,
+  chromaticPath,
+  correctText,
+  intervalP,
+  noteP,
+  noteParam,
+  notesP,
+  numberParam,
+  promptInterval,
+  promptNote,
+  promptNumber,
+  stripOctave,
+} from './help-util';
 import type { Rng } from '../rng';
-import type { Exercise, Option, Template } from '../types';
+import type { Exercise, Option, Param, Template, Text } from '../types';
 import {
   MAJOR_KEYS,
   MAJOR_STEPS,
   MUSICAL_ALPHABET,
   fromMidi,
   intervalAbove,
+  intervalBetween,
+  semitonesBetween,
   keyForSignature,
   keySignature,
   majorScale,
@@ -21,7 +37,6 @@ import {
 
 const exId = (templateId: string, itemId: string, rng: Rng): string => `${templateId}:${itemId}:${rng.int(0, 1e9)}`;
 
-const stripOctave = (n: Note): Note => ({ letter: n.letter, acc: n.acc });
 const noteOpt = (note: Note): Option => ({ text: { key: 'ex.common.note', params: { note: { note } } } });
 const wordOpt = (key: string): Option => ({ text: { key } });
 const intervalOpt = (interval: IntervalName): Option => ({ text: { key: 'ex.common.interval', params: { interval: { interval } } } });
@@ -49,6 +64,24 @@ function nearest<T>(rng: Rng, candidates: T[], distance: (c: T) => number, count
     if (out.length >= count) break;
   }
   return out.slice(0, count);
+}
+
+/** The interval named by an option text's `interval` param. */
+function intervalParam(t: Text): IntervalName {
+  const p = t.params?.interval;
+  if (!p || typeof p !== 'object' || !('interval' in p)) throw new Error('no interval param');
+  return p.interval;
+}
+
+/**
+ * "Why" line for an interval: shows the chromatic path from `root` to its upper note when it is worth showing (2 to 7 half steps),
+ * otherwise just the half-step count. `base` holds the params the key needs besides `count` and `path`.
+ */
+function whyInterval(key: string, base: Record<string, Param>, root: Note, iv: IntervalName, semis: number, top?: Note): Text {
+  if (semis > 7 || semis < 2) return { key: `${key}Long`, params: { ...base, count: semis } };
+  const upper = top ?? intervalAbove(root, iv);
+  const prefer = upper.acc < 0 || (upper.acc === 0 && root.acc < 0) ? 'flat' : 'sharp';
+  return { key, params: { ...base, count: semis, path: notesP(chromaticPath(root, semis, 1, prefer, upper)) } };
 }
 
 const NATURALS: Note[] = MUSICAL_ALPHABET.map((letter) => ({ letter, acc: 0 }));
@@ -109,6 +142,22 @@ const intervalSemitones: Template = {
       correct,
     };
   },
+  hint(ex) {
+    const iv = promptInterval(ex);
+    return { key: iv === 'TT' ? 'help.interval-semitones.hintTritone' : 'help.interval-semitones.hint', params: { interval: intervalP(iv) } };
+  },
+  explain(ex, answer) {
+    const iv = promptInterval(ex);
+    const semis = INTERVALS[iv].semitones;
+    const lines: Text[] = [whyInterval('help.interval-semitones.why', { interval: intervalP(iv) }, { letter: 'C', acc: 0 }, iv, semis)];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const count = numberParam(c);
+      const named = (Object.keys(INTERVALS) as IntervalName[]).find((n) => INTERVALS[n].semitones === count) ?? iv;
+      lines.push({ key: 'help.interval-semitones.yours', params: { count, interval: intervalP(named), want: intervalP(iv) } });
+    }
+    return lines;
+  },
 };
 
 // T4-2 -------------------------------------------------------------------------------------------
@@ -129,6 +178,26 @@ const intervalName: Template = {
       correct,
     };
   },
+  hint(ex) {
+    return { key: 'help.interval-name.hint', params: { a: noteP(promptNote(ex, 'a')), b: noteP(promptNote(ex, 'b')) } };
+  },
+  explain(ex, answer) {
+    const a = promptNote(ex, 'a');
+    const b = promptNote(ex, 'b');
+    const iv = intervalParam(correctText(ex));
+    const semis = INTERVALS[iv].semitones;
+    const lines: Text[] = [whyInterval('help.interval-name.why', { a: noteP(a), b: noteP(b), interval: intervalP(iv) }, a, iv, semis, b)];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const other = intervalParam(c);
+      const count = INTERVALS[other].semitones;
+      lines.push({
+        key: `help.interval-name.yours${count > semis ? 'Wider' : 'Narrower'}`,
+        params: { interval: intervalP(other), count, a: noteP(a), b: noteP(b) },
+      });
+    }
+    return lines;
+  },
 };
 
 const intervalAboveTemplate: Template = {
@@ -148,6 +217,32 @@ const intervalAboveTemplate: Template = {
       options,
       correct,
     };
+  },
+  hint(ex) {
+    const iv = promptInterval(ex);
+    // The octave above a note has the same name, so the hint must not mention the root.
+    if (iv === 'P8') return { key: 'help.interval-above.hintOctave' };
+    return {
+      key: 'help.interval-above.hint',
+      params: { interval: intervalP(iv), note: noteP(promptNote(ex)), count: INTERVALS[iv].semitones, n: INTERVALS[iv].degree },
+    };
+  },
+  explain(ex, answer) {
+    const root = promptNote(ex);
+    const iv = promptInterval(ex);
+    const top = noteParam(correctText(ex));
+    const semis = INTERVALS[iv].semitones;
+    const lines: Text[] = [whyInterval('help.interval-above.why', { interval: intervalP(iv), note: noteP(root), answer: noteP(top) }, root, iv, semis, top)];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = noteParam(c);
+      const d = semitonesBetween(root, chosen);
+      const named = d === 0 ? null : intervalBetween(root, chosen);
+      if (d === 0) lines.push({ key: 'help.interval-above.yoursRoot', params: { note: noteP(chosen) } });
+      else if (named) lines.push({ key: 'help.interval-above.yoursNamed', params: { note: noteP(chosen), root: noteP(root), count: d, interval: intervalP(named) } });
+      else lines.push({ key: 'help.interval-above.yoursPlain', params: { note: noteP(chosen), root: noteP(root), count: d } });
+    }
+    return lines;
   },
 };
 
@@ -172,6 +267,23 @@ const intervalEar: Template = {
       correct,
     };
   },
+  hint() {
+    return { key: 'help.interval-ear.hint' };
+  },
+  explain(ex, answer) {
+    const cue = ex.prompt.media?.kind === 'audio' && ex.prompt.media.cue.type === 'notes-seq' ? ex.prompt.media.cue.notes : [];
+    const [lo, hi] = [stripOctave(cue[0] as Note), stripOctave(cue[1] as Note)];
+    const iv = intervalParam(correctText(ex));
+    const semis = INTERVALS[iv].semitones;
+    const lines: Text[] = [whyInterval('help.interval-ear.why', { a: noteP(lo), b: noteP(hi), interval: intervalP(iv) }, lo, iv, semis, hi)];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const other = intervalParam(c);
+      const count = INTERVALS[other].semitones;
+      lines.push({ key: `help.interval-ear.yours${count > semis ? 'Wider' : 'Narrower'}`, params: { interval: intervalP(other), count } });
+    }
+    return lines;
+  },
 };
 
 // T5-1 -------------------------------------------------------------------------------------------
@@ -192,6 +304,16 @@ const scaleStepPattern: Template = {
       options,
       correct,
     };
+  },
+  hint() {
+    return { key: 'help.scale-step-pattern.hint' };
+  },
+  explain(ex, answer) {
+    const params = { from: promptNumber(ex, 'from'), to: promptNumber(ex, 'to') };
+    const whole = correctText(ex).key === 'ex.common.wholeStep';
+    const lines: Text[] = [{ key: `help.scale-step-pattern.why${whole ? 'Whole' : 'Half'}`, params }];
+    if (chosenText(ex, answer)) lines.push({ key: `help.scale-step-pattern.yours${whole ? 'Half' : 'Whole'}`, params });
+    return lines;
   },
 };
 
@@ -215,6 +337,27 @@ const scaleDegree: Template = {
       options,
       correct,
     };
+  },
+  hint(ex) {
+    return { key: 'help.scale-degree.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), deg: promptNumber(ex, 'deg') } };
+  },
+  explain(ex, answer) {
+    const tonic = promptNote(ex, 'tonic');
+    const deg = promptNumber(ex, 'deg');
+    const scale = majorScale(tonic);
+    const lines: Text[] = [
+      { key: 'help.scale-degree.why', params: { tonic: noteP(tonic), scale: notesP(scale), deg, answer: noteP(scale[deg - 1] as Note) } },
+    ];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = noteParam(c);
+      const exact = scale.findIndex((n) => n.letter === chosen.letter && n.acc === chosen.acc);
+      const samePitch = scale.findIndex((n) => pitchClass(n) === pitchClass(chosen));
+      if (exact >= 0) lines.push({ key: 'help.scale-degree.yoursInScale', params: { note: noteP(chosen), k: exact + 1, tonic: noteP(tonic), deg } });
+      else if (samePitch >= 0) lines.push({ key: 'help.scale-degree.yoursRespell', params: { note: noteP(chosen), right: noteP(scale[samePitch] as Note), tonic: noteP(tonic) } });
+      else lines.push({ key: 'help.scale-degree.yoursOut', params: { note: noteP(chosen), tonic: noteP(tonic) } });
+    }
+    return lines;
   },
 };
 
@@ -241,6 +384,13 @@ const scaleOrder: Template = {
       items,
       correctOrder,
     };
+  },
+  hint(ex) {
+    return { key: 'help.scale-order.hint', params: { tonic: noteP(promptNote(ex, 'tonic')) } };
+  },
+  explain(ex) {
+    const tonic = promptNote(ex, 'tonic');
+    return [{ key: 'help.scale-order.why', params: { tonic: noteP(tonic), scale: notesP(majorScale(tonic)) } }];
   },
 };
 
@@ -279,6 +429,24 @@ const keySigCount: Template = {
       correct,
     };
   },
+  hint() {
+    return { key: 'help.key-sig-count.hint' };
+  },
+  explain(ex, answer) {
+    const tonic = promptNote(ex, 'tonic');
+    const { sharps, flats, accidentals } = keySignature(tonic);
+    const params = { tonic: noteP(tonic), count: sharps || flats, list: notesP(accidentals) };
+    const lines: Text[] = [{ key: sharps ? 'help.key-sig-count.whySharps' : flats ? 'help.key-sig-count.whyFlats' : 'help.key-sig-count.whyNone', params }];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const p = c.key === 'ex.common.noAccidentals' ? 0 : (c.key === 'ex.common.sharps' ? 1 : -1) * numberParam(c);
+      lines.push({
+        key: p > 0 ? 'help.key-sig-count.yoursSharps' : p < 0 ? 'help.key-sig-count.yoursFlats' : 'help.key-sig-count.yoursNone',
+        params: { count: Math.abs(p), key: noteP(keyOfSig(p)), tonic: noteP(tonic) },
+      });
+    }
+    return lines;
+  },
 };
 
 const keyFromSig: Template = {
@@ -299,6 +467,27 @@ const keyFromSig: Template = {
       options,
       correct,
     };
+  },
+  hint(ex) {
+    const k = ex.prompt.text.key;
+    return { key: k.endsWith('.sharps') ? 'help.key-from-sig.hintSharps' : k.endsWith('.flats') ? 'help.key-from-sig.hintFlats' : 'help.key-from-sig.hintNone' };
+  },
+  explain(ex, answer) {
+    const key = noteParam(correctText(ex));
+    const { sharps, flats, accidentals } = keySignature(key);
+    const params = { count: sharps || flats, list: notesP(accidentals), last: noteP(accidentals[accidentals.length - 1] ?? key), answer: noteP(key) };
+    const why = sharps ? 'help.key-from-sig.whySharps' : flats === 1 ? 'help.key-from-sig.whyFlat' : flats ? 'help.key-from-sig.whyFlats' : 'help.key-from-sig.whyNone';
+    const lines: Text[] = [{ key: why, params }];
+    const c = chosenText(ex, answer);
+    if (c) {
+      const chosen = noteParam(c);
+      const sig = keySignature(chosen);
+      lines.push({
+        key: sig.sharps ? 'help.key-from-sig.yoursSharps' : sig.flats ? 'help.key-from-sig.yoursFlats' : 'help.key-from-sig.yoursNone',
+        params: { note: noteP(chosen), count: sig.sharps || sig.flats },
+      });
+    }
+    return lines;
   },
 };
 

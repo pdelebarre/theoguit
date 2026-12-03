@@ -10,6 +10,7 @@ export interface NoteContextValue {
 function renderParam(t: TFunction, p: Param, ctx: NoteContextValue): string | number {
   if (typeof p === 'string' || typeof p === 'number') return p;
   if ('note' in p) return formatNote(p.note, { ...ctx, form: 'short' });
+  if ('notes' in p) return p.notes.map((n) => formatNote(n, { ...ctx, form: 'short' })).join(' → ');
   if ('interval' in p) return t(`interval.${p.interval}`);
   const { root } = chordSymbol(p.chord.root, p.chord.q);
   return `${formatNote(root, { ...ctx, form: 'short' })}${t(`chord.suffix.${p.chord.q}`)}`;
