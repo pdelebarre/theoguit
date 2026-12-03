@@ -1,6 +1,7 @@
 import { chordNotes, noteAt, pitchClass, type ChordQuality, type Note, type PitchClass } from '../../theory';
 import type { Rng } from '../rng';
-import type { Exercise, MicTarget, Param, Template } from '../types';
+import type { Exercise, MicTarget, Param, Template, Text } from '../types';
+import { chordParam, listP, noteP, promptNote, promptNumber, ruleP, stripOctave } from './help-util';
 import { noteOnStringLow, openChordName } from './guitar-l1';
 import { noteOnStringUpper, powerName } from './guitar-l2';
 
@@ -40,6 +41,12 @@ function playNote(id: string, skillId: string, base: Template): Template {
       const pc = pitchClass(noteAt(fallback.accept[0]!));
       return play(id, skillId, `play-note:${pc}`, rng, { key: 'ex.play-note.prompt', params: fallback.prompt.text.params }, { kind: 'note', pc }, fallback);
     },
+    hint: (ex): Text => ({
+      key: 'help.play-note.hint',
+      params: { note: noteP(promptNote(ex)), string: promptNumber(ex, 'string'), tuning: ruleP('tuning'), adjacent: ruleP('adjacentStrings'), octave: ruleP('octaveFret'), gaps: ruleP('naturalGaps') },
+    }),
+    // Mic path: the note's place on the string, explained as for the tap version.
+    explain: (ex): Text[] => (ex.type === 'play' ? (base.explain?.(ex.fallback) ?? []).slice(0, 1) : []),
   };
 }
 
@@ -55,6 +62,11 @@ const playChord: Template = {
     const params: Record<string, Param> = { chord: { chord } };
     return play('play-chord', 'G3-1', `play-chord:${name}`, rng, { key: 'ex.play-chord.prompt', params }, { kind: 'chord', pcs }, fallback, fallback.prompt.media);
   },
+  hint: (ex): Text => ({ key: 'help.play-chord.hint', params: { chord: ex.prompt.text.params?.chord as Param } }),
+  explain(ex): Text[] {
+    const chord = chordParam(ex.prompt.text);
+    return [{ key: 'help.play-chord.why', params: { chord: { chord }, list: listP(chordNotes(chord.root, chord.q).map(stripOctave)) } }];
+  },
 };
 
 const playPower: Template = {
@@ -66,6 +78,12 @@ const playPower: Template = {
     const [root, fifth] = chordNotes(chord.root, '5').map(pitchClass) as [PitchClass, PitchClass];
     const params: Record<string, Param> = { chord: { chord } };
     return play('play-power', 'G8-1', `play-power:${sharpName(root)}`, rng, { key: 'ex.play-power.prompt', params }, { kind: 'power', pcs: [root, fifth] }, fallback);
+  },
+  hint: (ex): Text => ({ key: 'help.play-power.hint', params: { chord: ex.prompt.text.params?.chord as Param, shape: ruleP('powerShape') } }),
+  explain(ex): Text[] {
+    const chord = chordParam(ex.prompt.text);
+    const [root, fifth] = chordNotes(chord.root, '5').map(stripOctave) as [Note, Note];
+    return [{ key: 'help.play-power.why', params: { chord: { chord }, root: noteP(root), fifth: noteP(fifth) } }];
   },
 };
 

@@ -4,6 +4,7 @@ import { initI18n, renderText, type NoteContextValue } from '../../../src/i18n';
 import { createRng } from '../../../src/content/rng';
 import { getTemplate } from '../../../src/content/templates';
 import type { Exercise, Option, Param, Text } from '../../../src/content/types';
+import { noteAt, pitchClass, positionsOf, fromMidi, type FretPos } from '../../../src/theory';
 
 export const SEEDS = 200;
 export const EN: NoteContextValue = { naming: 'letter', locale: 'en' };
@@ -40,7 +41,8 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordRe = (needle: string, caseSensitive: boolean): RegExp =>
   new RegExp(`(?<![\\p{L}\\p{N}])${escape(needle)}(?![\\p{L}\\p{N}♯♭𝄪𝄫])`, caseSensitive ? 'u' : 'iu');
 
-const hasNote = (t: Text): boolean => Object.values(t.params ?? {}).some((p) => typeof p === 'object' && 'note' in p);
+/** Notes and chords are written with capital letters, so they are matched case-sensitively (not the article "a"). */
+const hasNote = (t: Text): boolean => Object.values(t.params ?? {}).some((p) => typeof p === 'object' && ('note' in p || 'chord' in p));
 
 /** Whole-word search: notes are case-sensitive (so the article "a" is not the note A); words and numbers are not. */
 export function mentions(haystack: string, option: Text, ctx: NoteContextValue): boolean {
@@ -131,4 +133,54 @@ export function checkFrench(ids: string[], expectSyllables: string[]): void {
     }
   }
   for (const s of expectSyllables) expect([...seen], s).toContain(s);
+}
+
+/** Every position the learner could tap/build to be right (fret-tap accept list, or all positions of the target pitch classes in range). */
+export function acceptedPositions(ex: Exercise): FretPos[] {
+  if (ex.type === 'fret-tap') return ex.accept;
+  if (ex.type === 'fret-build') {
+    return ex.target.exactPositions ?? ex.target.pitchClasses.flatMap((pc) => positionsOf(pc, { strings: ex.strings, minFret: ex.fretRange[0], maxFret: ex.fretRange[1] }));
+  }
+  throw new Error('fret exercise expected');
+}
+
+/** Pitch classes named in the prompt (note params, chord roots): a hint may repeat those. */
+function promptPcs(ex: Exercise): Set<number> {
+  const out = new Set<number>();
+  for (const p of Object.values(ex.prompt.text.params ?? {})) {
+    if (typeof p !== 'object') continue;
+    if ('note' in p) out.add(pitchClass(p.note));
+    if ('chord' in p) out.add(pitchClass(p.chord.root));
+  }
+  return out;
+}
+
+/**
+ * Tap/build exercises: the hint (general rules blanked) never states an accepted fret ("fret 3") and never names a target
+ * note that the prompt does not already show.
+ */
+export function checkTapHints(ids: string[]): void {
+  for (const id of ids) {
+    const t = getTemplate(id);
+    for (let seed = 0; seed < SEEDS; seed++) {
+      const ex = gen(id, seed);
+      if (ex.type !== 'fret-tap' && ex.type !== 'fret-build') continue;
+      const hint = (t.hint as NonNullable<typeof t.hint>)(ex);
+      const frets = new Set(acceptedPositions(ex).map((p) => p.fret));
+      const shown = promptPcs(ex);
+      const pcs = new Set(acceptedPositions(ex).map((p) => pitchClass(noteAt(p))));
+      for (const ctx of [EN, FR]) {
+        const h = render(withoutRules(hint), ctx);
+        for (const f of frets) expect(h, `${id}#${seed} ${ctx.locale} states fret ${f}: ${h}`).not.toMatch(new RegExp(`(fret|case)\\s+${f}(?![\\d])`, 'i'));
+        for (const pc of pcs) {
+          if (shown.has(pc)) continue;
+          for (const prefer of ['sharp', 'flat'] as const) {
+            const n = fromMidi(60 + pc, prefer);
+            const name: Text = { key: 'ex.common.note', params: { note: { note: { letter: n.letter, acc: n.acc } } } };
+            expect(mentions(h, name, ctx), `${id}#${seed} ${ctx.locale} names ${render(name, ctx)}: ${h}`).toBe(false);
+          }
+        }
+      }
+    }
+  }
 }

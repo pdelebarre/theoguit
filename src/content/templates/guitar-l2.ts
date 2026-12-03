@@ -1,9 +1,11 @@
 import { buildOptions } from '../options';
 import type { Rng } from '../rng';
-import type { Exercise, Media, Option, Template } from '../types';
+import type { Exercise, Media, Option, Param, Template, Text } from '../types';
+import { chordParam as chordOfText, chosenText, correctText, listP, noteP, notesP, promptInterval, promptNote, ruleP, stripOctave as plain } from './help-util';
 import { noteOnString } from './guitar-l1';
 import {
   INTERVALS,
+  chordNotes,
   MAJOR_KEYS,
   fromMidi,
   majorScale,
@@ -66,6 +68,15 @@ const noteAnywhere: Template = {
       target: { pitchClasses: [pc], exactPositions: positionsOf(pc, { strings: ALL_STRINGS, minFret: 0, maxFret: 5 }) },
     };
   },
+  hint: (ex): Text => ({
+    key: 'help.note-anywhere.hint',
+    params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning'), adjacent: ruleP('adjacentStrings'), gaps: ruleP('naturalGaps') },
+  }),
+  explain(ex): Text[] {
+    if (ex.type !== 'fret-build') return [];
+    const where = (ex.target.exactPositions ?? []).map((p) => `${p.string}:${p.fret}`).join(', ');
+    return [{ key: 'help.note-anywhere.why', params: { note: noteP(promptNote(ex)), where } }];
+  },
 };
 
 // G6 ----------------------------------------------------------------------------------------------
@@ -109,6 +120,30 @@ export function intervalShape(ivs: IntervalName[], skillId: string, id: string):
         accept,
       };
     },
+    hint(ex): Text {
+      const iv = promptInterval(ex);
+      return { key: 'help.interval-shape.hint', params: { interval: { interval: iv }, count: INTERVALS[iv].semitones, jump: ruleP('stringJump') } };
+    },
+    explain(ex, answer): Text[] {
+      if (ex.type !== 'fret-tap' || ex.prompt.media?.kind !== 'fretboard') return [];
+      const root = (ex.prompt.media.marks[0] as { pos: FretPos }).pos;
+      const iv = promptInterval(ex);
+      const semis = INTERVALS[iv].semitones;
+      // The accepted spot needing the smallest fret move: the familiar shape.
+      const target = [...ex.accept].sort((a, b) => Math.abs(a.fret - root.fret) - Math.abs(b.fret - root.fret) || root.string - a.string - (root.string - b.string))[0] as FretPos;
+      const jump = pitchOf({ string: target.string, fret: 0 }) - pitchOf({ string: root.string, fret: 0 });
+      const delta = target.fret - root.fret;
+      const sum = `${jump} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`;
+      const lines: Text[] = [
+        { key: 'help.interval-shape.why', params: { interval: { interval: iv }, count: semis, rs: root.string, rf: root.fret, string: target.string, fret: target.fret, sum } },
+      ];
+      if (answer?.type === 'fret-tap') {
+        const d = pitchOf(answer.pos) - pitchOf(root);
+        const params = { count: Math.abs(d), interval: { interval: iv }, want: semis };
+        lines.push(d === 0 ? { key: 'help.interval-shape.yoursRoot' } : { key: d > 0 ? 'help.interval-shape.yoursAbove' : 'help.interval-shape.yoursBelow', params });
+      }
+      return lines;
+    },
   };
 }
 
@@ -129,6 +164,18 @@ function scalePositionSetup(rng: Rng) {
   return { tonic, root: { string: 6, fret } as FretPos, scale, range, key: noteToString(tonic) };
 }
 
+/** The spelled major scale of the prompt's tonic. */
+const spelledScale = (ex: Exercise): Note[] => majorScale(promptNote(ex, 'tonic')).map(stripOctave);
+
+/** A scale or chromatic note of a tapped position, spelled to match the key (scale spelling, else sharps/flats by key). */
+function spellInKey(pos: FretPos, scale: Note[]): Note {
+  const pc = pcOf(pos);
+  const inScale = scale.find((n) => pitchClass(n) === pc);
+  if (inScale) return inScale;
+  const flats = scale.some((n) => n.acc < 0);
+  return spell(pc, flats ? 'flat' : 'sharp');
+}
+
 const scalePosition: Template = {
   id: 'scale-position',
   skillId: 'G7-1',
@@ -147,6 +194,25 @@ const scalePosition: Template = {
       fretRange: range,
       target: { pitchClasses: [...scale].sort((a, b) => a - b) },
     };
+  },
+  hint: (ex): Text => ({ key: 'help.scale-position.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), pattern: ruleP('majorSteps'), frets: ruleP('stepFrets') } }),
+  explain(ex, answer): Text[] {
+    if (ex.type !== 'fret-build') return [];
+    const scale = spelledScale(ex);
+    const tonic = noteP(promptNote(ex, 'tonic'));
+    const lines: Text[] = [{ key: 'help.scale-position.why', params: { tonic, scale: notesP(scale), pattern: ruleP('majorSteps') } }];
+    if (answer?.type === 'fret-build') {
+      const pcs = new Set(scale.map(pitchClass));
+      const extra = answer.positions.find((p) => !pcs.has(pcOf(p)));
+      if (extra) {
+        lines.push({ key: 'help.scale-position.yoursExtra', params: { note: noteP(spellInKey(extra, scale)), string: extra.string, fret: extra.fret, tonic } });
+      } else {
+        const tapped = new Set(answer.positions.map(pcOf));
+        const missing = scale.filter((n) => !tapped.has(pitchClass(n)));
+        if (missing.length) lines.push({ key: 'help.scale-position.yoursMissing', params: { list: listP(missing) } });
+      }
+    }
+    return lines;
   },
 };
 
@@ -175,6 +241,21 @@ const scalePositionMissing: Template = {
       fretRange: range,
       accept,
     };
+  },
+  hint: (ex): Text => ({ key: 'help.scale-position-missing.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), pattern: ruleP('majorSteps') } }),
+  explain(ex, answer): Text[] {
+    const scale = spelledScale(ex);
+    const deg = Number(ex.itemId.split(':')[2]);
+    const tonic = noteP(promptNote(ex, 'tonic'));
+    const lines: Text[] = [{ key: 'help.scale-position-missing.why', params: { tonic, scale: notesP(scale), deg, note: noteP(scale[deg - 1] as Note) } }];
+    if (answer?.type === 'fret-tap') {
+      const note = spellInKey(answer.pos, scale);
+      const k = scale.findIndex((n) => pitchClass(n) === pitchClass(note)) + 1;
+      lines.push(k > 0
+        ? { key: 'help.scale-position-missing.yoursShown', params: { note: noteP(note), k, tonic } }
+        : { key: 'help.scale-position-missing.yoursOut', params: { note: noteP(note), tonic } });
+    }
+    return lines;
   },
 };
 
@@ -208,6 +289,21 @@ const powerBuild: Template = {
       target: { pitchClasses: [rootPc, mod(rootPc + 7, 12)].sort((a, b) => a - b) },
     };
   },
+  hint: (ex): Text => ({ key: 'help.power-build.hint', params: { chord: ex.prompt.text.params?.chord as Param, shape: ruleP('powerShape'), tuning: ruleP('tuning') } }),
+  explain(ex, answer): Text[] {
+    const chord = chordOfText(ex.prompt.text);
+    const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
+    const lines: Text[] = [{ key: 'help.power-build.why', params: { chord: { chord }, root: noteP(root), fifth: noteP(fifth) } }];
+    if (answer?.type === 'fret-build') {
+      const tapped = new Set(answer.positions.map(pcOf));
+      const extra = answer.positions.find((p) => pcOf(p) !== pitchClass(root) && pcOf(p) !== pitchClass(fifth));
+      if (extra) {
+        lines.push({ key: 'help.power-build.yoursExtra', params: { note: noteP(spell(pcOf(extra), root.acc < 0 ? 'flat' : 'sharp')), chord: { chord }, root: noteP(root), fifth: noteP(fifth) } });
+      } else if (!tapped.has(pitchClass(root))) lines.push({ key: 'help.power-build.yoursMissing', params: { note: noteP(root) } });
+      else if (!tapped.has(pitchClass(fifth))) lines.push({ key: 'help.power-build.yoursMissing', params: { note: noteP(fifth) } });
+    }
+    return lines;
+  },
 };
 
 /** Root names one step or two away from the answer, never an enharmonic of it. */
@@ -236,6 +332,20 @@ export const powerName: Template = {
       correct,
     };
   },
+  hint: () => ({ key: 'help.power-name.hint', params: { shape: ruleP('powerShape'), tuning: ruleP('tuning') } }),
+  explain(ex, answer): Text[] {
+    if (ex.prompt.media?.kind !== 'fretboard') return [];
+    const rootPos = (ex.prompt.media.marks[0] as { pos: FretPos }).pos;
+    const chord = chordOfText(correctText(ex));
+    const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
+    const lines: Text[] = [{ key: 'help.power-name.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteP(root), fifth: noteP(fifth) } }];
+    const picked = chosenText(ex, answer);
+    if (picked) {
+      const p = chordOfText(picked);
+      lines.push({ key: 'help.power-name.yours', params: { chord: { chord: p }, root: noteP(p.root) } });
+    }
+    return lines;
+  },
 };
 
 const rootFind: Template = {
@@ -261,6 +371,21 @@ const rootFind: Template = {
       strings: [string, string - 1, string - 2] as StringNum[],
       accept: [strip(root), strip(octave)],
     };
+  },
+  hint: () => ({ key: 'help.root-find.hint', params: { shape: ruleP('powerShape') } }),
+  explain(ex, answer): Text[] {
+    if (ex.type !== 'fret-tap') return [];
+    const rootPos = ex.accept[0] as FretPos;
+    const chord = chordOfText(ex.prompt.text);
+    const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
+    const lines: Text[] = [{ key: 'help.root-find.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteP(root), fifth: noteP(fifth) } }];
+    if (answer?.type === 'fret-tap') {
+      const pc = pcOf(answer.pos);
+      lines.push(pc === pitchClass(fifth)
+        ? { key: 'help.root-find.yoursFifth', params: { note: noteP(fifth) } }
+        : { key: 'help.root-find.yoursOther', params: { note: noteP(spell(pc, root.acc < 0 ? 'flat' : 'sharp')), chord: { chord } } });
+    }
+    return lines;
   },
 };
 

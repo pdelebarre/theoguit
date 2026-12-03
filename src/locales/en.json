@@ -784,6 +784,124 @@
       "yoursFlats_other": "{{note}} major has {{count}} flats.",
       "yoursNone": "{{note}} major has no sharps or flats."
     },
+    "fretpath": {
+      "whyOpen": "String {{string}}, counting from the open string: {{path}}. {{note}} is at fret {{fret}}.",
+      "whyFive": "String {{string}}, counting from fret 5: {{path}}. {{note}} is at fret {{fret}}.",
+      "whyTwelve": "String {{string}}, counting from fret 12 (the open note again): {{path}}. {{note}} is at fret {{fret}}.",
+      "whyAtOpen": "On string {{string}}, {{note}} is the open string, and fret 12 sounds it again one octave higher.",
+      "whyAtFive": "On string {{string}}, fret 5 sounds {{note}}."
+    },
+    "string-name": {
+      "hintWhich": "Strings are numbered from the thinnest, highest-sounding one up to the thickest, lowest-sounding one: the thickest string has the biggest number. Compare the marked string with the other five.",
+      "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} Then tap the matching string, without pressing any fret.",
+      "whyWhich": "String {{n}}: strings are numbered from the thinnest (1) to the thickest (6), and this string sounds {{note}} when played open.",
+      "yoursWhich": "String {{m}} is the {{note}} string, not the marked one.",
+      "whyTap": "{{note}} is the open note of string {{n}}. {{tuning}}",
+      "yoursTap": "You tapped string {{m}}, whose open note is {{note}}.",
+      "yoursTapFretted": "The note asked is an open string: play it with no fret pressed."
+    },
+    "fret-count": {
+      "hint": "Count the frets starting from the nut, the thick bar at the top of the neck: the space right after the nut is the first fret, the next space the second, and so on up to the marked dot.",
+      "why": "Counting from the nut, the marked dot is in space number {{n}}: fret {{n}}.",
+      "yoursLower_one": "Fret {{m}} is {{count}} fret closer to the nut than the marked dot.",
+      "yoursLower_other": "Fret {{m}} is {{count}} frets closer to the nut than the marked dot.",
+      "yoursHigher_one": "Fret {{m}} is {{count}} fret further from the nut than the marked dot.",
+      "yoursHigher_other": "Fret {{m}} is {{count}} frets further from the nut than the marked dot."
+    },
+    "note-on-string": {
+      "hint": "Start from the open note of string {{string}}. {{tuning}} {{adjacent}} {{octave}} Then count the frets one by one, one half step each. {{gaps}}",
+      "yours": "You tapped {{note}} (fret {{fret}}), not {{target}}."
+    },
+    "name-marked-note": {
+      "hint": "String {{string}}, fret {{fret}}: first find the open note of that string. {{tuning}} Then start from the landmark closest to fret {{fret}}: the open string, fret 5 or fret 12. {{adjacent}} {{octave}} Count the remaining frets one half step each. {{gaps}}"
+    },
+    "note-anywhere": {
+      "hint": "The same note appears on several strings. For {{note}}, look on each string in turn: start from its open note and count the frets. {{tuning}} {{adjacent}} {{gaps}}",
+      "why": "{{note}} in this range, as string:fret: {{where}}."
+    },
+    "open-chord-name": {
+      "hint": "Find the lowest string that is played (the first one without a cross): its note, open or pressed, names the chord. {{tuning}} {{gaps}} Two answers can share that name, one major and one minor: the minor one sounds darker, the major one brighter.",
+      "why": "This is {{chord}}: its notes are {{list}}, and the lowest note ({{root}}) is the root.",
+      "yours": "{{chord}} is made of {{list}}: that is not what this diagram plays."
+    },
+    "open-chord-ear": {
+      "hintQuality": "Replay it and ask yourself how it feels: bright and open, or darker and more serious? One note decides it, the third of the chord: kept high, it sounds bright; lowered by a half step, it sounds dark.",
+      "hintName": "Replay it and listen for the lowest note: it is the root, which gives the chord its name. Then decide whether the colour is bright or dark: two chords with the same root differ only by that.",
+      "why": "The chord is {{chord}}: its notes are {{list}}.",
+      "whyMajor": "The chord is {{chord}}, a major chord: its notes are {{list}}, and the third is 4 half steps above the root, which gives the bright sound.",
+      "whyMinor": "The chord is {{chord}}, a minor chord: its notes are {{list}}, and the third is only 3 half steps above the root, which gives the darker sound.",
+      "yours": "{{chord}} is made of {{list}}: that sounds different.",
+      "yoursMajor": "Major would sound brighter: its third is 4 half steps above the root, one more than here.",
+      "yoursMinor": "Minor would sound darker: its third is 3 half steps above the root, one fewer than here."
+    },
+    "tab-read": {
+      "hintWhere": "In a tab, the six lines are the six strings: the top line is string 1 (the thinnest) and the bottom line is string 6. The number written on a line is the fret to press, and 0 means the string is played open.",
+      "hintNote": "In a tab, the top line is string 1 and the bottom line is string 6; the number on a line is the fret (0 = open string). Then name the note: start from the open note of that string. {{tuning}} {{adjacent}} {{octave}} Count the rest one half step per fret. {{gaps}}",
+      "whyWhere": "String {{string}}, fret {{fret}}: the number is on line {{string}} counting from the top, and the figure written there ({{fret}}) is the fret.",
+      "yoursFret": "String {{ps}}, fret {{pf}} has the right string, but the figure on the line is {{fret}}, not {{pf}}.",
+      "yoursString": "String {{ps}}, fret {{pf}} has the right fret, but the number is on line {{string}} from the top, not line {{ps}}.",
+      "yoursBoth": "String {{ps}}, fret {{pf}} matches neither: the tab shows string {{string}}, fret {{fret}}."
+    },
+    "diagram-read": {
+      "hint": "Read the line of string {{string}}. The six lines go from string 6 (thickest) on the left to string 1 (thinnest) on the right. A dot on the line shows the fret to press (frets are counted down from the nut), an o above the line means the string rings with no finger, and an x means it is not played.",
+      "whyFret": "In the {{chord}} diagram, the dot on string {{string}} is on fret {{n}}: press that fret.",
+      "whyOpen": "In the {{chord}} diagram, string {{string}} has an o and no dot: it is played as an open string, with no finger.",
+      "whyMuted": "In the {{chord}} diagram, string {{string}} has an x: it is muted (not played), so you do not strum it.",
+      "yoursOpen": "Open string would show an o above string {{string}}, with no dot on it.",
+      "yoursMuted": "Muted (not played) would show an x above string {{string}}.",
+      "yoursFret": "Fret {{m}} would put a dot on fret {{m}} of string {{string}}."
+    },
+    "interval-shape": {
+      "hint_one": "The interval asked ({{interval}}) is {{count}} half step above the root. Combine moves: one fret along a string is one half step, and changing string adds more. {{jump}} Find a combination that adds up to {{count}}.",
+      "hint_other": "The interval asked ({{interval}}) is {{count}} half steps above the root. Combine moves: one fret along a string is one half step, and changing string adds more. {{jump}} Find a combination that adds up to {{count}}.",
+      "why_one": "The interval asked ({{interval}}) is {{count}} half step: from string {{rs}}, fret {{rf}} to string {{string}}, fret {{fret}}. The change of string adds the first number, the change of fret the second: {{sum}} = {{count}}.",
+      "why_other": "The interval asked ({{interval}}) is {{count}} half steps: from string {{rs}}, fret {{rf}} to string {{string}}, fret {{fret}}. The change of string adds the first number, the change of fret the second: {{sum}} = {{count}}.",
+      "yoursAbove_one": "The spot you tapped is {{count}} half step above the root, but the interval asked ({{interval}}) needs {{want}} half steps.",
+      "yoursAbove_other": "The spot you tapped is {{count}} half steps above the root, but the interval asked ({{interval}}) needs {{want}} half steps.",
+      "yoursBelow_one": "The spot you tapped is {{count}} half step below the root, but the interval asked ({{interval}}) needs {{want}} half steps above it.",
+      "yoursBelow_other": "The spot you tapped is {{count}} half steps below the root, but the interval asked ({{interval}}) needs {{want}} half steps above it.",
+      "yoursRoot": "The spot you tapped is the root itself: move away from it."
+    },
+    "scale-position": {
+      "hint": "Start on the marked root, {{tonic}}, and climb the major scale: {{pattern}}. {{frets}} Each of the seven note names is used once. Then tap each of those notes where you find it in the marked frets.",
+      "why": "{{tonic}} major: {{scale}} ({{pattern}}). Tap each of these seven notes.",
+      "yoursExtra": "{{note}} (string {{string}}, fret {{fret}}) is not in the {{tonic}} major scale.",
+      "yoursMissing": "Still missing: {{list}}."
+    },
+    "scale-position-missing": {
+      "hint": "Climb the {{tonic}} major scale from the root: {{pattern}}. Compare its seven notes with the dots on the board: one of them has no dot, and that is where to tap.",
+      "why": "{{tonic}} major: {{scale}}. Degree {{deg}} is {{note}}, and it has no dot: that is the one to tap.",
+      "yoursShown": "{{note}} is degree {{k}} of {{tonic}} major, and it already has a dot.",
+      "yoursOut": "{{note}} is not in the {{tonic}} major scale."
+    },
+    "power-build": {
+      "hint": "{{shape}} To find the root of {{chord}}, start from the open notes. {{tuning}}",
+      "why": "{{chord}} = {{root}} + {{fifth}}: tap the root {{root}} and the fifth {{fifth}} (adding the octave {{root}} is fine).",
+      "yoursExtra": "{{note}} is not in {{chord}}: it only has {{root}} and {{fifth}}.",
+      "yoursMissing": "{{note}} is still missing."
+    },
+    "power-name": {
+      "hint": "{{shape}} The lowest-sounding dot is the root, and the chord takes its name. Find that note, starting from the open note of its string. {{tuning}}",
+      "why": "{{chord}}: the lowest-sounding dot (string {{s}}, fret {{f}}) is the root, {{root}}, and the other dot is the fifth, {{fifth}}.",
+      "yours": "{{chord}} has {{root}} as its root, not the note of the lowest dot."
+    },
+    "root-find": {
+      "hint": "{{shape}} Here, the root is the lowest-sounding of the three dots; the highest dot repeats it one octave higher.",
+      "why": "{{chord}} = {{root}} + {{fifth}}: the root {{root}} is the lowest-sounding dot (string {{s}}, fret {{f}}), and the top dot is {{root}} again, one octave higher.",
+      "yoursFifth": "That dot is the fifth ({{note}}), not the root.",
+      "yoursOther": "{{note}} is not the root of {{chord}}."
+    },
+    "play-note": {
+      "hint": "Play the open string {{string}} first and listen: that is your landmark. {{tuning}} {{adjacent}} {{octave}} Then climb one fret at a time, a half step each, until you hear {{note}}. {{gaps}}"
+    },
+    "play-chord": {
+      "hint": "Use the diagram of {{chord}}: strum from the lowest string that is not crossed out, and keep the crossed-out strings silent. Your lowest note is the root. Major chords sound brighter and minor chords darker: check it by ear.",
+      "why": "{{chord}} is made of {{list}}: let all of these notes ring, and keep the crossed-out strings silent."
+    },
+    "play-power": {
+      "hint": "{{shape}} For {{chord}}, play just those two strings (the octave on the next string is fine) and keep the others silent.",
+      "why": "{{chord}} = {{root}} + {{fifth}}: play the root {{root}} and the fifth {{fifth}} (adding the octave {{root}} is fine)."
+    },
     "rule": {
       "sharpsOrder": "Sharps are added in the order {{order}}.",
       "flatsOrder": "Flats are added in the order {{order}}.",
@@ -792,7 +910,12 @@
       "stepFrets": "A half step is 1 fret and a whole step is 2 frets.",
       "majorSteps": "whole, whole, half, whole, whole, whole, half",
       "beatValues": "whole = 4 beats, half = 2, quarter = 1, eighth = ½",
-      "noteNames": "{{names}}"
+      "noteNames": "{{names}}",
+      "tuning": "From string 6 to string 1, the open strings are {{order}}.",
+      "adjacentStrings": "Fret 5 of a string sounds the open note of the next, thinner string (on string 3, it is fret 4 that matches open string 2).",
+      "octaveFret": "Fret 12 sounds the open note again, one octave higher.",
+      "stringJump": "From a string to the next thinner one, the same fret sounds 5 half steps higher (4 from string 3 to string 2).",
+      "powerShape": "A power chord is a root plus its fifth: with the root on string 6 or string 5, the fifth is on the next thinner string, two frets higher."
     }
   }
 }

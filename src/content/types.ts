@@ -2,7 +2,8 @@ import type { Note, PitchClass, IntervalName, ChordQuality, Voicing, NoteValue, 
 import type { Rng } from './rng';
 
 export type RuleName =
-  | 'sharpsOrder' | 'flatsOrder' | 'flatsKey' | 'naturalGaps' | 'stepFrets' | 'majorSteps' | 'beatValues' | 'noteNames';
+  | 'sharpsOrder' | 'flatsOrder' | 'flatsKey' | 'naturalGaps' | 'stepFrets' | 'majorSteps' | 'beatValues' | 'noteNames'
+  | 'tuning' | 'adjacentStrings' | 'octaveFret' | 'stringJump' | 'powerShape';
 
 export type Param =
   | string

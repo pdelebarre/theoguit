@@ -10,6 +10,8 @@ import {
   numberParam,
   promptNote,
   ruleP,
+  signedSemitones,
+  yoursFromNote,
 } from './help-util';
 import type { Rng } from '../rng';
 import type { Exercise, Option, Template, Text } from '../types';
@@ -44,20 +46,6 @@ function noteDistractors(correct: Note, prefer: 'sharp' | 'flat'): Option[] {
     .map((d) => shift(correct, d, prefer))
     .filter((n) => pitchClass(n) !== pitchClass(correct))
     .map(noteOpt);
-}
-
-/** Signed distance in half steps from `from` to `to`, folded into -5..6. */
-function signedSemitones(from: Note, to: Note): number {
-  const d = (pitchClass(to) - pitchClass(from) + 12) % 12;
-  return d > 6 ? d - 12 : d;
-}
-
-/** "N is k half steps above/below X" (or "where you started") for a wrong note answer to a step question. */
-function yoursFromNote(chosen: Note, from: Note): Text {
-  const d = signedSemitones(from, chosen);
-  const params = { note: noteP(chosen), from: noteP(from), count: Math.abs(d) };
-  if (d === 0) return { key: 'help.common.yoursSame', params };
-  return { key: d > 0 ? 'help.common.yoursAbove' : 'help.common.yoursBelow', params };
 }
 
 /** Suffix of the step-apply prompt key: WholeUp, WholeDown, HalfUp or HalfDown. */

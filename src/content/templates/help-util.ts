@@ -1,4 +1,4 @@
-import { fromMidi, midi, type Note } from '../../theory';
+import { fromMidi, midi, noteAt, pitchClass, type Note, type StringNum } from '../../theory';
 import type { Answer, Exercise, Option, Param, RuleName, Text } from '../types';
 
 export const noteP = (note: Note): Param => ({ note });
@@ -67,3 +67,53 @@ export function numberParam(t: Text, name = 'count'): number {
 }
 
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Signed distance in half steps from `from` to `to`, folded into -5..6. */
+export function signedSemitones(from: Note, to: Note): number {
+  const d = (pitchClass(to) - pitchClass(from) + 12) % 12;
+  return d > 6 ? d - 12 : d;
+}
+
+/** "N is k half steps above/below X" (or "where you started") for a wrong note answer to a step question. */
+export function yoursFromNote(chosen: Note, from: Note): Text {
+  const d = signedSemitones(from, chosen);
+  const params = { note: noteP(chosen), from: noteP(from), count: Math.abs(d) };
+  if (d === 0) return { key: 'help.common.yoursSame', params };
+  return { key: d > 0 ? 'help.common.yoursAbove' : 'help.common.yoursBelow', params };
+}
+
+/** Frets whose note a learner can find without counting: the open string, fret 5 (the next string's open note) and fret 12 (open again). */
+export const LANDMARK_FRETS = [0, 5, 12] as const;
+export const nearestLandmark = (fret: number): number =>
+  LANDMARK_FRETS.reduce((best, l) => (Math.abs(l - fret) < Math.abs(best - fret) ? l : best), 0 as number);
+
+/**
+ * Why `answer` sits at `fret` of `string`: the chromatic walk from the nearest landmark (open string, fret 5 or fret 12),
+ * or a plain statement when the fret itself is a landmark.
+ */
+export function fretPathWhy(string: number, fret: number, answer: Note): Text {
+  const note = noteP(stripOctave(answer));
+  if (fret === 0 || fret === 12) return { key: 'help.fretpath.whyAtOpen', params: { string, note } };
+  if (fret === 5) return { key: 'help.fretpath.whyAtFive', params: { string, note } };
+  const from = nearestLandmark(fret);
+  const dir = fret >= from ? 1 : -1;
+  const prefer = answer.acc < 0 ? 'flat' : answer.acc > 0 ? 'sharp' : dir === 1 ? 'sharp' : 'flat';
+  const start = noteAt({ string: string as StringNum, fret: from });
+  const path = chromaticPath(start, Math.abs(fret - from), dir, prefer, answer);
+  const key = from === 0 ? 'whyOpen' : from === 5 ? 'whyFive' : 'whyTwelve';
+  return { key: `help.fretpath.${key}`, params: { string, fret, note, path: notesP(path) } };
+}
+
+/** Param `name` of an option text, as a number. */
+export const optionNumber = (t: Text, name: string): number => {
+  const p = t.params?.[name];
+  if (typeof p !== 'number') throw new Error(`no number param ${name}`);
+  return p;
+};
+
+/** The chord of a text's `chord` param. */
+export function chordParam(t: Text): { root: Note; q: 'maj' | 'min' | '5' } {
+  const p = t.params?.chord;
+  if (!p || typeof p !== 'object' || !('chord' in p)) throw new Error('no chord param');
+  return p.chord;
+}

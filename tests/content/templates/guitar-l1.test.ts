@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { OPEN_CHORDS, type FretPos, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { checkFrench, checkHelpContract, checkTapHints, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -401,6 +402,100 @@ describe('guitar L1 cards use tokens, not literal note names', () => {
   it('mention standard tuning with tokens', () => {
     for (const data of [en, fr]) {
       expect((data.card as Record<string, string>)['G1-1']).toContain('{{E}} {{A}} {{D}} {{G}} {{B}} {{E}}');
+    }
+  });
+});
+
+describe('hints and explanations', () => {
+  beforeAll(initHelpI18n);
+  it('every template has a hint and why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(IDS);
+  });
+  it('tap hints never state an accepted fret nor name a target note the prompt does not show', () => {
+    checkTapHints(['string-name', 'note-on-string']);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(IDS, ['Do', 'Ré', 'Mi', 'La', 'Sol']);
+  });
+});
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const LANDMARK: Record<string, number> = { whyOpen: 0, whyFive: 5, whyTwelve: 12 };
+  const nearest = (f: number) => [0, 5, 12].reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a));
+
+  it('fret paths start on the nearest landmark (open, 5, 12), move one half step per fret, and end on the answer', () => {
+    for (const id of ['note-on-string', 'note-on-string-upper', 'name-marked-note', 'tab-read']) {
+      let seen = 0;
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        if (id === 'tab-read' && ex.prompt.text.key !== 'ex.tab-read.note') continue;
+        seen++;
+        const t = why(ex);
+        const suffix = t.key.split('.').pop() as string;
+        let positions: FretPos[];
+        let answerPc: number;
+        if (ex.type === 'fret-tap') {
+          positions = ex.accept;
+          answerPc = notePc((ex.prompt.text.params?.note as { note: Note }).note);
+        } else {
+          positions = id === 'tab-read' ? (ex.prompt.media as { positions: FretPos[] }).positions : [(ex.prompt.media as { marks: { pos: FretPos }[] }).marks[0]!.pos];
+          answerPc = notePc((correctText(ex).params?.note as { note: Note }).note);
+        }
+        for (const p of positions) expect(pcAt(p), `${id}#${s}`).toBe(answerPc);
+        const note = t.params?.note as { note: Note } | undefined;
+        if (suffix === 'whyAtOpen' || suffix === 'whyAtFive') {
+          expect(positions.some((p) => (suffix === 'whyAtOpen' ? p.fret === 0 || p.fret === 12 : p.fret === 5)), `${id}#${s}`).toBe(true);
+          expect(notePc((note as { note: Note }).note)).toBe(answerPc);
+          continue;
+        }
+        const L = LANDMARK[suffix] as number;
+        const path = (t.params?.path as { notes: Note[] }).notes;
+        const target = positions.find((p) => Math.abs(p.fret - L) === path.length - 1 && nearest(p.fret) === L);
+        expect(target, `${id}#${s} ${suffix} path ${path.length}`).toBeDefined();
+        expect(notePc(path[0] as Note), `${id}#${s} start`).toBe(pcAt({ string: (target as FretPos).string, fret: L }));
+        expect(notePc(path[path.length - 1] as Note), `${id}#${s} end`).toBe(answerPc);
+        for (let i = 1; i < path.length; i++) expect(Math.abs(mod(notePc(path[i] as Note) - notePc(path[i - 1] as Note) + 6, 12) - 6)).toBe(1);
+        expect(t.params?.fret).toBe((target as FretPos).fret);
+        expect(t.params?.string).toBe((target as FretPos).string);
+      }
+      expect(seen, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('chord explanations list exactly the chord tones of the diagram', () => {
+    for (const id of ['open-chord-name', 'open-chord-ear']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const t = why(ex);
+        const list = (t.params?.list as { list: Note[] }).list.map(notePc);
+        const name = ex.itemId.replace(/^open-chord(-ear)?:/, '');
+        expect([...list].sort((a, b) => a - b), `${id}#${s} ${name}`).toEqual([...(CHORD_PCS[name] as number[])].sort((a, b) => a - b));
+        expect(list[0], 'root first').toBe(notePc({ letter: CHORD_ROOT[name] as Note['letter'], acc: 0 }));
+        if (ex.prompt.text.key === 'ex.open-chord-ear.quality') expect(t.key.endsWith(CHORD_Q[name] === 'min' ? 'whyMinor' : 'whyMajor')).toBe(true);
+      }
+    }
+  });
+
+  it('diagram-read explanation matches the voicing fret on the asked string', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('diagram-read', s);
+      const [, name, str] = ex.itemId.split(':') as [string, string, string];
+      const fret = (OPEN_CHORDS[name as keyof typeof OPEN_CHORDS].frets[6 - Number(str)] ?? null) as number | null;
+      const t = why(ex);
+      expect(t.key.split('.').pop(), `#${s}`).toBe(fret === null ? 'whyMuted' : fret === 0 ? 'whyOpen' : 'whyFret');
+      if (fret) expect(t.params?.n).toBe(fret);
+      expect(t.params?.string).toBe(Number(str));
+    }
+  });
+
+  it('string-name explanation names the right string and its open note', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('string-name', s);
+      const t = why(ex);
+      const n = ex.type === 'choice' ? (ex.prompt.media as { marks: { pos: FretPos }[] }).marks[0]!.pos.string : (ex.type === 'fret-tap' ? ex.accept[0]!.string : 0);
+      expect(t.params?.n, `#${s}`).toBe(n);
+      expect(notePc((t.params?.note as { note: Note }).note)).toBe(OPEN_PC[n] as number);
     }
   });
 });

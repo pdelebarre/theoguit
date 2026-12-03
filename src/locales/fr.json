@@ -784,6 +784,124 @@
       "yoursFlats_other": "{{note}} majeur a {{count}} bémols.",
       "yoursNone": "{{note}} majeur n'a ni dièse ni bémol."
     },
+    "fretpath": {
+      "whyOpen": "Corde {{string}}, en comptant depuis la corde à vide : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyFive": "Corde {{string}}, en comptant depuis la case 5 : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyTwelve": "Corde {{string}}, en comptant depuis la case 12 (la note à vide, une octave plus haut) : {{path}}. {{note}} est à la case {{fret}}.",
+      "whyAtOpen": "Sur la corde {{string}}, {{note}} est la note de la corde à vide, et la case 12 la redonne une octave plus haut.",
+      "whyAtFive": "Sur la corde {{string}}, la case 5 donne {{note}}."
+    },
+    "string-name": {
+      "hintWhich": "Les cordes sont numérotées de la plus fine, la plus aiguë, à la plus épaisse, la plus grave : la corde la plus épaisse porte le plus grand numéro. Compare la corde marquée aux cinq autres.",
+      "hintTap": "Cherche {{note}} dans l'accordage des cordes à vide. {{tuning}} Touche ensuite la corde correspondante, sans appuyer sur aucune case.",
+      "whyWhich": "Corde {{n}} : les cordes sont numérotées de la plus fine (1) à la plus épaisse (6), et celle-ci sonne {{note}} à vide.",
+      "yoursWhich": "La corde {{m}} donne {{note}} à vide, pas la corde marquée.",
+      "whyTap": "{{note}} est la note à vide de la corde {{n}}. {{tuning}}",
+      "yoursTap": "Tu as touché la corde {{m}}, qui donne {{note}} à vide.",
+      "yoursTapFretted": "La note demandée est une corde à vide : joue-la sans appuyer sur aucune case."
+    },
+    "fret-count": {
+      "hint": "Compte les cases à partir du sillet, la barre épaisse en haut du manche : la case juste après le sillet est la première, la suivante la deuxième, et ainsi de suite jusqu'au point marqué.",
+      "why": "En comptant depuis le sillet, le point marqué est dans la case numéro {{n}} : case {{n}}.",
+      "yoursLower_one": "La case {{m}} est à {{count}} case du point marqué, plus près du sillet.",
+      "yoursLower_other": "La case {{m}} est à {{count}} cases du point marqué, plus près du sillet.",
+      "yoursHigher_one": "La case {{m}} est à {{count}} case du point marqué, plus loin du sillet.",
+      "yoursHigher_other": "La case {{m}} est à {{count}} cases du point marqué, plus loin du sillet."
+    },
+    "note-on-string": {
+      "hint": "Pars de la note à vide de la corde {{string}}. {{tuning}} {{adjacent}} {{octave}} Compte ensuite les cases une par une, à raison d'un demi-ton chacune. {{gaps}}",
+      "yours": "Tu as touché {{note}} (case {{fret}}), pas {{target}}."
+    },
+    "name-marked-note": {
+      "hint": "Corde {{string}}, case {{fret}} : trouve d'abord la note à vide de cette corde. {{tuning}} Pars ensuite du repère le plus proche de la case {{fret}} : la corde à vide, la case 5 ou la case 12. {{adjacent}} {{octave}} Compte les cases restantes à raison d'un demi-ton chacune. {{gaps}}"
+    },
+    "note-anywhere": {
+      "hint": "On retrouve la même note sur plusieurs cordes. Pour {{note}}, cherche sur chaque corde à tour de rôle : pars de sa note à vide et compte les cases. {{tuning}} {{adjacent}} {{gaps}}",
+      "why": "{{note}} dans cette zone, au format corde:case : {{where}}."
+    },
+    "open-chord-name": {
+      "hint": "Repère la corde la plus grave qui est jouée (la première sans croix) : sa note, à vide ou appuyée, donne le nom de l'accord. {{tuning}} {{gaps}} Deux réponses peuvent avoir ce nom, l'une majeure et l'autre mineure : la mineure sonne plus sombre, la majeure plus lumineuse.",
+      "why": "Voici {{chord}} : ses notes sont {{list}}, et la note la plus grave ({{root}}) est la fondamentale.",
+      "yours": "{{chord}} est formé de {{list}} : ce n'est pas ce que joue ce diagramme."
+    },
+    "open-chord-ear": {
+      "hintQuality": "Écoute encore et demande-toi quelle couleur tu entends : lumineuse et ouverte, ou plus sombre et plus grave ? Une seule note décide, la tierce de l'accord : gardée haute, elle sonne lumineux ; abaissée d'un demi-ton, elle sonne sombre.",
+      "hintName": "Écoute encore et repère la note la plus grave : c'est la fondamentale, qui donne son nom à l'accord. Décide ensuite si la couleur est lumineuse ou sombre : deux accords sur la même fondamentale ne diffèrent que par cela.",
+      "why": "L'accord est {{chord}} : ses notes sont {{list}}.",
+      "whyMajor": "L'accord est {{chord}}, un accord majeur : ses notes sont {{list}}, et la tierce est à 4 demi-tons de la fondamentale, ce qui donne le son lumineux.",
+      "whyMinor": "L'accord est {{chord}}, un accord mineur : ses notes sont {{list}}, et la tierce n'est qu'à 3 demi-tons de la fondamentale, ce qui donne le son plus sombre.",
+      "yours": "{{chord}} est formé de {{list}} : il sonne autrement.",
+      "yoursMajor": "Majeur sonnerait plus lumineux : sa tierce est à 4 demi-tons de la fondamentale, un de plus qu'ici.",
+      "yoursMinor": "Mineur sonnerait plus sombre : sa tierce est à 3 demi-tons de la fondamentale, un de moins qu'ici."
+    },
+    "tab-read": {
+      "hintWhere": "Dans une tablature, les six lignes sont les six cordes : la ligne du haut est la corde 1 (la plus fine) et celle du bas la corde 6. Le chiffre écrit sur une ligne est la case à appuyer ; 0 veut dire que la corde est jouée à vide.",
+      "hintNote": "Dans une tablature, la ligne du haut est la corde 1 et celle du bas la corde 6 ; le chiffre sur une ligne est la case (0 = corde à vide). Nomme ensuite la note : pars de la note à vide de cette corde. {{tuning}} {{adjacent}} {{octave}} Compte le reste à raison d'un demi-ton par case. {{gaps}}",
+      "whyWhere": "Corde {{string}}, case {{fret}} : le chiffre est sur la ligne {{string}} en comptant depuis le haut, et le chiffre écrit ({{fret}}) est la case.",
+      "yoursFret": "Corde {{ps}}, case {{pf}} : la corde est la bonne, mais le chiffre sur la ligne est {{fret}}, pas {{pf}}.",
+      "yoursString": "Corde {{ps}}, case {{pf}} : la case est la bonne, mais le chiffre est sur la ligne {{string}} en partant du haut, pas sur la ligne {{ps}}.",
+      "yoursBoth": "Corde {{ps}}, case {{pf}} : rien ne correspond, la tablature indique la corde {{string}}, case {{fret}}."
+    },
+    "diagram-read": {
+      "hint": "Lis la ligne de la corde {{string}}. Les six lignes vont de la corde 6 (la plus épaisse) à gauche à la corde 1 (la plus fine) à droite. Un point sur la ligne indique la case à appuyer (les cases se comptent depuis le sillet), un o au-dessus de la ligne veut dire que la corde sonne sans doigt, et un x qu'elle n'est pas jouée.",
+      "whyFret": "Dans le diagramme de {{chord}}, le point de la corde {{string}} est sur la case {{n}} : appuie sur cette case.",
+      "whyOpen": "Dans le diagramme de {{chord}}, la corde {{string}} porte un o et aucun point : c'est une corde à vide, jouée sans doigt.",
+      "whyMuted": "Dans le diagramme de {{chord}}, la corde {{string}} porte un x : elle est étouffée (non jouée), tu ne la grattes pas.",
+      "yoursOpen": "Corde à vide voudrait dire un o au-dessus de la corde {{string}}, sans point dessus.",
+      "yoursMuted": "Étouffée (non jouée) voudrait dire un x au-dessus de la corde {{string}}.",
+      "yoursFret": "Case {{m}} voudrait dire un point sur la case {{m}} de la corde {{string}}."
+    },
+    "interval-shape": {
+      "hint_one": "L'intervalle demandé ({{interval}}) est à {{count}} demi-ton au-dessus de la fondamentale. Combine les déplacements : une case le long d'une corde vaut un demi-ton, et changer de corde en ajoute davantage. {{jump}} Trouve une combinaison qui fait {{count}}.",
+      "hint_other": "L'intervalle demandé ({{interval}}) est à {{count}} demi-tons au-dessus de la fondamentale. Combine les déplacements : une case le long d'une corde vaut un demi-ton, et changer de corde en ajoute davantage. {{jump}} Trouve une combinaison qui fait {{count}}.",
+      "why_one": "L'intervalle demandé ({{interval}}) fait {{count}} demi-ton : de la corde {{rs}}, case {{rf}} à la corde {{string}}, case {{fret}}. Le changement de corde ajoute le premier nombre, le changement de case le second : {{sum}} = {{count}}.",
+      "why_other": "L'intervalle demandé ({{interval}}) fait {{count}} demi-tons : de la corde {{rs}}, case {{rf}} à la corde {{string}}, case {{fret}}. Le changement de corde ajoute le premier nombre, le changement de case le second : {{sum}} = {{count}}.",
+      "yoursAbove_one": "L'endroit touché est à {{count}} demi-ton au-dessus de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}}.",
+      "yoursAbove_other": "L'endroit touché est à {{count}} demi-tons au-dessus de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}}.",
+      "yoursBelow_one": "L'endroit touché est à {{count}} demi-ton en dessous de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}} au-dessus.",
+      "yoursBelow_other": "L'endroit touché est à {{count}} demi-tons en dessous de la fondamentale, mais l'intervalle demandé ({{interval}}) en demande {{want}} au-dessus.",
+      "yoursRoot": "L'endroit touché est la fondamentale elle-même : éloigne-toi d'elle."
+    },
+    "scale-position": {
+      "hint": "Pars de la fondamentale marquée, {{tonic}}, et monte la gamme majeure : {{pattern}}. {{frets}} Chacun des sept noms de note est utilisé une fois. Touche ensuite chacune de ces notes là où tu la trouves dans les cases marquées.",
+      "why": "{{tonic}} majeur : {{scale}} ({{pattern}}). Touche chacune de ces sept notes.",
+      "yoursExtra": "{{note}} (corde {{string}}, case {{fret}}) n'est pas dans la gamme de {{tonic}} majeur.",
+      "yoursMissing": "Il manque encore : {{list}}."
+    },
+    "scale-position-missing": {
+      "hint": "Monte la gamme de {{tonic}} majeur depuis la fondamentale : {{pattern}}. Compare ses sept notes avec les points du manche : l'une d'elles n'a pas de point, et c'est là qu'il faut toucher.",
+      "why": "{{tonic}} majeur : {{scale}}. Le degré {{deg}} est {{note}}, et il n'a pas de point : c'est celui à toucher.",
+      "yoursShown": "{{note}} est le degré {{k}} de {{tonic}} majeur, et il a déjà un point.",
+      "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
+    },
+    "power-build": {
+      "hint": "{{shape}} Pour trouver la fondamentale de {{chord}}, pars des notes à vide. {{tuning}}",
+      "why": "{{chord}} = {{root}} + {{fifth}} : touche la fondamentale {{root}} et la quinte {{fifth}} (tu peux ajouter {{root}} à l'octave).",
+      "yoursExtra": "{{note}} n'est pas dans {{chord}} : il ne contient que {{root}} et {{fifth}}.",
+      "yoursMissing": "Il manque encore {{note}}."
+    },
+    "power-name": {
+      "hint": "{{shape}} Le point le plus grave est la fondamentale, et l'accord porte son nom. Trouve cette note en partant de la note à vide de sa corde. {{tuning}}",
+      "why": "{{chord}} : le point le plus grave (corde {{s}}, case {{f}}) est la fondamentale, {{root}}, et l'autre point est la quinte, {{fifth}}.",
+      "yours": "{{chord}} a {{root}} pour fondamentale, pas la note du point le plus grave."
+    },
+    "root-find": {
+      "hint": "{{shape}} Ici, la fondamentale est le plus grave des trois points ; le plus aigu la répète à l'octave.",
+      "why": "{{chord}} = {{root}} + {{fifth}} : la fondamentale {{root}} est le point le plus grave (corde {{s}}, case {{f}}), et le point du haut est encore {{root}}, à l'octave.",
+      "yoursFifth": "Ce point est la quinte ({{note}}), pas la fondamentale.",
+      "yoursOther": "{{note}} n'est pas la fondamentale de {{chord}}."
+    },
+    "play-note": {
+      "hint": "Joue d'abord la corde {{string}} à vide et écoute : c'est ton repère. {{tuning}} {{adjacent}} {{octave}} Monte ensuite case par case, un demi-ton chacune, jusqu'à entendre {{note}}. {{gaps}}"
+    },
+    "play-chord": {
+      "hint": "Appuie-toi sur le diagramme de {{chord}} : gratte à partir de la corde la plus grave sans croix et laisse les cordes marquées d'une croix silencieuses. Ta note la plus grave est la fondamentale. Les accords majeurs sonnent plus lumineux et les accords mineurs plus sombres : vérifie à l'oreille.",
+      "why": "{{chord}} est formé de {{list}} : laisse sonner toutes ces notes et garde les cordes marquées d'une croix silencieuses."
+    },
+    "play-power": {
+      "hint": "{{shape}} Pour {{chord}}, joue seulement ces deux cordes (l'octave sur la corde suivante est permise) et garde les autres silencieuses.",
+      "why": "{{chord}} = {{root}} + {{fifth}} : joue la fondamentale {{root}} et la quinte {{fifth}} (tu peux ajouter {{root}} à l'octave)."
+    },
     "rule": {
       "sharpsOrder": "Les dièses s'ajoutent dans cet ordre : {{order}}.",
       "flatsOrder": "Les bémols s'ajoutent dans cet ordre : {{order}}.",
@@ -792,7 +910,12 @@
       "stepFrets": "Un demi-ton, c'est 1 case ; un ton, c'est 2 cases.",
       "majorSteps": "ton, ton, demi-ton, ton, ton, ton, demi-ton",
       "beatValues": "ronde = 4 temps, blanche = 2, noire = 1, croche = ½",
-      "noteNames": "{{names}}"
+      "noteNames": "{{names}}",
+      "tuning": "De la corde 6 à la corde 1, les cordes à vide sont : {{order}}.",
+      "adjacentStrings": "La case 5 d'une corde sonne comme la corde à vide voisine plus fine (sur la corde 3, c'est la case 4 qui sonne comme la corde 2 à vide).",
+      "octaveFret": "La case 12 redonne la note à vide, une octave plus haut.",
+      "stringJump": "En passant d'une corde à la corde plus fine voisine, la même case sonne 5 demi-tons plus haut (4 de la corde 3 à la corde 2).",
+      "powerShape": "Un accord de puissance est une fondamentale et sa quinte : avec la fondamentale sur la corde 6 ou 5, la quinte est sur la corde plus fine voisine, deux cases plus haut."
     }
   }
 }

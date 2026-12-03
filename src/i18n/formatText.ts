@@ -15,6 +15,7 @@ function ruleParams(rule: RuleName, ctx: NoteContextValue): Record<string, strin
     case 'sharpsOrder': return { order: names('F C G D A E B') };
     case 'flatsOrder': return { order: names('B E A D G C F') };
     case 'noteNames': return { names: names('C D E F G A B') };
+    case 'tuning': return { order: names('E A D G B E') };
     case 'flatsKey': return { f: name('F') };
     case 'naturalGaps': return { a: name('E'), b: name('F'), c: name('B'), d: name('C') };
     default: return {};

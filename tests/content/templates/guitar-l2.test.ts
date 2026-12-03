@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import { noteOnString } from '../../../src/content/templates/guitar-l1';
@@ -7,6 +7,7 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import type { FretPos, Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
+import { checkFrench, checkHelpContract, checkTapHints, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -507,5 +508,103 @@ describe('card facts are physically true', () => {
     expect(pcAt({ string: 6, fret: 7 })).toBe(tokPc('B'));
     expect(pcAt({ string: 5, fret: 3 })).toBe(tokPc('C'));
     expect(midiAt({ string: 5, fret: 7 }) - midiAt({ string: 6, fret: 5 })).toBe(7);
+  });
+});
+
+describe('hints and explanations', () => {
+  beforeAll(initHelpI18n);
+  it('every template has a hint and why line that never leak, plus a comment on a wrong answer (en/letter and fr/solfege, 200 seeds)', () => {
+    checkHelpContract(IDS);
+  });
+  it('tap/build hints never state an accepted fret nor name a target note the prompt does not show', () => {
+    checkTapHints(IDS);
+  });
+  it('renders in French with solfège names and no raw placeholders', () => {
+    checkFrench(IDS, ['Do', 'Ré', 'Mi', 'La', 'Sol']);
+  });
+});
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const pcsOf = (t: Text, name: string): number[] => ((t.params?.[name] as { notes: Note[] }).notes).map(notePc);
+
+  it('interval-shape: the shown string/fret move adds exactly the interval, and the target is accepted', () => {
+    for (const id of ['interval-shape', 'interval-shape-thirds']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = tap(run(id, s));
+        const root = (fretboard(ex).marks[0] as { pos: FretPos }).pos;
+        const iv = (ex.prompt.text.params?.interval as { interval: string }).interval;
+        const t = why(ex);
+        const target = { string: t.params?.string as number, fret: t.params?.fret as number } as FretPos;
+        expect(ex.accept.map(posKey), `${id}#${s}`).toContain(posKey(target));
+        expect(midiAt(target) - midiAt(root), `${id}#${s}`).toBe(SEMIS[iv]);
+        expect(t.params?.count).toBe(SEMIS[iv]);
+        expect(t.params?.rs).toBe(root.string);
+        expect(t.params?.rf).toBe(root.fret);
+        const jump = (OPEN_MIDI[target.string] as number) - (OPEN_MIDI[root.string] as number);
+        const delta = target.fret - root.fret;
+        expect(t.params?.sum, `${id}#${s}`).toBe(`${jump} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`);
+        expect(jump + delta).toBe(SEMIS[iv]);
+      }
+    }
+  });
+
+  it('scale-position: the spelled scale is the hand-coded major scale and equals the target pitch classes', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('scale-position', s);
+      if (ex.type !== 'fret-build') throw new Error('fret-build expected');
+      const t = why(ex);
+      const key = noteName((ex.prompt.text.params?.tonic as { note: Note }).note);
+      const pcs = pcsOf(t, 'scale');
+      expect(pcs, `#${s} ${key}`).toEqual(HAND[key]);
+      expect([...pcs].sort((a, b) => a - b)).toEqual(ex.target.pitchClasses);
+    }
+  });
+
+  it('scale-position-missing: names the missing degree and its note, which is what the accepted frets sound', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = tap(run('scale-position-missing', s));
+      const t = why(ex);
+      const key = noteName((ex.prompt.text.params?.tonic as { note: Note }).note);
+      const deg = Number(ex.itemId.split(':')[2]);
+      expect(pcsOf(t, 'scale'), `#${s}`).toEqual(HAND[key]);
+      expect(t.params?.deg).toBe(deg);
+      const answer = notePc((t.params?.note as { note: Note }).note);
+      expect(answer).toBe((HAND[key] as number[])[deg - 1]);
+      for (const p of ex.accept) expect(pcAt(p)).toBe(answer);
+    }
+  });
+
+  it('power chords: root + fifth (7 half steps), consistent with the shown dots and accepted taps', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const b = run('power-build', s);
+      if (b.type !== 'fret-build') throw new Error('fret-build expected');
+      const tb = why(b);
+      const rootPc = notePc((tb.params?.root as { note: Note }).note);
+      expect(notePc((tb.params?.fifth as { note: Note }).note)).toBe(mod(rootPc + 7, 12));
+      expect([...b.target.pitchClasses].sort((x, y) => x - y)).toEqual([rootPc, mod(rootPc + 7, 12)].sort((x, y) => x - y));
+
+      const n = choice(run('power-name', s));
+      const tn = why(n);
+      const marks = (fretboard(n).marks as { pos: FretPos }[]).map((m) => m.pos);
+      expect(notePc((tn.params?.root as { note: Note }).note)).toBe(pcAt(marks[0] as FretPos));
+      expect(notePc((tn.params?.fifth as { note: Note }).note)).toBe(pcAt(marks[1] as FretPos));
+      expect(tn.params?.s).toBe((marks[0] as FretPos).string);
+      expect(tn.params?.f).toBe((marks[0] as FretPos).fret);
+
+      const r = tap(run('root-find', s));
+      const tr = why(r);
+      expect(notePc((tr.params?.root as { note: Note }).note)).toBe(pcAt(r.accept[0] as FretPos));
+      expect(notePc((tr.params?.fifth as { note: Note }).note)).toBe(mod(pcAt(r.accept[0] as FretPos) + 7, 12));
+    }
+  });
+
+  it('note-anywhere lists every accepted position as string:fret', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('note-anywhere', s);
+      if (ex.type !== 'fret-build') throw new Error('fret-build expected');
+      const where = (why(ex).params?.where as string).split(', ');
+      expect(where.sort()).toEqual((ex.target.exactPositions as FretPos[]).map(posKey).sort());
+    }
   });
 });
