@@ -9,7 +9,9 @@ if (!m) throw new Error('entry script not found in dist/index.html');
 const file = join(dist, m[1].replace(/^\.?\//, ''));
 const code = readFileSync(file, 'utf8');
 // "theoguit.mic" (calibration key) and "echoCancellation" (getUserMedia constraints) only exist in src/mic.
-const banned = [/supabase/i, /pitchy/i, /theoguit\.mic/, /echoCancellation/];
+// supabase-js is detected by its client class names, not the word "supabase": the configured
+// project URL (VITE_SUPABASE_URL, e.g. https://<ref>.supabase.co) is legitimately inlined in the entry.
+const banned = [/GoTrueClient/, /PostgrestClient/, /FunctionsClient/, /supabase-js/i, /pitchy/i, /theoguit\.mic/, /echoCancellation/];
 for (const re of banned) {
   if (re.test(code)) {
     console.error(`FAIL: ${m[1]} matches ${re}`);
