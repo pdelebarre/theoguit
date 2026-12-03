@@ -121,9 +121,9 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
           }}
         />
       )}
-      {hint && hintUsed && (
-        <div className="hint" role="status" aria-live="polite">
-          <p className="hint__text"><span aria-hidden="true">💡 </span>{text(hint)}</p>
+      {hint && (
+        <div className="hint" aria-live="polite" aria-atomic="true">
+          {hintUsed && <p className="hint__text"><span aria-hidden="true">💡 </span>{text(hint)}</p>}
         </div>
       )}
       {body}

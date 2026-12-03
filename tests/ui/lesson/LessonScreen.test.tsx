@@ -1,13 +1,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { initI18n } from '../../../src/i18n';
+import i18n from 'i18next';
+import { initI18n, renderText } from '../../../src/i18n';
 import { appStore } from '../../../src/store/appStore';
 import { AudioProvider, createSilentEngine, type AudioEngine } from '../../../src/audio/engine';
 import { LessonScreen } from '../../../src/ui/lesson/LessonScreen';
 import { EndScreen } from '../../../src/ui/lesson/EndScreen';
 import { lessonSeed } from '../../../src/ui/lesson/seed';
-import type { Exercise } from '../../../src/content/types';
+import type { Exercise, Option, Text } from '../../../src/content/types';
 import type { DetectState } from '../../../src/mic/detector';
 import { MicOpenError } from '../../../src/mic/input';
 import type { MicLib } from '../../../src/ui/mic/micSession';
@@ -25,6 +26,11 @@ const mk = (id: string): Exercise => ({
   options: [{ text: { key: 'lesson.play' } }, { text: { key: 'lesson.wrong' } }],
   correct: 0,
 });
+
+const textOf = (o: Option): Text => {
+  if (!('text' in o)) throw new Error('expected a text option');
+  return o.text;
+};
 
 function Where() {
   const loc = useLocation();
@@ -48,13 +54,13 @@ function setup(extra?: { cardKey?: string }) {
 }
 
 const realExercise = (): Exercise => getTemplate('interval-name').generate(createRng(5));
-function setupReal(extra?: { cardKey?: string }) {
+function setupReal(extra?: { cardKey?: string; mode?: 'lesson' | 'review' | 'testout' }) {
   const ex = realExercise();
   return render(
     <AudioProvider engine={engine}>
       <MemoryRouter initialEntries={['/lesson/L1']}>
         <Routes>
-          <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[ex]} {...extra} />} />
+          <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode={extra?.mode ?? 'lesson'} exercises={[ex]} cardKey={extra?.cardKey} />} />
           <Route path="/done" element={<EndScreen />} />
         </Routes>
       </MemoryRouter>
@@ -156,6 +162,32 @@ describe('LessonScreen', () => {
     expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByRole('button', { name: /Hint$/ })).toBeEnabled();
+  });
+
+  it('hint, wrong, then correct on the retry: 5 XP for that exercise (not double-penalised)', () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    setupReal();
+    const ex = realExercise();
+    const right = ex.type === 'choice' ? ex.correct : 0;
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    fireEvent.click(document.querySelectorAll('.option')[right === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(document.querySelectorAll('.option')[right] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(spy.mock.calls[0]![0].results.map((r) => r.firstTry)).toEqual([false]);
+    expect(spy.mock.results[0]!.value.xp).toMatchObject({ base: 5, bonus: 0 });
+  });
+
+  it.each(['review', 'testout'] as const)('no "Review the lesson card" button in %s mode', (mode) => {
+    setupReal({ mode, cardKey: 'lesson.praise.0' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const ex = realExercise();
+    fireEvent.click(document.querySelectorAll('.option')[ex.type === 'choice' && ex.correct === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('Why:')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
   });
 
   it('card dialog: opens from a wrong answer, closes with Escape and restores focus', () => {
@@ -405,6 +437,32 @@ describe('LessonScreen mic mode (Task 9)', () => {
       { itemId: 'play-chord:C', skillId: 'L1', firstTry: true, mic: true },
     ]);
     expect(spy.mock.results[0]!.value.xp).toEqual({ base: 20, bonus: 10, micBonus: 5, total: 35 });
+  });
+
+  it('hinted + mic-verified correct: 5 base + 5 mic bonus, no perfect bonus', async () => {
+    const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+    const real = { ...getTemplate('play-chord').generate(createRng(2)), skillId: 'L1' };
+    setupMic(micLib(), { exercises: [real] });
+    await turnOn();
+    fireEvent.click(screen.getByRole('button', { name: /Hint$/ }));
+    await screen.findAllByText(/Listening/);
+    emit({ state: 'correct' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(spy.mock.calls[0]![0].results).toEqual([{ itemId: real.itemId, skillId: 'L1', firstTry: false, mic: true }]);
+    expect(spy.mock.results[0]!.value.xp).toEqual({ base: 5, bonus: 0, micBonus: 5, total: 10 });
+  });
+
+  it('play exercise: a wrong tap on the fallback shows the fallback Why (correct answer included)', () => {
+    const real = getTemplate('play-chord').generate(createRng(2));
+    if (real.type !== 'play' || real.fallback.type !== 'choice') throw new Error('expected play with choice fallback');
+    const fb = real.fallback;
+    setupMic(micLib(), { exercises: [{ ...real, skillId: 'L1' }], micCapable: false });
+    fireEvent.click(document.querySelectorAll('.option')[fb.correct === 0 ? 1 : 0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const why = document.querySelector('.feedback__why') as HTMLElement;
+    expect(why).not.toBeNull();
+    const right = renderText(i18n.t.bind(i18n), textOf(fb.options[fb.correct]!), { naming: 'letter', locale: 'en' });
+    expect(why).toHaveTextContent(right);
   });
 
   it('"The app was wrong" after Try again: correct, first try kept, no mic bonus, report recorded', async () => {

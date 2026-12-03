@@ -5,7 +5,7 @@ import { Button } from '../Button';
 export function HintButton({ used, onClick }: { used: boolean; onClick: () => void }) {
   const { t } = useTranslation();
   return (
-    <Button variant="secondary" className="hint__btn" disabled={used} onClick={onClick}>
+    <Button variant="secondary" className="hint__btn" aria-disabled={used || undefined} onClick={() => !used && onClick()}>
       <span aria-hidden="true">💡 </span>
       {used ? t('lesson.hintUsed') : t('lesson.hint')}
     </Button>

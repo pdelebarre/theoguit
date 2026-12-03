@@ -1,15 +1,21 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { initI18n, NoteContextProvider } from '../../../src/i18n';
+import i18n from 'i18next';
+import { initI18n, NoteContextProvider, renderText } from '../../../src/i18n';
 import { AudioProvider, createSilentEngine } from '../../../src/audio/engine';
 import { ExerciseView } from '../../../src/ui/exercises/ExerciseView';
-import type { Exercise } from '../../../src/content/types';
+import type { Answer, Exercise, Option, Text } from '../../../src/content/types';
 import { getTemplate } from '../../../src/content/templates';
 import { createRng } from '../../../src/content/rng';
 
 beforeAll(async () => {
   await initI18n('en');
 });
+
+const textOf = (o: Option): Text => {
+  if (!('text' in o)) throw new Error('expected a text option');
+  return o.text;
+};
 
 const base = { templateId: 't', itemId: 'i', skillId: 's' };
 const T = (key: string) => ({ key });
@@ -169,7 +175,30 @@ describe('feedback panel', () => {
     expect(fb).toHaveAttribute('data-correct', 'false');
     expect(fb).toHaveTextContent('Why:');
     expect(fb.querySelectorAll('.feedback__why p').length).toBeGreaterThan(1);
+    const right = ex.type === 'choice' ? renderText(i18n.t.bind(i18n), textOf(ex.options[ex.correct]!), { naming: 'letter', locale: 'en' }) : '';
+    expect(right).not.toBe('');
+    expect(fb.querySelector('.feedback__why')).toHaveTextContent(right);
     expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
+  });
+
+  it('play exercise: Why uses the play explanation for a mic answer and the fallback explanation otherwise', () => {
+    const ex = getTemplate('play-chord').generate(createRng(2));
+    if (ex.type !== 'play') throw new Error('expected play');
+    const lines = (answered: Answer) => {
+      const { unmount } = render(<ExerciseView exercise={ex} onSubmit={vi.fn()} onContinue={vi.fn()} feedback={{ correct: false }} answered={answered} />);
+      const n = document.querySelectorAll('.feedback__why p').length - 1;
+      const txt = document.querySelector('.feedback__why')!.textContent;
+      unmount();
+      return { n, txt };
+    };
+    const mic = lines({ type: 'play', result: 'correct' });
+    expect(mic.n).toBeGreaterThan(0);
+    expect(mic.txt).toBe(lines({ type: 'play', result: 'override' }).txt);
+    const wrongIdx = ex.fallback.type === 'choice' ? (ex.fallback.correct === 0 ? 1 : 0) : 0;
+    const tap = lines({ type: 'choice', index: wrongIdx });
+    expect(tap.n).toBeGreaterThan(0);
+    // The tap answer is wrong, so its Why comments on it (a "yours" line) beyond the mic one.
+    expect(tap.n).toBeGreaterThanOrEqual(mic.n);
   });
 
   it('correct: no Why lines', () => {

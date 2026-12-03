@@ -8,13 +8,15 @@ test('hint, wrong answer explanation and lesson card review', async ({ page }) =
   await page.goto('/lesson/T4-2?seed=1');
   await dismissCard(page);
 
+  await expect(page.locator('.hint[aria-live="polite"]')).toBeEmpty();
   await page.getByRole('button', { name: 'Hint', exact: true }).click();
-  await expect(page.locator('.hint[role="status"]')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Hint used/ })).toBeDisabled();
+  await expect(page.locator('.hint .hint__text')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Hint used/ })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: /Hint used/ })).toBeFocused();
 
   await submitWrongChoice(page);
   await expect(page.getByText('Why:')).toBeVisible();
-  await expect(page.locator('.hint[role="status"]')).toBeVisible();
+  await expect(page.locator('.hint .hint__text')).toBeVisible();
 
   const review = page.getByRole('button', { name: 'Review the lesson card' });
   await review.click();

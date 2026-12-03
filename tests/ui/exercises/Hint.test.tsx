@@ -30,15 +30,20 @@ describe('hint button', () => {
   it('reveals the hint in a polite status region and calls onHint once', () => {
     const onHint = vi.fn();
     view({ showHint: true, onHint });
-    const expected = renderText(i18n.t.bind(i18n), hintFor(ex())!, ctx);
-    fireEvent.click(screen.getByRole('button', { name: /Hint/ }));
-    expect(onHint).toHaveBeenCalledTimes(1);
     const region = document.querySelector('.hint') as HTMLElement;
-    expect(region).toHaveAttribute('role', 'status');
     expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).not.toHaveAttribute('role', 'status');
+    expect(region).toBeEmptyDOMElement();
+    const expected = renderText(i18n.t.bind(i18n), hintFor(ex())!, ctx);
+    const btn = screen.getByRole('button', { name: /Hint/ });
+    btn.focus();
+    fireEvent.click(btn);
+    expect(onHint).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.hint')).toBe(region);
     expect(region).toHaveTextContent(expected);
     const used = screen.getByRole('button', { name: /Hint used/ });
-    expect(used).toBeDisabled();
+    expect(used).toHaveAttribute('aria-disabled', 'true');
+    expect(used).toHaveFocus();
     fireEvent.click(used);
     expect(onHint).toHaveBeenCalledTimes(1);
   });
