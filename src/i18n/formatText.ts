@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { chordSymbol, formatNote, type Letter, type Locale, type NoteNaming } from '../theory';
+import { chordSymbol, formatNote, pitchClass, type Letter, type Locale, type NoteNaming } from '../theory';
 import type { Param, RuleName, Text } from '../content/types';
 
 export interface NoteContextValue {
@@ -24,7 +24,12 @@ function ruleParams(rule: RuleName, ctx: NoteContextValue): Record<string, strin
 
 function renderParam(t: TFunction, p: Param, ctx: NoteContextValue): string | number {
   if (typeof p === 'string' || typeof p === 'number') return p;
-  if ('note' in p) return formatNote(p.note, { ...ctx, form: 'short' });
+  if ('note' in p) {
+    const name = formatNote(p.note, { ...ctx, form: 'short' });
+    if (!p.alt || p.note.acc === 0) return name;
+    const plain = (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).find((l) => pitchClass({ letter: l, acc: 0 }) === pitchClass(p.note));
+    return plain ? `${name} (= ${formatNote({ letter: plain, acc: 0 }, { ...ctx, form: 'short' })})` : name;
+  }
   if ('rule' in p) return t(`help.rule.${p.rule}`, ruleParams(p.rule, ctx));
   if ('list' in p) return p.list.map((n) => formatNote(n, { ...ctx, form: 'short' })).join(', ');
   if ('notes' in p) return p.notes.map((n) => formatNote(n, { ...ctx, form: 'short' })).join(' → ');

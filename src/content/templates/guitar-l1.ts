@@ -104,7 +104,7 @@ const stringName: Template = {
     };
   },
   hint(ex): Text {
-    if (ex.type === 'choice') return { key: 'help.string-name.hintWhich' };
+    if (ex.type === 'choice') return { key: 'help.string-name.hintWhich', params: { lines: ruleP('stringLines') } };
     return { key: 'help.string-name.hintTap', params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning') } };
   },
   explain(ex, answer): Text[] {

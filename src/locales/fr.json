@@ -792,7 +792,7 @@
       "whyAtFive": "Sur la corde {{string}}, la case 5 donne {{note}}."
     },
     "string-name": {
-      "hintWhich": "Les cordes sont numérotées de la plus fine, la plus aiguë, à la plus épaisse, la plus grave : la corde la plus épaisse porte le plus grand numéro. Compare la corde marquée aux cinq autres.",
+      "hintWhich": "{{lines}} Les cordes sont numérotées de la plus fine, la plus aiguë, à la plus épaisse, la plus grave. Compare la corde marquée aux cinq autres.",
       "hintTap": "Cherche {{note}} dans l'accordage des cordes à vide. {{tuning}} Touche ensuite la corde correspondante, sans appuyer sur aucune case.",
       "whyWhich": "Corde {{n}} : les cordes sont numérotées de la plus fine (1) à la plus épaisse (6), et celle-ci sonne {{note}} à vide.",
       "yoursWhich": "La corde {{m}} donne {{note}} à vide, pas la corde marquée.",
@@ -801,7 +801,7 @@
       "yoursTapFretted": "La note demandée est une corde à vide : joue-la sans appuyer sur aucune case."
     },
     "fret-count": {
-      "hint": "Compte les cases à partir du sillet, la barre épaisse en haut du manche : la case juste après le sillet est la première, la suivante la deuxième, et ainsi de suite jusqu'au point marqué.",
+      "hint": "Compte les cases à partir du sillet, la barre épaisse à gauche du manche : la case juste après le sillet est la première, la suivante la deuxième, et ainsi de suite jusqu'au point marqué.",
       "why": "En comptant depuis le sillet, le point marqué est dans la case numéro {{n}} : case {{n}}.",
       "yoursLower_one": "La case {{m}} est à {{count}} case du point marqué, plus près du sillet.",
       "yoursLower_other": "La case {{m}} est à {{count}} cases du point marqué, plus près du sillet.",
@@ -817,7 +817,9 @@
     },
     "note-anywhere": {
       "hint": "On retrouve la même note sur plusieurs cordes. Pour {{note}}, cherche sur chaque corde à tour de rôle : pars de sa note à vide et compte les cases. {{tuning}} {{adjacent}} {{gaps}}",
-      "why": "{{note}} dans cette zone, au format corde:case : {{where}}."
+      "whyLandmark": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, c'est un repère : la corde à vide, ou la case 5.",
+      "whyOpen": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, depuis la corde à vide : {{path}}.",
+      "whyFive": "{{note}} dans cette zone, au format corde:case : {{where}}. Sur la corde {{string}}, depuis la case 5 : {{path}}."
     },
     "open-chord-name": {
       "hint": "Repère la corde la plus grave qui est jouée (la première sans croix) : sa note, à vide ou appuyée, donne le nom de l'accord. {{tuning}} {{gaps}} Deux réponses peuvent avoir ce nom, l'une majeure et l'autre mineure : la mineure sonne plus sombre, la majeure plus lumineuse.",
@@ -825,7 +827,7 @@
       "yours": "{{chord}} est formé de {{list}} : ce n'est pas ce que joue ce diagramme."
     },
     "open-chord-ear": {
-      "hintQuality": "Écoute encore et demande-toi quelle couleur tu entends : lumineuse et ouverte, ou plus sombre et plus grave ? Une seule note décide, la tierce de l'accord : gardée haute, elle sonne lumineux ; abaissée d'un demi-ton, elle sonne sombre.",
+      "hintQuality": "Écoute encore et demande-toi quelle couleur tu entends : lumineuse et ouverte, ou plus sombre et plus mélancolique ? Une seule note décide, la tierce de l'accord : gardée haute, elle sonne lumineux ; abaissée d'un demi-ton, elle sonne sombre.",
       "hintName": "Écoute encore et repère la note la plus grave : c'est la fondamentale, qui donne son nom à l'accord. Décide ensuite si la couleur est lumineuse ou sombre : deux accords sur la même fondamentale ne diffèrent que par cela.",
       "why": "L'accord est {{chord}} : ses notes sont {{list}}.",
       "whyMajor": "L'accord est {{chord}}, un accord majeur : ses notes sont {{list}}, et la tierce est à 4 demi-tons de la fondamentale, ce qui donne le son lumineux.",
@@ -886,13 +888,13 @@
       "yours": "{{chord}} a {{root}} pour fondamentale, pas la note du point le plus grave."
     },
     "root-find": {
-      "hint": "{{shape}} Ici, la fondamentale est le plus grave des trois points ; le plus aigu la répète à l'octave.",
+      "hint": "{{shape}}",
       "why": "{{chord}} = {{root}} + {{fifth}} : la fondamentale {{root}} est le point le plus grave (corde {{s}}, case {{f}}), et le point du haut est encore {{root}}, à l'octave.",
       "yoursFifth": "Ce point est la quinte ({{note}}), pas la fondamentale.",
       "yoursOther": "{{note}} n'est pas la fondamentale de {{chord}}."
     },
     "play-note": {
-      "hint": "Joue d'abord la corde {{string}} à vide et écoute : c'est ton repère. {{tuning}} {{adjacent}} {{octave}} Monte ensuite case par case, un demi-ton chacune, jusqu'à entendre {{note}}. {{gaps}}"
+      "hint": "Sur la corde {{string}}, pars du repère le plus proche (la corde à vide, la case 5 ou la case 12) et avance case par case, un demi-ton chacune, jusqu'à entendre {{note}}. {{tuning}} {{adjacent}} {{octave}} {{gaps}}"
     },
     "play-chord": {
       "hint": "Appuie-toi sur le diagramme de {{chord}} : gratte à partir de la corde la plus grave sans croix et laisse les cordes marquées d'une croix silencieuses. Ta note la plus grave est la fondamentale. Les accords majeurs sonnent plus lumineux et les accords mineurs plus sombres : vérifie à l'oreille.",
@@ -915,6 +917,7 @@
       "adjacentStrings": "La case 5 d'une corde sonne comme la corde à vide voisine plus fine (sur la corde 3, c'est la case 4 qui sonne comme la corde 2 à vide).",
       "octaveFret": "La case 12 redonne la note à vide, une octave plus haut.",
       "stringJump": "En passant d'une corde à la corde plus fine voisine, la même case sonne 5 demi-tons plus haut (4 de la corde 3 à la corde 2).",
+      "stringLines": "Sur le diagramme, la corde 1 est la ligne du haut et la corde 6 celle du bas.",
       "powerShape": "Un accord de puissance est une fondamentale et sa quinte : avec la fondamentale sur la corde 6 ou 5, la quinte est sur la corde plus fine voisine, deux cases plus haut."
     }
   }

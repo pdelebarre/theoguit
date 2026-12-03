@@ -1,7 +1,7 @@
 import { buildOptions } from '../options';
 import type { Rng } from '../rng';
 import type { Exercise, Media, Option, Param, Template, Text } from '../types';
-import { chordParam as chordOfText, chosenText, correctText, listP, noteP, notesP, promptInterval, promptNote, ruleP, stripOctave as plain } from './help-util';
+import { chordParam as chordOfText, chosenText, correctText, listP, noteAltP, noteP, notesP, fretWalk, promptInterval, promptNote, ruleP, stripOctave as plain } from './help-util';
 import { noteOnString } from './guitar-l1';
 import {
   INTERVALS,
@@ -75,7 +75,13 @@ const noteAnywhere: Template = {
   explain(ex): Text[] {
     if (ex.type !== 'fret-build') return [];
     const where = (ex.target.exactPositions ?? []).map((p) => `${p.string}:${p.fret}`).join(', ');
-    return [{ key: 'help.note-anywhere.why', params: { note: noteP(promptNote(ex)), where } }];
+    const note = promptNote(ex);
+    // The lowest-sounding accepted spot (string 6 first), explained from its nearest landmark.
+    const low = [...(ex.target.exactPositions ?? [])].sort((a, b) => b.string - a.string || a.fret - b.fret)[0] as FretPos;
+    const params = { note: noteP(note), where, string: low.string };
+    if (low.fret === 0 || low.fret === 5) return [{ key: 'help.note-anywhere.whyLandmark', params: { ...params, fret: low.fret } }];
+    const { from, path } = fretWalk(low.string, low.fret, note);
+    return [{ key: from === 0 ? 'help.note-anywhere.whyOpen' : 'help.note-anywhere.whyFive', params: { ...params, fret: low.fret, path: notesP(path) } }];
   },
 };
 
@@ -131,9 +137,12 @@ export function intervalShape(ivs: IntervalName[], skillId: string, id: string):
       const semis = INTERVALS[iv].semitones;
       // The accepted spot needing the smallest fret move: the familiar shape.
       const target = [...ex.accept].sort((a, b) => Math.abs(a.fret - root.fret) - Math.abs(b.fret - root.fret) || root.string - a.string - (root.string - b.string))[0] as FretPos;
-      const jump = pitchOf({ string: target.string, fret: 0 }) - pitchOf({ string: root.string, fret: 0 });
       const delta = target.fret - root.fret;
-      const sum = `${jump} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`;
+      // One term per string crossed (5, or 4 from string 3 to string 2), then the fret move.
+      const terms: string[] = [];
+      for (let st = root.string; st > target.string; st--) terms.push(String(pitchOf({ string: (st - 1) as StringNum, fret: 0 }) - pitchOf({ string: st as StringNum, fret: 0 })));
+      let sum = terms.join(' + ');
+      if (delta !== 0 || terms.length === 0) sum = sum ? `${sum} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}` : String(delta);
       const lines: Text[] = [
         { key: 'help.interval-shape.why', params: { interval: { interval: iv }, count: semis, rs: root.string, rf: root.fret, string: target.string, fret: target.fret, sum } },
       ];
@@ -293,7 +302,7 @@ const powerBuild: Template = {
   explain(ex, answer): Text[] {
     const chord = chordOfText(ex.prompt.text);
     const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
-    const lines: Text[] = [{ key: 'help.power-build.why', params: { chord: { chord }, root: noteP(root), fifth: noteP(fifth) } }];
+    const lines: Text[] = [{ key: 'help.power-build.why', params: { chord: { chord }, root: noteAltP(root), fifth: noteAltP(fifth) } }];
     if (answer?.type === 'fret-build') {
       const tapped = new Set(answer.positions.map(pcOf));
       const extra = answer.positions.find((p) => pcOf(p) !== pitchClass(root) && pcOf(p) !== pitchClass(fifth));
@@ -338,7 +347,7 @@ export const powerName: Template = {
     const rootPos = (ex.prompt.media.marks[0] as { pos: FretPos }).pos;
     const chord = chordOfText(correctText(ex));
     const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
-    const lines: Text[] = [{ key: 'help.power-name.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteP(root), fifth: noteP(fifth) } }];
+    const lines: Text[] = [{ key: 'help.power-name.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteAltP(root), fifth: noteAltP(fifth) } }];
     const picked = chosenText(ex, answer);
     if (picked) {
       const p = chordOfText(picked);
@@ -378,7 +387,7 @@ const rootFind: Template = {
     const rootPos = ex.accept[0] as FretPos;
     const chord = chordOfText(ex.prompt.text);
     const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
-    const lines: Text[] = [{ key: 'help.root-find.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteP(root), fifth: noteP(fifth) } }];
+    const lines: Text[] = [{ key: 'help.root-find.why', params: { chord: { chord }, s: rootPos.string, f: rootPos.fret, root: noteAltP(root), fifth: noteAltP(fifth) } }];
     if (answer?.type === 'fret-tap') {
       const pc = pcOf(answer.pos);
       lines.push(pc === pitchClass(fifth)

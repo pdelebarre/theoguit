@@ -3,12 +3,12 @@ import type { Rng } from './rng';
 
 export type RuleName =
   | 'sharpsOrder' | 'flatsOrder' | 'flatsKey' | 'naturalGaps' | 'stepFrets' | 'majorSteps' | 'beatValues' | 'noteNames'
-  | 'tuning' | 'adjacentStrings' | 'octaveFret' | 'stringJump' | 'powerShape';
+  | 'tuning' | 'adjacentStrings' | 'octaveFret' | 'stringJump' | 'powerShape' | 'stringLines';
 
 export type Param =
   | string
   | number
-  | { note: Note }
+  | { note: Note; /** also show the common name for unusual spellings, e.g. E♯ (= F) */ alt?: true }
   /** A list of notes, rendered joined with arrows (a path or a spelled scale). */
   | { notes: Note[] }
   /** A list of notes, rendered comma-separated (e.g. the accidentals of a key signature). */

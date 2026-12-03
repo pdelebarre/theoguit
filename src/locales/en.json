@@ -792,7 +792,7 @@
       "whyAtFive": "On string {{string}}, fret 5 sounds {{note}}."
     },
     "string-name": {
-      "hintWhich": "Strings are numbered from the thinnest, highest-sounding one up to the thickest, lowest-sounding one: the thickest string has the biggest number. Compare the marked string with the other five.",
+      "hintWhich": "{{lines}} Strings are numbered from the thinnest, highest-sounding one up to the thickest, lowest-sounding one. Compare the marked string with the other five.",
       "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} Then tap the matching string, without pressing any fret.",
       "whyWhich": "String {{n}}: strings are numbered from the thinnest (1) to the thickest (6), and this string sounds {{note}} when played open.",
       "yoursWhich": "String {{m}} is the {{note}} string, not the marked one.",
@@ -801,7 +801,7 @@
       "yoursTapFretted": "The note asked is an open string: play it with no fret pressed."
     },
     "fret-count": {
-      "hint": "Count the frets starting from the nut, the thick bar at the top of the neck: the space right after the nut is the first fret, the next space the second, and so on up to the marked dot.",
+      "hint": "Count the frets starting from the nut, the thick bar at the left end of the fretboard: the space right after the nut is the first fret, the next space the second, and so on up to the marked dot.",
       "why": "Counting from the nut, the marked dot is in space number {{n}}: fret {{n}}.",
       "yoursLower_one": "Fret {{m}} is {{count}} fret closer to the nut than the marked dot.",
       "yoursLower_other": "Fret {{m}} is {{count}} frets closer to the nut than the marked dot.",
@@ -817,7 +817,9 @@
     },
     "note-anywhere": {
       "hint": "The same note appears on several strings. For {{note}}, look on each string in turn: start from its open note and count the frets. {{tuning}} {{adjacent}} {{gaps}}",
-      "why": "{{note}} in this range, as string:fret: {{where}}."
+      "whyLandmark": "{{note}} in this range, as string:fret: {{where}}. On string {{string}} it is a landmark: the open string, or fret 5.",
+      "whyOpen": "{{note}} in this range, as string:fret: {{where}}. On string {{string}}, from the open string: {{path}}.",
+      "whyFive": "{{note}} in this range, as string:fret: {{where}}. On string {{string}}, from fret 5: {{path}}."
     },
     "open-chord-name": {
       "hint": "Find the lowest string that is played (the first one without a cross): its note, open or pressed, names the chord. {{tuning}} {{gaps}} Two answers can share that name, one major and one minor: the minor one sounds darker, the major one brighter.",
@@ -886,13 +888,13 @@
       "yours": "{{chord}} has {{root}} as its root, not the note of the lowest dot."
     },
     "root-find": {
-      "hint": "{{shape}} Here, the root is the lowest-sounding of the three dots; the highest dot repeats it one octave higher.",
+      "hint": "{{shape}}",
       "why": "{{chord}} = {{root}} + {{fifth}}: the root {{root}} is the lowest-sounding dot (string {{s}}, fret {{f}}), and the top dot is {{root}} again, one octave higher.",
       "yoursFifth": "That dot is the fifth ({{note}}), not the root.",
       "yoursOther": "{{note}} is not the root of {{chord}}."
     },
     "play-note": {
-      "hint": "Play the open string {{string}} first and listen: that is your landmark. {{tuning}} {{adjacent}} {{octave}} Then climb one fret at a time, a half step each, until you hear {{note}}. {{gaps}}"
+      "hint": "On string {{string}}, start from the nearest landmark (the open string, fret 5 or fret 12) and move one fret at a time, a half step each, until you hear {{note}}. {{tuning}} {{adjacent}} {{octave}} {{gaps}}"
     },
     "play-chord": {
       "hint": "Use the diagram of {{chord}}: strum from the lowest string that is not crossed out, and keep the crossed-out strings silent. Your lowest note is the root. Major chords sound brighter and minor chords darker: check it by ear.",
@@ -915,6 +917,7 @@
       "adjacentStrings": "Fret 5 of a string sounds the open note of the next, thinner string (on string 3, it is fret 4 that matches open string 2).",
       "octaveFret": "Fret 12 sounds the open note again, one octave higher.",
       "stringJump": "From a string to the next thinner one, the same fret sounds 5 half steps higher (4 from string 3 to string 2).",
+      "stringLines": "On the diagram, string 1 is the top line and string 6 the bottom line.",
       "powerShape": "A power chord is a root plus its fifth: with the root on string 6 or string 5, the fifth is on the next thinner string, two frets higher."
     }
   }

@@ -7,7 +7,7 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import type { FretPos, Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { checkFrench, checkHelpContract, checkTapHints, initHelpI18n } from './helpTestUtil';
+import { EN, checkFrench, checkHelpContract, checkTapHints, initHelpI18n, render } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -541,10 +541,12 @@ describe('explanation correctness (independent tables)', () => {
         expect(t.params?.count).toBe(SEMIS[iv]);
         expect(t.params?.rs).toBe(root.string);
         expect(t.params?.rf).toBe(root.fret);
-        const jump = (OPEN_MIDI[target.string] as number) - (OPEN_MIDI[root.string] as number);
         const delta = target.fret - root.fret;
-        expect(t.params?.sum, `${id}#${s}`).toBe(`${jump} ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`);
-        expect(jump + delta).toBe(SEMIS[iv]);
+        const terms: number[] = [];
+        for (let st = root.string; st > target.string; st--) terms.push((OPEN_MIDI[st - 1] as number) - (OPEN_MIDI[st] as number));
+        const expected = terms.length === 0 ? String(delta) : `${terms.join(' + ')}${delta === 0 ? '' : ` ${delta < 0 ? '\u2212' : '+'} ${Math.abs(delta)}`}`;
+        expect(t.params?.sum, `${id}#${s}`).toBe(expected);
+        expect(terms.reduce((a, b) => a + b, 0) + delta).toBe(SEMIS[iv]);
       }
     }
   });
@@ -597,6 +599,44 @@ describe('explanation correctness (independent tables)', () => {
       expect(notePc((tr.params?.root as { note: Note }).note)).toBe(pcAt(r.accept[0] as FretPos));
       expect(notePc((tr.params?.fifth as { note: Note }).note)).toBe(mod(pcAt(r.accept[0] as FretPos) + 7, 12));
     }
+  });
+
+  it('note-anywhere adds a landmark path for the lowest accepted spot', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('note-anywhere', s);
+      if (ex.type !== 'fret-build') throw new Error('fret-build expected');
+      const t = why(ex);
+      const low = [...(ex.target.exactPositions as FretPos[])].sort((a, b) => b.string - a.string || a.fret - b.fret)[0] as FretPos;
+      expect(t.params?.string).toBe(low.string);
+      const suffix = t.key.split('.').pop();
+      if (suffix === 'whyLandmark') {
+        expect([0, 5]).toContain(low.fret);
+        continue;
+      }
+      const L = suffix === 'whyOpen' ? 0 : 5;
+      const path = pcsOf(t, 'path');
+      expect(path.length - 1, `#${s}`).toBe(Math.abs(low.fret - L));
+      expect(path[0]).toBe(pcAt({ string: low.string, fret: L }));
+      expect(path[path.length - 1]).toBe(pcAt(low));
+    }
+  });
+
+  it('power chord why lines show E#/B#/Cb/Fb with their common name', () => {
+    let seen = 0;
+    for (let s = 0; s < 400; s++) {
+      const ex = run('power-build', s);
+      const t = why(ex);
+      for (const k of ['root', 'fifth']) {
+        const n = (t.params?.[k] as { note: Note; alt?: true });
+        expect(n.alt).toBe(true);
+        const odd = ['E#', 'B#', 'Cb', 'Fb'].includes(noteName(n.note));
+        if (odd) {
+          seen++;
+          expect(render(t, EN)).toContain(`${noteName(n.note).replace('#', '\u266f').replace('b', '\u266d')} (= ${SHARP_NAMES[notePc(n.note)]})`);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it('note-anywhere lists every accepted position as string:fret', () => {

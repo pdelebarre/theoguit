@@ -95,14 +95,22 @@ export function fretPathWhy(string: number, fret: number, answer: Note): Text {
   const note = noteP(stripOctave(answer));
   if (fret === 0 || fret === 12) return { key: 'help.fretpath.whyAtOpen', params: { string, note } };
   if (fret === 5) return { key: 'help.fretpath.whyAtFive', params: { string, note } };
+  const { from, path } = fretWalk(string, fret, answer);
+  const key = from === 0 ? 'whyOpen' : from === 5 ? 'whyFive' : 'whyTwelve';
+  return { key: `help.fretpath.${key}`, params: { string, fret, note, path: notesP(path) } };
+}
+
+/** The nearest landmark fret and the chromatic notes from it up/down to `fret`. */
+export function fretWalk(string: number, fret: number, answer: Note): { from: number; path: Note[] } {
   const from = nearestLandmark(fret);
   const dir = fret >= from ? 1 : -1;
   const prefer = answer.acc < 0 ? 'flat' : answer.acc > 0 ? 'sharp' : dir === 1 ? 'sharp' : 'flat';
   const start = noteAt({ string: string as StringNum, fret: from });
-  const path = chromaticPath(start, Math.abs(fret - from), dir, prefer, answer);
-  const key = from === 0 ? 'whyOpen' : from === 5 ? 'whyFive' : 'whyTwelve';
-  return { key: `help.fretpath.${key}`, params: { string, fret, note, path: notesP(path) } };
+  return { from, path: chromaticPath(start, Math.abs(fret - from), dir, prefer, answer) };
 }
+
+/** A note param that also shows its common name when spelled unusually (E♯ (= F), C♭ (= B)). */
+export const noteAltP = (note: Note): Param => ({ note: stripOctave(note), alt: true });
 
 /** Param `name` of an option text, as a number. */
 export const optionNumber = (t: Text, name: string): number => {

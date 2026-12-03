@@ -1,7 +1,7 @@
 import { chordNotes, noteAt, pitchClass, type ChordQuality, type Note, type PitchClass } from '../../theory';
 import type { Rng } from '../rng';
 import type { Exercise, MicTarget, Param, Template, Text } from '../types';
-import { chordParam, listP, noteP, promptNote, promptNumber, ruleP, stripOctave } from './help-util';
+import { chordParam, listP, noteAltP, noteP, promptNote, promptNumber, ruleP, stripOctave } from './help-util';
 import { noteOnStringLow, openChordName } from './guitar-l1';
 import { noteOnStringUpper, powerName } from './guitar-l2';
 
@@ -83,7 +83,7 @@ const playPower: Template = {
   explain(ex): Text[] {
     const chord = chordParam(ex.prompt.text);
     const [root, fifth] = chordNotes(chord.root, '5').map(stripOctave) as [Note, Note];
-    return [{ key: 'help.play-power.why', params: { chord: { chord }, root: noteP(root), fifth: noteP(fifth) } }];
+    return [{ key: 'help.play-power.why', params: { chord: { chord }, root: noteAltP(root), fifth: noteAltP(fifth) } }];
   },
 };
 
