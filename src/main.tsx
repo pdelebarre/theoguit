@@ -8,6 +8,8 @@ import '@fontsource/nunito/latin-ext-800.css';
 import './ui/theme.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { accountsConfigured } from './account/api';
+import { startSync } from './account/sync';
 import { boot } from './boot';
 import { detectLocale, initI18n } from './i18n';
 import { appStore } from './store/appStore';
@@ -26,4 +28,5 @@ void boot(
       </StrictMode>,
     );
   },
+  () => (accountsConfigured() ? startSync() : undefined),
 );

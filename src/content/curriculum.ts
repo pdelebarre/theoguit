@@ -60,7 +60,7 @@ export const UNITS: Unit[] = [
   {
     id: 'G2', track: 'guitar', level: 1, titleKey: 'unit.G2', softPrereq: ['T1'],
     lessons: [
-      { id: 'G2-1', unitId: 'G2', cardKey: 'card.G2-1', templates: [{ templateId: 'note-on-string', count: 10 }] },
+      { id: 'G2-1', unitId: 'G2', cardKey: 'card.G2-1', templates: [{ templateId: 'note-on-string', count: 10 }], micTemplates: [{ templateId: 'play-note-low', share: 0.3 }] },
       { id: 'G2-2', unitId: 'G2', cardKey: 'card.G2-2', templates: [{ templateId: 'name-marked-note', count: 10 }] },
       { id: 'G2-3', unitId: 'G2', cardKey: 'card.G2-3', templates: [{ templateId: 'note-on-string', count: 6 }, { templateId: 'name-marked-note', count: 6 }] },
     ],
@@ -68,7 +68,7 @@ export const UNITS: Unit[] = [
   {
     id: 'G3', track: 'guitar', level: 1, titleKey: 'unit.G3',
     lessons: [
-      { id: 'G3-1', unitId: 'G3', cardKey: 'card.G3-1', templates: [{ templateId: 'open-chord-name', count: 10 }] },
+      { id: 'G3-1', unitId: 'G3', cardKey: 'card.G3-1', templates: [{ templateId: 'open-chord-name', count: 10 }], micTemplates: [{ templateId: 'play-chord', share: 0.3 }] },
       { id: 'G3-2', unitId: 'G3', cardKey: 'card.G3-2', templates: [{ templateId: 'open-chord-ear', count: 10 }] },
       { id: 'G3-3', unitId: 'G3', cardKey: 'card.G3-3', templates: [{ templateId: 'open-chord-name', count: 5 }, { templateId: 'open-chord-ear', count: 6 }] },
     ],
@@ -84,7 +84,7 @@ export const UNITS: Unit[] = [
   {
     id: 'G5', track: 'guitar', level: 2, titleKey: 'unit.G5', softPrereq: ['T1'],
     lessons: [
-      { id: 'G5-1', unitId: 'G5', cardKey: 'card.G5-1', templates: [{ templateId: 'note-on-string-upper', count: 10 }] },
+      { id: 'G5-1', unitId: 'G5', cardKey: 'card.G5-1', templates: [{ templateId: 'note-on-string-upper', count: 10 }], micTemplates: [{ templateId: 'play-note-upper', share: 0.3 }] },
       { id: 'G5-2', unitId: 'G5', cardKey: 'card.G5-2', templates: [{ templateId: 'note-anywhere', count: 6 }, { templateId: 'note-on-string-upper', count: 4 }] },
       { id: 'G5-3', unitId: 'G5', cardKey: 'card.G5-3', templates: [{ templateId: 'note-on-string-upper', count: 6 }, { templateId: 'note-anywhere', count: 5 }] },
     ],
@@ -108,7 +108,7 @@ export const UNITS: Unit[] = [
   {
     id: 'G8', track: 'guitar', level: 2, titleKey: 'unit.G8', softPrereq: ['T4'],
     lessons: [
-      { id: 'G8-1', unitId: 'G8', cardKey: 'card.G8-1', templates: [{ templateId: 'power-build', count: 10 }] },
+      { id: 'G8-1', unitId: 'G8', cardKey: 'card.G8-1', templates: [{ templateId: 'power-build', count: 10 }], micTemplates: [{ templateId: 'play-power', share: 0.3 }] },
       { id: 'G8-2', unitId: 'G8', cardKey: 'card.G8-2', templates: [{ templateId: 'power-name', count: 10 }] },
       { id: 'G8-3', unitId: 'G8', cardKey: 'card.G8-3', templates: [{ templateId: 'root-find', count: 6 }, { templateId: 'power-name', count: 5 }] },
     ],

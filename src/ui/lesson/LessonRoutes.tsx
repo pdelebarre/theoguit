@@ -5,7 +5,7 @@ import { createRng } from '../../content/rng';
 import { findLesson, findUnit } from '../../content/curriculum';
 import { localDay } from '../../game/progress';
 import { selectReviewItems } from '../../game/review';
-import { useAppStore } from '../../store/appStore';
+import { appStore, useAppStore } from '../../store/appStore';
 import { LessonScreen } from './LessonScreen';
 import { buildLessonExercises, buildReviewExercises, buildTestOutExercises } from './runner';
 import { lessonSeed } from './seed';
@@ -32,7 +32,9 @@ export function LessonRoute() {
   const { lessonId = '' } = useParams();
   const seed = useSeed();
   const lesson = findLesson(lessonId);
-  const exercises = useMemo(() => (lesson ? buildLessonExercises(lesson, createRng(seed)) : []), [lesson, seed]);
+  // Mic mode as it was when the lesson started: toggling mid-lesson does not rebuild the queue.
+  const [micAtStart] = useState(() => appStore.getState().micMode);
+  const exercises = useMemo(() => (lesson ? buildLessonExercises(lesson, createRng(seed), { mic: micAtStart }) : []), [lesson, seed, micAtStart]);
   if (!lesson) return <Empty message={t('lesson.notFound')} />;
   return (
     <LessonScreen
@@ -41,6 +43,7 @@ export function LessonRoute() {
       unitId={lesson.unitId}
       cardKey={lesson.cardKey}
       mode="lesson"
+      micCapable={(lesson.micTemplates?.length ?? 0) > 0}
       exercises={exercises}
     />
   );

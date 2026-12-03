@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useAccount } from '../../account/useAccount';
+import type { SyncService } from '../../account/sync';
 import type { FinishOutput } from '../../store/appStore';
 import { useAppStore } from '../../store/appStore';
 import { Mascot } from '../Mascot';
 import { TESTOUT_PASS } from './runner';
+import '../account/account.css';
 import './lesson.css';
 
 export interface DoneState extends FinishOutput {
@@ -17,17 +21,38 @@ export interface DoneState extends FinishOutput {
 
 const MEDAL_ICON = ['', '●', '◆', '★'] as const;
 
-export function EndScreen() {
+const HINT_KEY = 'theoguit.hint.account';
+const hintSeen = () => {
+  try {
+    return localStorage.getItem(HINT_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
+export function EndScreen({ load, configured }: { load?: () => Promise<SyncService | null>; configured?: boolean } = {}) {
   const { t } = useTranslation();
   const location = useLocation();
   const skills = useAppStore((s) => s.progress.skills);
   const streak = useAppStore((s) => s.progress.streak.current);
+  const account = useAccount(load, configured);
+  const [dismissed, setDismissed] = useState(false);
   const done = location.state as DoneState | null;
   if (!done || typeof done !== 'object' || !('mode' in done)) return <Navigate to="/" replace />;
 
   const accuracy = done.total === 0 ? 100 : Math.round((done.firstTry / done.total) * 100);
   const passed = done.mode === 'testout' ? done.firstTry >= TESTOUT_PASS : undefined;
   const title = (id: string) => t(`skill.${id}`, { defaultValue: id });
+  const finished = Object.values(skills).filter((sk) => sk.level >= 1).length;
+  const showHint = account.configured && account.service !== null && !account.user && finished >= 3 && !dismissed && !hintSeen();
+  const markHint = () => {
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    setDismissed(true);
+  };
   const level = (id: string) => skills[id]?.level ?? 0;
 
   return (
@@ -46,6 +71,7 @@ export function EndScreen() {
             <span>
               {done.xp.total} XP
               {done.xp.bonus > 0 && <> ({t('end.xpBreakdown', { base: done.xp.base, bonus: done.xp.bonus })})</>}
+              {(done.xp.micBonus ?? 0) > 0 && <> · {t('mic.play.bonus', { n: done.xp.micBonus })}</>}
             </span>
           </li>
         )}
@@ -82,6 +108,12 @@ export function EndScreen() {
             ))}
           </ul>
         </section>
+      )}
+      {showHint && (
+        <aside className="account-hint" aria-label={t('account.hint.label')}>
+          <Link to="/settings#account" onClick={markHint}>{t('account.hint.text')}</Link>
+          <button type="button" aria-label={t('account.hint.dismiss')} onClick={markHint}>✕</button>
+        </aside>
       )}
       <Link to="/" className="btn btn--primary btn--lg">{t('end.home')}</Link>
     </div>

@@ -1,6 +1,6 @@
 .lesson { display: flex; flex-direction: column; gap: 16px; }
-.lesson__top { display: flex; align-items: center; gap: 12px; }
-.lesson__top .progress { flex: 1; }
+.lesson__top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lesson__top .progress { flex: 1; min-width: 96px; }
 .lesson__close {
   min-width: 44px; min-height: 44px; font-size: 1.25rem; line-height: 1;
   border: 0; border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer;

@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAccount } from '../../account/useAccount';
+import type { SyncService } from '../../account/sync';
+import { AccountSection } from '../account/AccountSection';
 import { SUPPORTED_LOCALES } from '../../i18n';
 import { MUSICAL_ALPHABET, defaultNaming, formatNote } from '../../theory';
 import type { NoteNaming } from '../../theory';
@@ -20,15 +23,23 @@ const THEMES = ['system', 'light', 'dark'] as const;
 
 const set = (p: Parameters<ReturnType<typeof appStore.getState>['setSettings']>[0]) => appStore.getState().setSettings(p);
 
-export function SettingsScreen() {
+export function SettingsScreen({ load, configured }: { load?: () => Promise<SyncService | null>; configured?: boolean } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const settings = useAppStore((s) => s.progress.settings);
   const [confirming, setConfirming] = useState(false);
+  const { service, user } = useAccount(load, configured);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.();
+  }, [hash]);
 
   return (
     <section className="settings">
       <h1>{t('screens.settings')}</h1>
+
+      <AccountSection load={load} configured={configured} />
 
       <div role="radiogroup" aria-labelledby="set-language" className="settings__group">
         <h2 id="set-language">{t('settings.language')}</h2>
@@ -109,6 +120,8 @@ export function SettingsScreen() {
 
       <nav className="settings__links">
         <Link to="/achievements">{t('screens.achievements')}</Link>
+        <Link to="/tuner">{t('settings.tuner')}</Link>
+        <Link to="/mic-setup?return=/settings">{t('settings.micSetup')}</Link>
         <Link to="/about">{t('screens.about')}</Link>
         <Link to="/">{t('screens.backHome')}</Link>
       </nav>
@@ -122,6 +135,8 @@ export function SettingsScreen() {
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
             appStore.getState().resetProgress();
+            // Same tick: make the reset the account's state so the old progress is not merged back.
+            if (user && service) void service.replaceRemoteWithLocal();
             setConfirming(false);
           }}
         />

@@ -12,9 +12,14 @@ declare global {
 /** True only in builds made with VITE_E2E=1 (the Playwright build). */
 export const E2E = import.meta.env.VITE_E2E === '1';
 
-/** The correct answer for an exercise (test hook only). */
-export function correctAnswerFor(ex: Exercise): Answer {
+/**
+ * The correct answer for an exercise (test hook only). A play exercise is answered by the mic
+ * (`{type:'play', result:'correct'}`) only while its listening UI is showing, else via its tap fallback.
+ */
+export function correctAnswerFor(ex: Exercise, opts: { listening?: boolean } = {}): Answer {
   switch (ex.type) {
+    case 'play':
+      return opts.listening ? { type: 'play', result: 'correct' } : correctAnswerFor(ex.fallback);
     case 'choice':
       return { type: 'choice', index: ex.correct };
     case 'fret-tap':

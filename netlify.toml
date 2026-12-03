@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = "dist"
 
+# Public client config (safe to commit): the project URL and the publishable key,
+# which only grants what row-level security allows. Never put the service role key here.
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_SUPABASE_URL = "https://qclwutawgnraidypflya.supabase.co"
+  VITE_SUPABASE_ANON_KEY = "sb_publishable_K0XsAlPgGLYUuUP8UW7gUw_GT-xsoK_"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

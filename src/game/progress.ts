@@ -33,6 +33,14 @@ export interface ItemStat {
   skillId?: string;
 }
 
+export interface MicReport {
+  id: string;
+  itemId: string;
+  kind: 'note' | 'chord' | 'power';
+  /** ISO timestamp. */
+  at: string;
+}
+
 export interface ProgressState {
   version: 1;
   settings: {
@@ -56,6 +64,18 @@ export interface ProgressState {
   items: Record<string, ItemStat>;
   achievements: Record<string, DayKey>;
   placement: { theory?: number; guitar?: number };
+  /** ISO timestamp of the last change to any progress. */
+  updatedAt: string;
+  /** ISO timestamp of the last change to `settings` only. */
+  settingsUpdatedAt: string;
+  /** Account that owns this progress; null for guests. */
+  ownerId: string | null;
+  micReports: MicReport[];
+  /**
+   * ISO timestamp of the last "Reset progress" (epoch if never). A tombstone for sync: progress last
+   * changed before another copy's reset is dropped when the two are merged.
+   */
+  resetAt: string;
 }
 
 export function initialState(locale: Locale): ProgressState {
@@ -76,5 +96,10 @@ export function initialState(locale: Locale): ProgressState {
     items: {},
     achievements: {},
     placement: {},
+    updatedAt: new Date(0).toISOString(),
+    settingsUpdatedAt: new Date(0).toISOString(),
+    ownerId: null,
+    micReports: [],
+    resetAt: new Date(0).toISOString(),
   };
 }

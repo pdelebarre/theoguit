@@ -1,6 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import pkg from '../../../package.json';
 import './settings.css';
 
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/3.0/';
@@ -24,7 +23,7 @@ export function AboutScreen() {
       </p>
       <p>{t('about.modified')}</p>
       <p>{t('about.madeWith')}</p>
-      <p>{t('about.version', { version: pkg.version })}</p>
+      <p>{t('about.version', { version: __APP_VERSION__ })}</p>
       <Link to="/">{t('screens.backHome')}</Link>
     </section>
   );

@@ -1,0 +1,12 @@
+.account__form, .account__actions { display: flex; flex-direction: column; gap: 12px; }
+.account__label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.account__input { min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--c-surface); border: 2px solid var(--c-border); border-radius: var(--radius); }
+.account__input--code { font-size: 1.5rem; letter-spacing: 0.3em; text-align: center; }
+.account__status { margin: 0; color: var(--c-muted); }
+/* Same treatment as .mic__error: text color for contrast in both themes, the error color on border + background tint. */
+.account__error { margin: 0; font-weight: 700; color: var(--c-text); padding: 12px 16px; border: 2px solid var(--c-error); border-radius: var(--radius); background: color-mix(in srgb, var(--c-error) 14%, var(--c-surface)); }
+.account__error::before { content: "⚠ "; }
+.account__link { min-height: 44px; padding: 0 8px; font: inherit; font-weight: 700; color: var(--c-secondary); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.account-hint { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--c-surface); border: 2px solid var(--c-border); border-radius: var(--radius); }
+.account-hint a { min-height: 44px; display: inline-flex; align-items: center; color: var(--c-secondary); font-weight: 700; }
+.account-hint button { min-width: 44px; min-height: 44px; font: inherit; background: none; border: 0; cursor: pointer; color: inherit; }

@@ -5,7 +5,7 @@ import type { Unit } from '../content/types';
 import { newAchievements } from '../game/achievements';
 import { applyReview, completeLesson, recordItem } from '../game/mastery';
 import { initialState, localDay } from '../game/progress';
-import type { DayKey, ProgressState } from '../game/progress';
+import type { DayKey, MicReport, ProgressState } from '../game/progress';
 import { detectLocale } from '../i18n';
 import { addXp, lessonXp } from '../game/xp';
 import { TESTOUT_PASS } from '../ui/lesson/runner';
@@ -14,7 +14,8 @@ import type { ProgressStore } from './progressStore';
 
 export interface FinishInput {
   lessonId: string;
-  results: { itemId: string; skillId: string; firstTry: boolean }[];
+  /** `mic`: answered correctly through the microphone (earns XP_MIC_BONUS). */
+  results: { itemId: string; skillId: string; firstTry: boolean; mic?: boolean }[];
   mode: 'lesson' | 'review' | 'testout';
   unitId?: string;
 }
@@ -27,12 +28,20 @@ export interface FinishOutput {
 
 export interface AppState {
   progress: ProgressState;
+  /** "Guitar in hand" mode for this session only (never saved or synced). */
+  micMode: boolean;
+  setMicMode(on: boolean): void;
   setSettings(p: Partial<ProgressState['settings']>): void;
   finishLesson(r: FinishInput, now?: Date): FinishOutput;
   applyPlacement(track: 'theory' | 'guitar', unitsPassed: number): void;
   markTestOut(unitId: string): void;
   resetProgress(): void;
+  /** Replace progress wholesale (e.g. after a cloud merge); saved as-is. */
+  replaceProgress(p: ProgressState): void;
+  recordMicReport(r: Omit<MicReport, 'id' | 'at'>): void;
 }
+
+const MIC_REPORTS_KEPT = 50;
 
 function completeLessons(p: ProgressState, lessonIds: string[], today: DayKey): ProgressState {
   const skills = { ...p.skills };
@@ -71,13 +80,22 @@ export function createAppStore(
       set({ progress });
       store.save(progress);
     };
+    /** Commit a progress change, stamping `updatedAt` from the injected clock. */
+    const commitChange = (progress: ProgressState, at: Date = now()) =>
+      commit({ ...progress, updatedAt: at.toISOString() });
 
     return {
       progress: initial,
+      micMode: false,
+
+      setMicMode(on) {
+        set({ micMode: on });
+      },
 
       setSettings(p) {
         const cur = get().progress;
-        commit({ ...cur, settings: { ...cur.settings, ...p } });
+        const stamp = now().toISOString();
+        commit({ ...cur, settings: { ...cur.settings, ...p }, updatedAt: stamp, settingsUpdatedAt: stamp });
       },
 
       finishLesson(r, at) {
@@ -89,7 +107,7 @@ export function createAppStore(
         for (const x of r.results) items = recordItem(items, x.itemId, x.firstTry, today, x.skillId);
         next = { ...next, items };
 
-        let xp = { base: 0, bonus: 0, total: 0 };
+        let xp = { base: 0, bonus: 0, micBonus: 0, total: 0 };
         if (r.mode === 'testout') {
           const passed = r.results.filter((x) => x.firstTry).length;
           if (r.unitId && passed >= TESTOUT_PASS) {
@@ -135,7 +153,7 @@ export function createAppStore(
           next = { ...next, achievements };
         }
 
-        commit(next);
+        commitChange(next, at ?? now());
         return {
           xp,
           newAchievements: earned,
@@ -153,7 +171,7 @@ export function createAppStore(
           .flatMap((u) => u.lessons.map((l) => l.id));
         const done = completeLessons(prev, ids, today);
         const placement = { ...done.placement, [track]: Math.max(prev.placement[track] ?? 0, passed) };
-        commit(withAchievements(prev, { ...done, placement }, units(), today));
+        commitChange(withAchievements(prev, { ...done, placement }, units(), today));
       },
 
       markTestOut(unitId) {
@@ -161,12 +179,25 @@ export function createAppStore(
         const unit = units().find((u) => u.id === unitId);
         if (!unit) return;
         const prev = get().progress;
-        commit(withAchievements(prev, completeLessons(prev, unit.lessons.map((l) => l.id), today), units(), today));
+        commitChange(withAchievements(prev, completeLessons(prev, unit.lessons.map((l) => l.id), today), units(), today));
       },
 
       resetProgress() {
         store.clear();
-        commit(initialState(get().progress.settings.locale));
+        // resetAt is the sync tombstone: copies of the old progress (other devices, the cloud) lose to it.
+        const stamp = now().toISOString();
+        commit({ ...initialState(get().progress.settings.locale), resetAt: stamp, updatedAt: stamp });
+      },
+
+      replaceProgress(p) {
+        commit(p);
+      },
+
+      recordMicReport(r) {
+        const cur = get().progress;
+        const at = now().toISOString();
+        const report: MicReport = { ...r, id: crypto.randomUUID(), at };
+        commit({ ...cur, micReports: [...cur.micReports, report].slice(-MIC_REPORTS_KEPT), updatedAt: at });
       },
     };
   });

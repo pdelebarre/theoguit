@@ -125,7 +125,9 @@
     "resetConfirmTitle": "Tout réinitialiser ?",
     "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
     "resetConfirm": "Oui, tout réinitialiser",
-    "resetCancel": "Garder ma progression"
+    "resetCancel": "Garder ma progression",
+    "tuner": "Ouvrir l'accordeur",
+    "micSetup": "Régler à nouveau le micro"
   },
   "achievement": {
     "first-lesson": {
@@ -290,6 +292,15 @@
     },
     "fret-count": {
       "prompt": "Quelle case est marquée ?"
+    },
+    "play-note": {
+      "prompt": "Joue {{note}} sur la corde {{string}}"
+    },
+    "play-chord": {
+      "prompt": "Joue {{chord}}"
+    },
+    "play-power": {
+      "prompt": "Joue {{chord}}"
     },
     "note-on-string": {
       "prompt": "Touche {{note}} sur la corde {{string}}."
@@ -488,5 +499,114 @@
     "modified": "Les échantillons ont été raccourcis, convertis en mono et ré-encodés pour le web.",
     "madeWith": "Fait avec React, TypeScript et Vite, et beaucoup d'amour pour la guitare.",
     "version": "Version {{version}}"
+  },
+  "account": {
+    "title": "Sauvegarder ma progression",
+    "unavailable": "Les comptes sont indisponibles pour le moment. Ta progression reste sur cet appareil.",
+    "intro": "Connecte-toi avec ton e-mail pour garder ta progression en sécurité et la retrouver sur d'autres appareils. Pas de mot de passe.",
+    "email": "E-mail",
+    "sendCode": "Envoie-moi un code",
+    "checkEmail": "On a envoyé un code à 6 chiffres à {{email}}.",
+    "checkEmailHint": "Saisis le code ci-dessous, ou touche le lien de connexion dans l'e-mail.",
+    "code": "Code à 6 chiffres",
+    "verify": "Me connecter",
+    "otherEmail": "Utiliser un autre e-mail",
+    "signedInAs": "Compte : {{email}}",
+    "syncNow": "Synchroniser maintenant",
+    "export": "Télécharger mes données",
+    "signOut": "Me déconnecter",
+    "delete": "Supprimer mon compte",
+    "retry": "Réessayer",
+    "deleteOffline": "Connecte-toi à internet pour supprimer ton compte.",
+    "deleteConfirmTitle": "Supprimer ton compte ?",
+    "deleteConfirmBody": "Cela supprime définitivement ton compte et ta progression sauvegardée en ligne. La progression sur cet appareil reste.",
+    "deleteConfirm": "Oui, supprimer mon compte",
+    "deleteCancel": "Garder mon compte",
+    "status": {
+      "syncing": "Synchronisation…",
+      "synced": "Synchronisé {{time}}",
+      "syncedNow": "Synchronisé",
+      "idle": "Prêt à synchroniser",
+      "offline": "Se synchronisera une fois en ligne",
+      "error": "Échec de la synchronisation."
+    },
+    "errors": {
+      "network": "Pas de connexion. Vérifie ton accès à internet et réessaie.",
+      "invalid-code": "Ce code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau.",
+      "rate-limited": "Trop d'essais. Attends une minute et réessaie.",
+      "unknown": "Un problème est survenu. Réessaie."
+    },
+    "hint": {
+      "label": "Sauvegarde ta progression",
+      "text": "Bravo ! Sauvegarde ta progression avec un compte gratuit.",
+      "dismiss": "Fermer"
+    }
+  },
+  "mic": {
+    "privacy": "Theoguit n'écoute que lorsque c'est activé. Le son ne quitte jamais ton téléphone.",
+    "errors": {
+      "denied": "L'accès au micro est bloqué. Tu peux l'autoriser dans les réglages de ton navigateur, ou continuer avec l'écran.",
+      "unavailable": "Aucun micro trouvé sur cet appareil. Tu peux continuer avec l'écran.",
+      "unknown": "Un problème est survenu à l'ouverture du micro. Réessaie."
+    },
+    "back": "Retour",
+    "tuner": {
+      "title": "Accordeur",
+      "intro": "Pince une corde et vois si elle est juste.",
+      "start": "Lancer l'accordeur",
+      "opening": "Ouverture du micro…",
+      "stop": "Arrêter",
+      "listening": "J'écoute… pince une corde",
+      "inTune": "Juste",
+      "low": "Un peu bas — tends la corde",
+      "high": "Un peu haut — détends la corde",
+      "cents": "{{value}} cents",
+      "needle": "Aiguille d'accordage",
+      "note": "Note la plus proche",
+      "refTitle": "Touche une corde pour l'entendre",
+      "refString": "Corde {{n}}, {{note}}",
+      "refFailed": "Le son n'est pas disponible pour le moment."
+    },
+    "setup": {
+      "title": "Réglage du micro",
+      "step": "Étape {{n}} sur {{total}}",
+      "allow": "Autoriser le micro",
+      "opening": "Ouverture du micro…",
+      "quietTitle": "Fais silence",
+      "quietBody": "Je mesure le bruit de la pièce pendant une seconde. Chut !",
+      "tooNoisy": "Trop de bruit — réessaie dans un endroit plus calme",
+      "stringTitle": "Joue ta 6e corde à vide",
+      "stringBody": "Pince la grosse corde de {{E}} grave et laisse-la résonner.",
+      "chordTitle": "Gratte l'accord de {{E}}",
+      "chordBody": "Gratte l'accord de {{E}} majeur à vide, avec les six cordes.",
+      "heard": "Bien reçu !",
+      "timedOut": "Pas de souci, on continue.",
+      "skip": "Passer",
+      "next": "Suivant",
+      "doneTitle": "C'est prêt !",
+      "doneBody": "Ton micro est prêt. Le mode micro reste toujours ton choix, et tu peux le couper à tout moment.",
+      "done": "Terminé"
+    },
+    "toggle": "Guitare en main",
+    "nextLesson": "Les exercices à jouer à la guitare commencent à ta prochaine leçon",
+    "play": {
+      "listening": "J'écoute… joue maintenant",
+      "start": "Commencer l'écoute",
+      "close": "Presque ! Pas encore tout à fait.",
+      "timeout": "Je ne l'ai pas entendu. Réessaie, ou utilise l'écran.",
+      "heard": "✓ Entendu : {{notes}}",
+      "missing": "– Manquant : {{notes}}",
+      "extra": "+ En trop : {{notes}}",
+      "tryAgain": "Réessayer",
+      "useScreen": "Utiliser l'écran à la place",
+      "appWrong": "L'appli s'est trompée",
+      "bonus": "+{{n}} bonus micro"
+    },
+    "setupConfirm": {
+      "title": "Configurer le micro maintenant ?",
+      "body": "Cette leçon va recommencer.",
+      "confirm": "Configurer le micro",
+      "cancel": "Continuer"
+    }
   }
 }

@@ -132,6 +132,15 @@ describe('appStore', () => {
     expect(store.getState().progress.settings.dailyGoalXp).toBe(50);
     expect(store.getState().progress.xpTotal).toBe(0);
   });
+
+  it('resetProgress stamps resetAt and updatedAt with the reset time (a tombstone for sync)', () => {
+    const { store, mem } = mk();
+    store.getState().resetProgress();
+    const p = store.getState().progress;
+    expect(p.resetAt).not.toBe(new Date(0).toISOString());
+    expect(p.updatedAt).toBe(p.resetAt);
+    expect(mem.saved?.resetAt).toBe(p.resetAt);
+  });
 });
 
 describe('features', () => {
@@ -170,5 +179,88 @@ describe('appStore placement and test-out (Task 23)', () => {
     const p = store.getState().progress;
     expect(p.skills['u1-a']?.level).toBe(1);
     expect(p.achievements['first-lesson']).toBe(DAY);
+  });
+
+  describe('Stage 2 timestamps and mic reports', () => {
+    const ISO = NOW.toISOString();
+    const EPOCH = new Date(0).toISOString();
+
+    it('setSettings bumps updatedAt and settingsUpdatedAt', () => {
+      const { store } = mk();
+      store.getState().setSettings({ theme: 'dark' });
+      const p = store.getState().progress;
+      expect(p.updatedAt).toBe(ISO);
+      expect(p.settingsUpdatedAt).toBe(ISO);
+    });
+
+    it('finishLesson bumps updatedAt only', () => {
+      const { store } = mk();
+      store.getState().finishLesson({ lessonId: 'u1-a', results: res(3, 3), mode: 'lesson' });
+      const p = store.getState().progress;
+      expect(p.updatedAt).toBe(ISO);
+      expect(p.settingsUpdatedAt).toBe(EPOCH);
+    });
+
+    it('applyPlacement and markTestOut bump updatedAt only', () => {
+      const a = mk();
+      a.store.getState().applyPlacement('theory', 1);
+      expect(a.store.getState().progress.updatedAt).toBe(ISO);
+      expect(a.store.getState().progress.settingsUpdatedAt).toBe(EPOCH);
+      const b = mk();
+      b.store.getState().markTestOut('u1');
+      expect(b.store.getState().progress.updatedAt).toBe(ISO);
+      expect(b.store.getState().progress.settingsUpdatedAt).toBe(EPOCH);
+    });
+
+    it('replaceProgress saves the given state as-is', () => {
+      const { store, mem } = mk();
+      const p = { ...store.getState().progress, xpTotal: 999, updatedAt: '2030-01-01T00:00:00.000Z' };
+      store.getState().replaceProgress(p);
+      expect(store.getState().progress).toEqual(p);
+      expect(mem.saved).toEqual(p);
+    });
+
+    it('recordMicReport adds id and now, bumps updatedAt, keeps newest 50', () => {
+      const { store, mem } = mk();
+      store.getState().recordMicReport({ itemId: 'x', kind: 'chord' });
+      const first = store.getState().progress.micReports[0]!;
+      expect(first).toMatchObject({ itemId: 'x', kind: 'chord', at: ISO });
+      expect(first.id).toMatch(/\S+/);
+      expect(store.getState().progress.updatedAt).toBe(ISO);
+      expect(store.getState().progress.settingsUpdatedAt).toBe(EPOCH);
+      for (let i = 0; i < 60; i++) store.getState().recordMicReport({ itemId: `n${i}`, kind: 'note' });
+      const reports = store.getState().progress.micReports;
+      expect(reports).toHaveLength(50);
+      expect(reports[49]!.itemId).toBe('n59');
+      expect(reports[0]!.itemId).toBe('n10');
+      expect(mem.saved?.micReports).toHaveLength(50);
+    });
+  });
+});
+
+describe('appStore mic mode (Task 9)', () => {
+  it('finishLesson passes mic flags through to the XP', () => {
+    const { store } = mk();
+    const out = store.getState().finishLesson({
+      lessonId: 'u1-a',
+      mode: 'lesson',
+      results: [
+        { itemId: 'a', skillId: 'u1-a', firstTry: true, mic: true },
+        { itemId: 'b', skillId: 'u1-a', firstTry: true },
+      ],
+    });
+    expect(out.xp).toEqual({ base: 20, bonus: 10, micBonus: 5, total: 35 });
+    expect(store.getState().progress.xpTotal).toBe(35);
+  });
+
+  it('micMode is session state: off by default, set by setMicMode, never saved', () => {
+    const { store, mem } = mk();
+    expect(store.getState().micMode).toBe(false);
+    store.getState().setMicMode(true);
+    expect(store.getState().micMode).toBe(true);
+    expect(mem.saves).toBe(0);
+    expect(JSON.stringify(mem.saved ?? {})).not.toContain('micMode');
+    store.getState().finishLesson({ lessonId: 'u1-a', results: res(1, 1), mode: 'lesson' });
+    expect(JSON.stringify(mem.saved)).not.toContain('micMode');
   });
 });

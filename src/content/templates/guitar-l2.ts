@@ -45,7 +45,7 @@ const byBoard = (a: FretPos, b: FretPos): number => a.string - b.string || a.fre
 
 // G5 ----------------------------------------------------------------------------------------------
 /** G5-1: strings 1-4, all twelve pitch classes (the answer is a position, so spelling never matters). */
-const noteOnStringUpper = noteOnString([1, 2, 3, 4], 'G5-1', 'note-on-string-upper', true);
+export const noteOnStringUpper = noteOnString([1, 2, 3, 4], 'G5-1', 'note-on-string-upper', true);
 
 /** G5-2: tap every X in the first five frets, strings 1-6. */
 const noteAnywhere: Template = {
@@ -216,7 +216,7 @@ function rootDistractors(rootPc: PitchClass, name: Note): Option[] {
   return [-2, -1, 1, 2].map((d) => chordOpt(spell(mod(rootPc + d, 12), prefer)));
 }
 
-const powerName: Template = {
+export const powerName: Template = {
   id: 'power-name',
   skillId: 'G8-2',
   generate(rng): Exercise {
