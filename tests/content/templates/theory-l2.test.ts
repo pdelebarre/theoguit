@@ -5,7 +5,7 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { noteToString, parseNote, pitchClass, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { checkFrench, checkHelpContract, initHelpI18n } from './helpTestUtil';
+import { checkFrench, checkHelpContract, initHelpI18n, mentions, render } from './helpTestUtil';
 
 const SEEDS = 200;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -524,5 +524,21 @@ describe('explanation correctness (independent tables)', () => {
         expect(t.params?.count).toBe(Math.abs(sig));
       }
     }
+  });
+});
+
+describe('key-from-sig one-flat hint', () => {
+  it('never contains the answer, even with the general rules rendered', () => {
+    let seen = 0;
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('key-from-sig', s);
+      if (ex.prompt.text.key !== 'ex.key-from-sig.flats' || ex.prompt.text.params?.count !== 1) continue;
+      seen++;
+      const hint = getTemplate('key-from-sig').hint?.(ex) as Text;
+      for (const ctx of [{ naming: 'letter', locale: 'en' }, { naming: 'solfege', locale: 'fr' }] as const) {
+        expect(mentions(render(hint, ctx), textOf(correctOpt(ex)), ctx), `${ctx.locale} ${render(hint, ctx)}`).toBe(false);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

@@ -702,7 +702,7 @@
       "yours_other": "{{count}} half steps = {{interval}}, not {{want}}."
     },
     "interval-name": {
-      "hint": "Count the letter names from {{a}} to {{b}}, including both ends: that gives the interval number (2nd, 3rd, 4th…). Then count the half steps to tell perfect, major and minor apart.",
+      "hint": "Count the note names from {{a}} to {{b}}, including both ends: that gives the interval number (2nd, 3rd, 4th…). Then count the half steps to tell perfect, major and minor apart.",
       "why_one": "{{a}} → {{b}}: {{interval}}, {{count}} half step ({{path}}).",
       "why_other": "{{a}} → {{b}}: {{interval}}, {{count}} half steps ({{path}}).",
       "whyLong_one": "{{a}} → {{b}}: {{interval}}, {{count}} half step.",
@@ -771,6 +771,7 @@
     "key-from-sig": {
       "hintSharps": "{{order}} The key is a half step above the last sharp. You can also climb by perfect fifths from the key with no sharps or flats, once for each sharp.",
       "hintFlats": "{{order}} {{flatsKey}} You can also climb by perfect fourths from the key with no sharps or flats, once for each flat.",
+      "hintFlat": "With only one flat there is no second-to-last flat: count up by a perfect fourth from the key with no sharps or flats.",
       "hintNone": "Only one major key uses just the natural notes. Try building the major scale from each natural note: which one needs no sharp or flat?",
       "whySharps_one": "{{count}} sharp: {{list}}. The key is a half step above the last sharp ({{last}}): {{answer}} major.",
       "whySharps_other": "{{count}} sharps: {{list}}. The key is a half step above the last sharp ({{last}}): {{answer}} major.",
@@ -786,7 +787,7 @@
     "rule": {
       "sharpsOrder": "Sharps are added in the order {{order}}.",
       "flatsOrder": "Flats are added in the order {{order}}.",
-      "flatsKey": "The second-to-last flat names the key; with a single flat, the key is {{f}} major.",
+      "flatsKey": "The second-to-last flat names the key.",
       "naturalGaps": "{{a}}–{{b}} and {{c}}–{{d}} are already a half step apart, with nothing between them.",
       "stepFrets": "A half step is 1 fret and a whole step is 2 frets.",
       "majorSteps": "whole, whole, half, whole, whole, whole, half",

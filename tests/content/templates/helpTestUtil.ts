@@ -25,7 +25,7 @@ const ruleSeen = new Map<string, string>();
 function checkRulesStable(text: Text, ctx: NoteContextValue): void {
   for (const [k, v] of Object.entries(text.params ?? {})) {
     if (typeof v !== 'object' || !('rule' in v)) continue;
-    const id = `${ctx.locale}|${text.key}|${k}|${v.rule}`;
+    const id = `${ctx.locale}|${ctx.naming}|${text.key}|${k}|${v.rule}`;
     const out = render({ key: 'ex.common.note', params: { note: v } }, ctx); // "{{note}}" just echoes the rendered param
     const prev = ruleSeen.get(id);
     if (prev === undefined) ruleSeen.set(id, out);

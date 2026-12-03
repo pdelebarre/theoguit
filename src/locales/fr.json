@@ -769,11 +769,12 @@
       "yoursNone": "Aucun dièse ni bémol, c'est {{key}} majeur, et non {{tonic}} majeur."
     },
     "key-from-sig": {
-      "hintSharps": "{{order}} Ici, la tonalité est un demi-ton au-dessus du dernier dièse. Tu peux aussi monter de quinte juste en quinte juste depuis la tonalité sans altération, une fois par dièse.",
+      "hintSharps": "{{order}} Retiens que la tonique est à un demi-ton au-dessus du dernier dièse. Tu peux aussi monter de quinte juste en quinte juste depuis la tonalité sans altération, une fois par dièse.",
       "hintFlats": "{{order}} {{flatsKey}} Tu peux aussi monter de quarte juste en quarte juste depuis la tonalité sans altération, une fois par bémol.",
+      "hintFlat": "Avec un seul bémol, il n'y a pas d'avant-dernier bémol : monte d'une quarte juste depuis la tonalité sans altération.",
       "hintNone": "Une seule tonalité majeure n'utilise que des notes naturelles. Construis la gamme majeure depuis chaque note naturelle : laquelle n'a besoin ni de dièse ni de bémol ?",
-      "whySharps_one": "{{count}} dièse : {{list}}. La tonalité est un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
-      "whySharps_other": "{{count}} dièses : {{list}}. La tonalité est un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
+      "whySharps_one": "{{count}} dièse : {{list}}. La tonique est à un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
+      "whySharps_other": "{{count}} dièses : {{list}}. La tonique est à un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
       "whyFlats": "{{count}} bémols : {{list}}. La tonalité porte le nom de l'avant-dernier bémol : {{answer}} majeur.",
       "whyFlat": "{{count}} bémol : {{list}}. Un seul bémol, c'est le cas à retenir par cœur : {{answer}} majeur.",
       "whyNone": "Aucun dièse ni bémol : {{answer}} majeur, la seule tonalité qui n'a que des notes naturelles.",
@@ -786,8 +787,8 @@
     "rule": {
       "sharpsOrder": "Les dièses s'ajoutent dans cet ordre : {{order}}.",
       "flatsOrder": "Les bémols s'ajoutent dans cet ordre : {{order}}.",
-      "flatsKey": "L'avant-dernier bémol donne le nom de la tonalité ; avec un seul bémol, la tonalité est {{f}} majeur.",
-      "naturalGaps": "{{a}}–{{b}} et {{c}}–{{d}} sont déjà à un demi-ton l'une de l'autre, sans note entre elles.",
+      "flatsKey": "L'avant-dernier bémol donne le nom de la tonalité.",
+      "naturalGaps": "{{a}}–{{b}} et {{c}}–{{d}} sont déjà à un demi-ton l'un de l'autre, sans note entre eux.",
       "stepFrets": "Un demi-ton, c'est 1 case ; un ton, c'est 2 cases.",
       "majorSteps": "ton, ton, demi-ton, ton, ton, ton, demi-ton",
       "beatValues": "ronde = 4 temps, blanche = 2, noire = 1, croche = ½",

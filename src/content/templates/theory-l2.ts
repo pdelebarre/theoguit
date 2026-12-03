@@ -473,6 +473,8 @@ const keyFromSig: Template = {
   hint(ex): Text {
     const k = ex.prompt.text.key;
     if (k.endsWith('.sharps')) return { key: 'help.key-from-sig.hintSharps', params: { order: ruleP('sharpsOrder') } };
+    // One flat has no second-to-last flat to name the key, and naming the key would be the answer.
+    if (k.endsWith('.flats') && ex.prompt.text.params?.count === 1) return { key: 'help.key-from-sig.hintFlat' };
     if (k.endsWith('.flats')) return { key: 'help.key-from-sig.hintFlats', params: { order: ruleP('flatsOrder'), flatsKey: ruleP('flatsKey') } };
     return { key: 'help.key-from-sig.hintNone' };
   },
