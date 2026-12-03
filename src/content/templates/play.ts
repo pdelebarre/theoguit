@@ -21,6 +21,7 @@ function correctChord(fb: Exercise): Chord {
 
 const play = (id: string, skillId: string, itemId: string, rng: Rng, text: Exercise['prompt']['text'], target: MicTarget, fallback: Exercise, media?: Exercise['prompt']['media']): Exercise => ({
   id: `${id}:${itemId}:${rng.int(0, 1e9)}`,
+  templateId: id,
   itemId,
   skillId,
   prompt: media ? { text, media } : { text },

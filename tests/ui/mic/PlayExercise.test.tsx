@@ -11,7 +11,7 @@ import { createFakeMic, silentFrame, type FakeMic } from './fakeMic';
 
 const fallback: Exercise = {
   id: 'fb',
-  itemId: 'open-chord:C',
+  templateId: 'open-chord-name', itemId: 'open-chord:C',
   skillId: 'G3-1',
   prompt: { text: { key: 'lesson.wrong' } },
   type: 'choice',
@@ -20,7 +20,7 @@ const fallback: Exercise = {
 };
 const playEx: Exercise = {
   id: 'p1',
-  itemId: 'play-chord:C',
+  templateId: 'play-chord', itemId: 'play-chord:C',
   skillId: 'G3-1',
   prompt: { text: { key: 'lesson.check' } },
   type: 'play',

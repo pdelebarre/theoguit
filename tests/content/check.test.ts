@@ -5,7 +5,7 @@ import { createRng } from '../../src/content/rng';
 import { getTemplate, registerTemplates, TEMPLATES } from '../../src/content/templates';
 import type { Exercise, Option } from '../../src/content/types';
 
-const base = { id: 'x', itemId: 'i', skillId: 's', prompt: { text: { key: 'k' } } };
+const base = { id: 'x', templateId: 't', itemId: 'i', skillId: 's', prompt: { text: { key: 'k' } } };
 
 describe('checkAnswer', () => {
   it('choice', () => {

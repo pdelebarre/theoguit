@@ -30,7 +30,7 @@ export interface Prompt { text: Text; media?: Media }
 
 export type Option = { text: Text } | { media: Media };
 
-export type Exercise = { id: string; itemId: string; skillId: string; prompt: Prompt } & (
+export type Exercise = { id: string; templateId: string; itemId: string; skillId: string; prompt: Prompt } & (
   | { type: 'choice'; options: Option[]; correct: number }
   | { type: 'fret-tap'; fretRange: [number, number]; strings?: StringNum[]; accept: FretPos[] }
   | { type: 'fret-build'; fretRange: [number, number]; strings?: StringNum[]; target: { pitchClasses: PitchClass[]; exactPositions?: FretPos[] } }
@@ -45,7 +45,15 @@ export type Answer =
   | { type: 'order'; order: number[] }
   | { type: 'play'; result: 'correct' | 'override' };
 
-export interface Template { id: string; skillId: string; generate(rng: Rng): Exercise }
+export interface Template {
+  id: string;
+  skillId: string;
+  generate(rng: Rng): Exercise;
+  /** Nudge toward the answer without revealing it. */
+  hint?(ex: Exercise): Text;
+  /** Line 1 states/derives the answer; optional line 2 comments on the learner's answer. */
+  explain?(ex: Exercise, answer?: Answer): Text[];
+}
 
 /** skillId = lesson id */
 export interface Lesson { id: string; unitId: string; cardKey?: string; templates: { templateId: string; count: number }[];

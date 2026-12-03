@@ -56,7 +56,7 @@ const noteAnywhere: Template = {
     const note = spell(pc, rng.pick(SPELLINGS));
     const itemId = `note-anywhere:${pc}`;
     return {
-      id: exId('note-anywhere', itemId, rng),
+      id: exId('note-anywhere', itemId, rng), templateId: 'note-anywhere',
       itemId,
       skillId: 'G5-2',
       prompt: { text: { key: 'ex.note-anywhere.prompt', params: { note: { note } } } },
@@ -96,7 +96,7 @@ export function intervalShape(ivs: IntervalName[], skillId: string, id: string):
       }
       const itemId = `interval-shape:${string}:${iv}`;
       return {
-        id: exId(id, itemId, rng),
+        id: exId(id, itemId, rng), templateId: id,
         itemId,
         skillId,
         prompt: {
@@ -136,7 +136,7 @@ const scalePosition: Template = {
     const { tonic, root, scale, range, key } = scalePositionSetup(rng);
     const itemId = `scale-position:${key}`;
     return {
-      id: exId('scale-position', itemId, rng),
+      id: exId('scale-position', itemId, rng), templateId: 'scale-position',
       itemId,
       skillId: 'G7-1',
       prompt: {
@@ -167,7 +167,7 @@ const scalePositionMissing: Template = {
     };
     const itemId = `scale-position-missing:${key}:${deg}`;
     return {
-      id: exId('scale-position-missing', itemId, rng),
+      id: exId('scale-position-missing', itemId, rng), templateId: 'scale-position-missing',
       itemId,
       skillId: 'G7-2',
       prompt: { text: { key: 'ex.scale-position-missing.prompt', params: { tonic: { note: tonic } } }, media },
@@ -198,7 +198,7 @@ const powerBuild: Template = {
     const itemId = `power:${key}`;
     // No exactPositions: root + fifth, and an added octave root, all pass the pitch-class check.
     return {
-      id: exId('power-build', itemId, rng),
+      id: exId('power-build', itemId, rng), templateId: 'power-build',
       itemId,
       skillId: 'G8-1',
       prompt: { text: { key: 'ex.power-build.prompt', params: { chord: chordParam(name) } } },
@@ -224,7 +224,7 @@ export const powerName: Template = {
     const { options, correct } = buildOptions(rng, chordOpt(name), rootDistractors(rootPc, name));
     const itemId = `power-name:${key}`;
     return {
-      id: exId('power-name', itemId, rng),
+      id: exId('power-name', itemId, rng), templateId: 'power-name',
       itemId,
       skillId: 'G8-2',
       prompt: {
@@ -245,7 +245,7 @@ const rootFind: Template = {
     const { string, root, fifth, octave, name, key } = powerSetup(rng);
     const itemId = `root-find:${key}`;
     return {
-      id: exId('root-find', itemId, rng),
+      id: exId('root-find', itemId, rng), templateId: 'root-find',
       itemId,
       skillId: 'G8-3',
       prompt: {

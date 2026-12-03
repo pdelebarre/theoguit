@@ -63,7 +63,7 @@ const stringName: Template = {
       const { options, correct } = buildOptions(rng, stringOpt(s), ALL_STRINGS.filter((x) => x !== s).map(stringOpt));
       return {
         ...base,
-        id: exId('string-name', itemId, rng),
+        id: exId('string-name', itemId, rng), templateId: 'string-name',
         itemId,
         prompt: {
           text: { key: 'ex.string-name.which' },
@@ -79,7 +79,7 @@ const stringName: Template = {
     const itemId = `string-name:${s}`;
     return {
       ...base,
-      id: exId('string-name', itemId, rng),
+      id: exId('string-name', itemId, rng), templateId: 'string-name',
       itemId,
       prompt: { text: { key: 'ex.string-name.tap', params: { note: { note: stripOctave(STANDARD_TUNING[s]) } } } },
       type: 'fret-tap',
@@ -100,7 +100,7 @@ const fretCount: Template = {
     const distractors = [-3, -2, -1, 1, 2, 3].map((d) => f + d).filter((n) => n >= 1 && n <= MAX).map(fretOpt);
     const { options, correct } = buildOptions(rng, fretOpt(f), distractors);
     return {
-      id: exId('fret-count', itemId, rng),
+      id: exId('fret-count', itemId, rng), templateId: 'fret-count',
       itemId,
       skillId: 'G1-2',
       prompt: {
@@ -138,7 +138,7 @@ export function noteOnString(strings: StringNum[], skillId: string, id: string, 
       const note = plainNoteAt(pos, withAccidentals ? rng.pick(['sharp', 'flat'] as const) : 'sharp');
       const itemId = `note-on-string:${pos.string}:${pos.fret}`;
       return {
-        id: exId(id, itemId, rng),
+        id: exId(id, itemId, rng), templateId: id,
         itemId,
         skillId,
         prompt: { text: { key: 'ex.note-on-string.prompt', params: { note: { note }, string: pos.string } } },
@@ -163,7 +163,7 @@ export function nameMarkedNote(strings: StringNum[], skillId: string, id: string
       const itemId = `note-on-string:${pos.string}:${pos.fret}`;
       const { options, correct } = buildOptions(rng, noteOpt(answer), noteDistractors(answer, 'sharp'));
       return {
-        id: exId(id, itemId, rng),
+        id: exId(id, itemId, rng), templateId: id,
         itemId,
         skillId,
         prompt: {
@@ -207,7 +207,7 @@ export const openChordName: Template = {
     const name = rng.pick(CHORD_NAMES);
     const itemId = `open-chord:${name}`;
     return {
-      id: exId('open-chord-name', itemId, rng),
+      id: exId('open-chord-name', itemId, rng), templateId: 'open-chord-name',
       itemId,
       skillId: 'G3-1',
       prompt: { text: { key: 'ex.open-chord-name.prompt' }, media: { kind: 'chord-diagram', voicing: OPEN_CHORDS[name] } },
@@ -224,7 +224,7 @@ const openChordEar: Template = {
     const name = rng.pick(CHORD_NAMES);
     const itemId = `open-chord-ear:${name}`;
     const media = { kind: 'audio' as const, cue: { type: 'chord' as const, notes: voicingNotes(OPEN_CHORDS[name]) } };
-    const base = { id: exId('open-chord-ear', itemId, rng), itemId, skillId: 'G3-2' };
+    const base = { id: exId('open-chord-ear', itemId, rng), templateId: 'open-chord-ear', itemId, skillId: 'G3-2' };
     if (rng.next() < 0.4) {
       const answer = wordOpt(chordParts(name).q === 'min' ? 'ex.common.minor' : 'ex.common.major');
       const { options, correct } = buildOptions(rng, answer, ['ex.common.major', 'ex.common.minor'].map(wordOpt), 2);
@@ -245,7 +245,7 @@ const tabRead: Template = {
     // Note-reading stays on strings 6/5 and natural notes (what level 1 teaches).
     const pos = asNote ? rng.pick(naturalPositions([6, 5])) : { string: rng.pick(ALL_STRINGS), fret: rng.int(0, MAX) };
     const itemId = `tab-read:${pos.string}:${pos.fret}`;
-    const base = { id: exId('tab-read', itemId, rng), itemId, skillId: 'G4-1' };
+    const base = { id: exId('tab-read', itemId, rng), templateId: 'tab-read', itemId, skillId: 'G4-1' };
     const media = { kind: 'tab' as const, positions: [pos] };
     if (asNote) {
       const answer = plainNoteAt(pos);
@@ -276,7 +276,7 @@ const diagramRead: Template = {
     const { options, correct } = buildOptions(rng, opt(fret), candidates);
     const itemId = `diagram-read:${name}:${s}`;
     return {
-      id: exId('diagram-read', itemId, rng),
+      id: exId('diagram-read', itemId, rng), templateId: 'diagram-read',
       itemId,
       skillId: 'G4-2',
       prompt: {

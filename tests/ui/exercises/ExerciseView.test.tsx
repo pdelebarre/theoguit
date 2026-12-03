@@ -11,7 +11,7 @@ beforeAll(async () => {
   await initI18n('en');
 });
 
-const base = { itemId: 'i', skillId: 's' };
+const base = { templateId: 't', itemId: 'i', skillId: 's' };
 const T = (key: string) => ({ key });
 
 const choice: Exercise = {

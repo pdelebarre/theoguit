@@ -19,7 +19,7 @@ import { selectReviewItems } from '../../../src/game/review';
 
 const mk = (id: string, itemId = id, skillId = 'L1'): Exercise => ({
   id,
-  itemId,
+  templateId: 't1', itemId,
   skillId,
   prompt: { text: { key: 'x' } },
   type: 'choice',
@@ -33,7 +33,7 @@ function fixtureTemplate(id: string, skillId: string, n: number): Template {
     skillId,
     generate: (rng) => {
       const k = rng.int(0, n - 1);
-      return mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId);
+      return { ...mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId), templateId: id };
     },
   };
 }
@@ -176,5 +176,14 @@ describe('skill stamping (C1)', () => {
     const sk = store.getState().progress.skills['X-3']!;
     expect(sk.lastPracticed).toBe(today);
     expect(isDecayed(sk, today)).toBe(false);
+  });
+});
+
+describe('templateId through the runner', () => {
+  it('lesson and review exercises keep the generating template id', () => {
+    registerTemplates([fixtureTemplate('ta', 'L1', 5)]);
+    const lesson: Lesson = { id: 'L1', unitId: 'u', templates: [{ templateId: 'ta', count: 3 }] };
+    for (const e of buildLessonExercises(lesson, createRng(3))) expect(e.templateId).toBe('ta');
+    for (const e of buildReviewExercises([{ skillId: 'L1' }], createRng(3), () => lesson)) expect(e.templateId).toBe('ta');
   });
 });

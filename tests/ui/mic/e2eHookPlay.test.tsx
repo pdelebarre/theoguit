@@ -11,11 +11,11 @@ import { createFakeMic } from './fakeMic';
 vi.mock('../../../src/ui/e2eHook', async (orig) => ({ ...(await orig<typeof import('../../../src/ui/e2eHook')>()), E2E: true }));
 
 const fallback: Exercise = {
-  id: 'fb', itemId: 'fb', skillId: 'G3-1', prompt: { text: { key: 'lesson.wrong' } },
+  id: 'fb', templateId: 'open-chord-name', itemId: 'fb', skillId: 'G3-1', prompt: { text: { key: 'lesson.wrong' } },
   type: 'choice', options: [{ text: { key: 'lesson.play' } }, { text: { key: 'lesson.quit' } }], correct: 1,
 };
 const playEx: Exercise = {
-  id: 'p', itemId: 'play-chord:C', skillId: 'G3-1', prompt: { text: { key: 'lesson.check' } },
+  id: 'p', templateId: 'play-chord', itemId: 'play-chord:C', skillId: 'G3-1', prompt: { text: { key: 'lesson.check' } },
   type: 'play', target: { kind: 'chord', pcs: [0, 4, 7] }, fallback,
 };
 const lib: MicLib = {

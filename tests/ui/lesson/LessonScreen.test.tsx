@@ -15,6 +15,7 @@ import { createFakeMic, silentFrame, type FakeMic } from '../mic/fakeMic';
 
 const mk = (id: string): Exercise => ({
   id,
+  templateId: 't',
   itemId: `item-${id}`,
   skillId: 'L1',
   prompt: { text: { key: 'lesson.check' } },
@@ -145,7 +146,7 @@ describe('LessonScreen mic mode (Task 9)', () => {
   const fallback = mk('fb');
   const playEx: Exercise = {
     id: 'p',
-    itemId: 'play-chord:C',
+    templateId: 'play-chord', itemId: 'play-chord:C',
     skillId: 'L1',
     prompt: { text: { key: 'lesson.check' } },
     type: 'play',

@@ -100,7 +100,7 @@ const intervalSemitones: Template = {
     const distractors = nearest(rng, pool, (n) => Math.abs(n - answer)).map(semitonesOpt);
     const { options, correct } = buildOptions(rng, semitonesOpt(answer), distractors);
     return {
-      id: exId('interval-semitones', itemId, rng),
+      id: exId('interval-semitones', itemId, rng), templateId: 'interval-semitones',
       itemId,
       skillId: 'T4-1',
       prompt: { text: { key: 'ex.interval-semitones.prompt', params: { interval: { interval: iv } } } },
@@ -120,7 +120,7 @@ const intervalName: Template = {
     const itemId = `interval-name:${noteToString(root)}:${iv}`;
     const { options, correct } = buildOptions(rng, intervalOpt(iv), intervalDistractors(rng, iv, NAME_SET));
     return {
-      id: exId('interval-name', itemId, rng),
+      id: exId('interval-name', itemId, rng), templateId: 'interval-name',
       itemId,
       skillId: 'T4-2',
       prompt: { text: { key: 'ex.interval-name.prompt', params: { a: { note: root }, b: { note: top } } } },
@@ -140,7 +140,7 @@ const intervalAboveTemplate: Template = {
     const prefer = top.acc > 0 ? 'sharp' : top.acc < 0 ? 'flat' : root.acc < 0 ? 'flat' : 'sharp';
     const { options, correct } = buildOptions(rng, noteOpt(top), noteDistractors(top, prefer));
     return {
-      id: exId('interval-above', itemId, rng),
+      id: exId('interval-above', itemId, rng), templateId: 'interval-above',
       itemId,
       skillId: 'T4-2',
       prompt: { text: { key: 'ex.interval-above.prompt', params: { interval: { interval: iv }, note: { note: root } } } },
@@ -163,7 +163,7 @@ const intervalEar: Template = {
     const itemId = `interval-ear:${iv}`;
     const { options, correct } = buildOptions(rng, intervalOpt(iv), intervalDistractors(rng, iv, EAR_SET));
     return {
-      id: exId('interval-ear', itemId, rng),
+      id: exId('interval-ear', itemId, rng), templateId: 'interval-ear',
       itemId,
       skillId: 'T4-3',
       prompt: { text: { key: 'ex.interval-ear.prompt' }, media: { kind: 'audio', cue: { type: 'notes-seq', notes: [lo, high] } } },
@@ -184,7 +184,7 @@ const scaleStepPattern: Template = {
     const key = MAJOR_STEPS[n - 1] === 'W' ? 'ex.common.wholeStep' : 'ex.common.halfStep';
     const { options, correct } = buildOptions(rng, wordOpt(key), ['ex.common.wholeStep', 'ex.common.halfStep'].map(wordOpt), 2);
     return {
-      id: exId('scale-step-pattern', itemId, rng),
+      id: exId('scale-step-pattern', itemId, rng), templateId: 'scale-step-pattern',
       itemId,
       skillId: 'T5-1',
       prompt: { text: { key: 'ex.scale-step.prompt', params: { from: n, to: n + 1 } } },
@@ -207,7 +207,7 @@ const scaleDegree: Template = {
     const itemId = `scale-degree:${noteToString(tonic)}:${deg}`;
     const { options, correct } = buildOptions(rng, noteOpt(answer), noteDistractors(answer, prefer));
     return {
-      id: exId('scale-degree', itemId, rng),
+      id: exId('scale-degree', itemId, rng), templateId: 'scale-degree',
       itemId,
       skillId: 'T5-2',
       prompt: { text: { key: 'ex.scale-degree.prompt', params: { deg, tonic: { note: tonic } } } },
@@ -233,7 +233,7 @@ const scaleOrder: Template = {
     const items = perm.map((d) => noteOpt(scale[d] as Note));
     const correctOrder = scale.map((_, d) => perm.indexOf(d));
     return {
-      id: exId('scale-order', itemId, rng),
+      id: exId('scale-order', itemId, rng), templateId: 'scale-order',
       itemId,
       skillId: 'T5-3',
       prompt: { text: { key: 'ex.scale-order.prompt', params: { tonic: { note: tonic } } } },
@@ -270,7 +270,7 @@ const keySigCount: Template = {
     const itemId = `key-sig-count:${noteToString(key)}`;
     const { options, correct } = buildOptions(rng, sigOpt(p), circleNeighbours(rng, p).map(sigOpt));
     return {
-      id: exId('key-sig-count', itemId, rng),
+      id: exId('key-sig-count', itemId, rng), templateId: 'key-sig-count',
       itemId,
       skillId: 'T6-1',
       prompt: { text: { key: 'ex.key-sig-count.prompt', params: { tonic: { note: key } } } },
@@ -291,7 +291,7 @@ const keyFromSig: Template = {
     const promptKey = p === 0 ? 'ex.key-from-sig.none' : p > 0 ? 'ex.key-from-sig.sharps' : 'ex.key-from-sig.flats';
     const { options, correct } = buildOptions(rng, noteOpt(key), circleNeighbours(rng, p).map((q) => noteOpt(keyOfSig(q))));
     return {
-      id: exId('key-from-sig', itemId, rng),
+      id: exId('key-from-sig', itemId, rng), templateId: 'key-from-sig',
       itemId,
       skillId: 'T6-2',
       prompt: { text: { key: promptKey, params: { count: Math.abs(p) } } },

@@ -53,7 +53,7 @@ const alphabetNext: Template = {
     const { options, correct } = buildOptions(rng, noteOpt({ letter: answer, acc: 0 }), distractors);
     const note = { note: { letter, acc: 0 as const } };
     const text: Text = n === 1 ? { key: 'ex.alphabet-next.one', params: { note } } : { key: 'ex.alphabet-next.many', params: { note, n } };
-    return { id: exId('alphabet-next', itemId, rng), itemId, skillId: 'T1-1', prompt: { text }, type: 'choice', options, correct };
+    return { id: exId('alphabet-next', itemId, rng), templateId: 'alphabet-next', itemId, skillId: 'T1-1', prompt: { text }, type: 'choice', options, correct };
   },
 };
 
@@ -70,7 +70,7 @@ const sharpFlat: Template = {
     const itemId = `sharp-flat:${noteToString(x)}:${dir}`;
     const { options, correct } = buildOptions(rng, noteOpt(answer), noteDistractors(answer, prefer));
     return {
-      id: exId('sharp-flat', itemId, rng),
+      id: exId('sharp-flat', itemId, rng), templateId: 'sharp-flat',
       itemId,
       skillId: 'T1-2',
       prompt: { text: { key: `ex.sharp-flat.${dir}`, params: { note: { note: x } } } },
@@ -93,7 +93,7 @@ const enharmonic: Template = {
     // Distractors never share the correct pitch class, so the prompt note (an enharmonic of the answer) is excluded.
     const { options, correct } = buildOptions(rng, noteOpt(answer), noteDistractors(answer, prefer));
     return {
-      id: exId('enharmonic', itemId, rng),
+      id: exId('enharmonic', itemId, rng), templateId: 'enharmonic',
       itemId,
       skillId: 'T1-3',
       prompt: { text: { key: 'ex.enharmonic.prompt', params: { note: { note: x } } } },
@@ -118,7 +118,7 @@ const stepIdentify: Template = {
     const all = ['ex.common.halfStep', 'ex.common.wholeStep', 'ex.common.neither'].map(wordOpt);
     const { options, correct } = buildOptions(rng, wordOpt(key), all, 3);
     return {
-      id: exId('step-identify', itemId, rng),
+      id: exId('step-identify', itemId, rng), templateId: 'step-identify',
       itemId,
       skillId: 'T2-1',
       prompt: { text: { key: 'ex.step-identify.prompt', params: { a: { note: a }, b: { note: b } } } },
@@ -143,7 +143,7 @@ const stepApply: Template = {
     const { options, correct } = buildOptions(rng, noteOpt(answer), noteDistractors(answer, prefer));
     const key = `ex.step-apply.${size === 'W' ? 'whole' : 'half'}${dir === 'up' ? 'Up' : 'Down'}`;
     return {
-      id: exId('step-apply', itemId, rng),
+      id: exId('step-apply', itemId, rng), templateId: 'step-apply',
       itemId,
       skillId: 'T2-2',
       prompt: { text: { key, params: { note: { note: x } } } },
@@ -168,7 +168,7 @@ const rhythmBeats: Template = {
     const distractors = [0.5, 1, 2, 3, 4].map(beatsOpt);
     const { options, correct } = buildOptions(rng, beatsOpt(BEATS[v]), distractors);
     return {
-      id: exId('rhythm-beats', itemId, rng),
+      id: exId('rhythm-beats', itemId, rng), templateId: 'rhythm-beats',
       itemId,
       skillId: 'T3-1',
       prompt: { text: { key: `ex.rhythm-beats.${v}` }, media: { kind: 'rhythm', values: [v] } },
@@ -232,7 +232,7 @@ const rhythmBar: Template = {
     }
     const itemId = `rhythm-bar:${bar.join('-')}`;
     return {
-      id: exId('rhythm-bar', itemId, rng),
+      id: exId('rhythm-bar', itemId, rng), templateId: 'rhythm-bar',
       itemId,
       skillId: 'T3-2',
       prompt: { text: { key: `ex.rhythm-bar.${style}` }, media: { kind: 'rhythm', values: bar } },
