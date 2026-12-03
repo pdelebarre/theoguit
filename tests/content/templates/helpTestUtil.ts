@@ -3,7 +3,7 @@ import { expect } from 'vitest';
 import { initI18n, renderText, type NoteContextValue } from '../../../src/i18n';
 import { createRng } from '../../../src/content/rng';
 import { getTemplate } from '../../../src/content/templates';
-import type { Exercise, Option, Text } from '../../../src/content/types';
+import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 
 export const SEEDS = 200;
 export const EN: NoteContextValue = { naming: 'letter', locale: 'en' };
@@ -11,6 +11,26 @@ export const FR: NoteContextValue = { naming: 'solfege', locale: 'fr' };
 
 export async function initHelpI18n(): Promise<void> {
   await initI18n('en');
+}
+
+/** Copy of a text with every general-rule param blanked: rules (note orders, fret counts, beat values) may legitimately mention the answer. */
+export function withoutRules(text: Text): Text {
+  const params: Record<string, Param> = {};
+  for (const [k, v] of Object.entries(text.params ?? {})) params[k] = typeof v === 'object' && 'rule' in v ? '' : v;
+  return { key: text.key, params };
+}
+
+/** rendered rule -> one value per (locale, hint key, rule): rules must not depend on the exercise. */
+const ruleSeen = new Map<string, string>();
+function checkRulesStable(text: Text, ctx: NoteContextValue): void {
+  for (const [k, v] of Object.entries(text.params ?? {})) {
+    if (typeof v !== 'object' || !('rule' in v)) continue;
+    const id = `${ctx.locale}|${text.key}|${k}|${v.rule}`;
+    const out = render({ key: 'ex.common.note', params: { note: v } }, ctx); // "{{note}}" just echoes the rendered param
+    const prev = ruleSeen.get(id);
+    if (prev === undefined) ruleSeen.set(id, out);
+    else expect(out, id).toBe(prev);
+  }
 }
 
 export const render = (text: Text, ctx: NoteContextValue): string => renderText(i18n.getFixedT(ctx.locale), text, ctx);
@@ -60,7 +80,8 @@ export function checkHelpContract(ids: string[]): void {
           expect(out).not.toContain('{{');
           expect(out).not.toMatch(/\bundefined\b|NaN/);
         }
-        const h = render(hint, ctx);
+        checkRulesStable(hint, ctx);
+        const h = render(withoutRules(hint), ctx);
         if (ex.type === 'choice') {
           const right = optText(ex.options[ex.correct]);
           expect(mentions(h, right, ctx), `${id}#${seed} ${ctx.locale} hint leaks "${render(right, ctx)}": ${h}`).toBe(false);
@@ -74,6 +95,9 @@ export function checkHelpContract(ids: string[]): void {
             expect(two, `${id}#${seed} wrong answer ${i}`).toHaveLength(2);
             const picked = optText(ex.options[i]);
             const second = render(two[1] as Text, ctx);
+            expect(second, `${id}#${seed} ${ctx.locale} line 2`).not.toBe((two[1] as Text).key);
+            expect(second).not.toContain('{{');
+            expect(second).not.toMatch(/\bundefined\b|NaN/);
             expect(mentions(second, picked, ctx), `${id}#${seed} ${ctx.locale} yours lacks "${render(picked, ctx)}": ${second}`).toBe(true);
           });
         } else if (ex.type === 'order') {

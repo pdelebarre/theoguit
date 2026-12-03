@@ -285,3 +285,33 @@ describe('hints and explanations', () => {
     checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
   });
 });
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const FRAC: Record<string, number> = { '½': 0.5 };
+  const parseSum = (s: string): number => s.split(' + ').reduce((a, p) => a + (FRAC[p] ?? Number(p)), 0);
+
+  it('rhythm-bar: the written sum matches the bar and the stated total', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('rhythm-bar', s);
+      const values = (ex.prompt.media as { values: NoteValue[] }).values;
+      const expected = values.reduce((a, v) => a + (BEATS[v] as number), 0);
+      const t = why(ex);
+      expect(parseSum(t.params?.sum as string), `#${s}`).toBe(expected);
+      if (t.params?.count !== undefined) expect(t.params.count).toBe(expected);
+    }
+  });
+
+  it('chromatic paths (sharp-flat, step-apply, step-identify) have one semitone per step and end on the answer', () => {
+    for (const id of ['sharp-flat', 'step-apply', 'step-identify']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const path = (why(ex).params?.path as { notes: Note[] }).notes;
+        for (let i = 1; i < path.length; i++) expect(Math.abs(mod(pitchClass(path[i] as Note) - pitchClass(path[i - 1] as Note) + 6, 12) - 6), `${id}#${s}`).toBe(1);
+        const last = path[path.length - 1] as Note;
+        if (id !== 'step-identify') expect(noteToString(last), `${id}#${s}`).toBe(noteToString(correctNote(ex)));
+        else expect(noteToString(last)).toBe(noteToString(promptNote(ex, 'b')));
+      }
+    }
+  });
+});

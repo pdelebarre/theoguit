@@ -31,8 +31,8 @@ describe('renderText', () => {
   it('joins a notes list with arrows in the chosen naming', () => {
     const t = i18n.getFixedT('fr');
     const path = [{ letter: 'C', acc: 0 }, { letter: 'C', acc: 1 }, { letter: 'D', acc: 0 }] as const;
-    expect(renderText(t, { key: 'help.sharp-flat.whyUp', params: { path: { notes: [...path] }, note: { note: path[0] }, answer: { note: path[2] } } }, fr)).toBe('Do → Do♯ → Ré : une case plus haut que Do, c\'est Ré.');
-    expect(renderText(i18n.getFixedT('en'), { key: 'help.sharp-flat.whyUp', params: { path: { notes: [...path] }, note: { note: path[0] }, answer: { note: path[2] } } }, { naming: 'letter', locale: 'en' })).toBe('C → C♯ → D: one fret up from C lands on D.');
+    expect(renderText(t, { key: 'help.step-apply.whyWholeUp', params: { path: { notes: [...path] }, note: { note: path[0] }, answer: { note: path[2] } } }, fr)).toBe('Do → Do♯ → Ré : un ton au-dessus de Do, c\'est deux cases plus haut, donc Ré.');
+    expect(renderText(i18n.getFixedT('en'), { key: 'help.step-apply.whyWholeUp', params: { path: { notes: [...path] }, note: { note: path[0] }, answer: { note: path[2] } } }, { naming: 'letter', locale: 'en' })).toBe('C → C♯ → D: a whole step up from C is two frets, so D.');
   });
   it('translates intervals and chords', () => {
     const t = i18n.getFixedT('fr');

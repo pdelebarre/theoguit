@@ -11,6 +11,8 @@ import {
   promptInterval,
   promptNote,
   promptNumber,
+  listP,
+  ruleP,
   stripOctave,
 } from './help-util';
 import type { Rng } from '../rng';
@@ -144,7 +146,7 @@ const intervalSemitones: Template = {
   },
   hint(ex) {
     const iv = promptInterval(ex);
-    return { key: iv === 'TT' ? 'help.interval-semitones.hintTritone' : 'help.interval-semitones.hint', params: { interval: intervalP(iv) } };
+    return { key: iv === 'TT' ? 'help.interval-semitones.hintTritone' : 'help.interval-semitones.hint', params: { interval: intervalP(iv), note: noteP({ letter: 'C', acc: 0 }) } };
   },
   explain(ex, answer) {
     const iv = promptInterval(ex);
@@ -224,7 +226,7 @@ const intervalAboveTemplate: Template = {
     if (iv === 'P8') return { key: 'help.interval-above.hintOctave' };
     return {
       key: 'help.interval-above.hint',
-      params: { interval: intervalP(iv), note: noteP(promptNote(ex)), count: INTERVALS[iv].semitones, n: INTERVALS[iv].degree },
+      params: { interval: intervalP(iv), note: noteP(promptNote(ex)), count: INTERVALS[iv].semitones, n: INTERVALS[iv].degree, names: ruleP('noteNames') },
     };
   },
   explain(ex, answer) {
@@ -305,11 +307,11 @@ const scaleStepPattern: Template = {
       correct,
     };
   },
-  hint() {
-    return { key: 'help.scale-step-pattern.hint' };
+  hint(ex) {
+    return { key: 'help.scale-step-pattern.hint', params: { from: promptNumber(ex, 'from'), pattern: ruleP('majorSteps') } };
   },
   explain(ex, answer) {
-    const params = { from: promptNumber(ex, 'from'), to: promptNumber(ex, 'to') };
+    const params = { from: promptNumber(ex, 'from'), to: promptNumber(ex, 'to'), pattern: ruleP('majorSteps') };
     const whole = correctText(ex).key === 'ex.common.wholeStep';
     const lines: Text[] = [{ key: `help.scale-step-pattern.why${whole ? 'Whole' : 'Half'}`, params }];
     if (chosenText(ex, answer)) lines.push({ key: `help.scale-step-pattern.yours${whole ? 'Half' : 'Whole'}`, params });
@@ -339,7 +341,7 @@ const scaleDegree: Template = {
     };
   },
   hint(ex) {
-    return { key: 'help.scale-degree.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), deg: promptNumber(ex, 'deg') } };
+    return { key: 'help.scale-degree.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), deg: promptNumber(ex, 'deg'), pattern: ruleP('majorSteps') } };
   },
   explain(ex, answer) {
     const tonic = promptNote(ex, 'tonic');
@@ -386,11 +388,11 @@ const scaleOrder: Template = {
     };
   },
   hint(ex) {
-    return { key: 'help.scale-order.hint', params: { tonic: noteP(promptNote(ex, 'tonic')) } };
+    return { key: 'help.scale-order.hint', params: { tonic: noteP(promptNote(ex, 'tonic')), pattern: ruleP('majorSteps'), names: ruleP('noteNames') } };
   },
   explain(ex) {
     const tonic = promptNote(ex, 'tonic');
-    return [{ key: 'help.scale-order.why', params: { tonic: noteP(tonic), scale: notesP(majorScale(tonic)) } }];
+    return [{ key: 'help.scale-order.why', params: { tonic: noteP(tonic), scale: notesP(majorScale(tonic)), pattern: ruleP('majorSteps') } }];
   },
 };
 
@@ -430,12 +432,12 @@ const keySigCount: Template = {
     };
   },
   hint() {
-    return { key: 'help.key-sig-count.hint' };
+    return { key: 'help.key-sig-count.hint', params: { sharps: ruleP('sharpsOrder'), flats: ruleP('flatsOrder') } };
   },
   explain(ex, answer) {
     const tonic = promptNote(ex, 'tonic');
     const { sharps, flats, accidentals } = keySignature(tonic);
-    const params = { tonic: noteP(tonic), count: sharps || flats, list: notesP(accidentals) };
+    const params = { tonic: noteP(tonic), count: sharps || flats, list: listP(accidentals) };
     const lines: Text[] = [{ key: sharps ? 'help.key-sig-count.whySharps' : flats ? 'help.key-sig-count.whyFlats' : 'help.key-sig-count.whyNone', params }];
     const c = chosenText(ex, answer);
     if (c) {
@@ -468,14 +470,16 @@ const keyFromSig: Template = {
       correct,
     };
   },
-  hint(ex) {
+  hint(ex): Text {
     const k = ex.prompt.text.key;
-    return { key: k.endsWith('.sharps') ? 'help.key-from-sig.hintSharps' : k.endsWith('.flats') ? 'help.key-from-sig.hintFlats' : 'help.key-from-sig.hintNone' };
+    if (k.endsWith('.sharps')) return { key: 'help.key-from-sig.hintSharps', params: { order: ruleP('sharpsOrder') } };
+    if (k.endsWith('.flats')) return { key: 'help.key-from-sig.hintFlats', params: { order: ruleP('flatsOrder'), flatsKey: ruleP('flatsKey') } };
+    return { key: 'help.key-from-sig.hintNone' };
   },
   explain(ex, answer) {
     const key = noteParam(correctText(ex));
     const { sharps, flats, accidentals } = keySignature(key);
-    const params = { count: sharps || flats, list: notesP(accidentals), last: noteP(accidentals[accidentals.length - 1] ?? key), answer: noteP(key) };
+    const params = { count: sharps || flats, list: listP(accidentals), last: noteP(accidentals[accidentals.length - 1] ?? key), answer: noteP(key) };
     const why = sharps ? 'help.key-from-sig.whySharps' : flats === 1 ? 'help.key-from-sig.whyFlat' : flats ? 'help.key-from-sig.whyFlats' : 'help.key-from-sig.whyNone';
     const lines: Text[] = [{ key: why, params }];
     const c = chosenText(ex, answer);

@@ -1,12 +1,19 @@
 import type { Note, PitchClass, IntervalName, ChordQuality, Voicing, NoteValue, StringNum, FretPos } from '../theory';
 import type { Rng } from './rng';
 
+export type RuleName =
+  | 'sharpsOrder' | 'flatsOrder' | 'flatsKey' | 'naturalGaps' | 'stepFrets' | 'majorSteps' | 'beatValues' | 'noteNames';
+
 export type Param =
   | string
   | number
   | { note: Note }
   /** A list of notes, rendered joined with arrows (a path or a spelled scale). */
   | { notes: Note[] }
+  /** A list of notes, rendered comma-separated (e.g. the accidentals of a key signature). */
+  | { list: Note[] }
+  /** A general theory rule, rendered from `help.rule.<name>` in the user's naming (hints use these; the leak test ignores them). */
+  | { rule: RuleName }
   | { interval: IntervalName }
   | { chord: { root: Note; q: ChordQuality } };
 

@@ -611,11 +611,11 @@
   },
   "help": {
     "common": {
-      "yoursSame": "{{note}} est la note de départ : il faut en changer.",
-      "yoursAbove_one": "{{note}} est {{count}} demi-ton au-dessus de {{from}}.",
-      "yoursAbove_other": "{{note}} est {{count}} demi-tons au-dessus de {{from}}.",
-      "yoursBelow_one": "{{note}} est {{count}} demi-ton en dessous de {{from}}.",
-      "yoursBelow_other": "{{note}} est {{count}} demi-tons en dessous de {{from}}."
+      "yoursSame": "{{note}} est la note de départ : il faut te déplacer.",
+      "yoursAbove_one": "{{note}} est à {{count}} demi-ton au-dessus de {{from}}.",
+      "yoursAbove_other": "{{note}} est à {{count}} demi-tons au-dessus de {{from}}.",
+      "yoursBelow_one": "{{note}} est à {{count}} demi-ton en dessous de {{from}}.",
+      "yoursBelow_other": "{{note}} est à {{count}} demi-tons en dessous de {{from}}."
     },
     "alphabet-next": {
       "hint_one": "Les sept noms de notes tournent en boucle : après le dernier, on repart du premier. À partir de {{note}}, avance de {{count}} nom.",
@@ -623,13 +623,15 @@
       "why": "{{path}} : en avançant de {{count}} depuis {{note}}, tu arrives sur {{answer}}.",
       "yoursSame": "{{note}} est la note de départ : il faut avancer.",
       "yours_one": "{{note}} se trouve {{count}} nom après {{start}}.",
-      "yours_other": "{{note}} se trouve {{count}} noms après {{start}}."
+      "yours_other": "{{note}} se trouve {{count}} noms après {{start}}.",
+      "yoursBefore_one": "{{note}} se trouve {{count}} nom avant {{start}}.",
+      "yoursBefore_other": "{{note}} se trouve {{count}} noms avant {{start}}."
     },
     "sharp-flat": {
-      "hintUp": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, monte d'une case sur le manche, vers les notes aiguës.",
-      "hintDown": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, descends d'une case sur le manche, vers le sillet.",
-      "hintUpGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles, et {{note}} ouvre l'une de ces paires en montant.",
-      "hintDownGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles, et {{note}} est le haut de l'une de ces paires.",
+      "hintUp": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, monte d'une case sur le manche, vers les notes aiguës. Rappelle-toi : {{gaps}}",
+      "hintDown": "Ici, un demi-ton, c'est la distance entre deux cases voisines. À partir de {{note}}, descends d'une case sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
+      "hintUpGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : {{gaps}} {{note}} ouvre l'une de ces paires en montant.",
+      "hintDownGap": "Ici, un demi-ton, c'est la distance entre deux cases voisines. Attention : {{gaps}} {{note}} est le haut de l'une de ces paires.",
       "whyUp": "{{path}} : une case plus haut que {{note}}, c'est {{answer}}.",
       "whyDown": "{{path}} : une case plus bas que {{note}}, c'est {{answer}}."
     },
@@ -641,7 +643,7 @@
       "yours_other": "{{note}} est à {{count}} demi-tons de {{from}} : le son est donc différent."
     },
     "step-identify": {
-      "hint": "Compte les cases de {{a}} à {{b}} sur une seule corde : une case est le plus petit écart sur la guitare, deux cases en font le double, et toute autre distance porte un autre nom. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles.",
+      "hint": "Compte les cases de {{a}} à {{b}} sur une seule corde. {{frets}} {{gaps}} Toute autre distance porte un autre nom.",
       "whyHalf": "{{path}} : de {{a}} à {{b}}, il y a une case, soit un demi-ton.",
       "whyWhole": "{{path}} : de {{a}} à {{b}}, il y a deux cases, soit un ton (deux demi-tons).",
       "whyNeither": "{{path}} : de {{a}} à {{b}}, il y a {{count}} demi-tons. Ce n'est ni l'un ni l'autre (ni demi-ton, ni ton).",
@@ -652,20 +654,20 @@
       "yoursNeither_other": "« Ni l'un ni l'autre » vaut pour les écarts autres qu'une ou deux cases, mais de {{a}} à {{b}}, il y en a {{count}}."
     },
     "step-apply": {
-      "hintWholeUp": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, monte de deux cases sur le manche. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles.",
-      "hintWholeDown": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, descends de deux cases sur le manche, vers le sillet. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles.",
-      "hintHalfUp": "Ici, un demi-ton vaut une case. À partir de {{note}}, monte d'une case sur le manche. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles.",
-      "hintHalfDown": "Ici, un demi-ton vaut une case. À partir de {{note}}, descends d'une case sur le manche, vers le sillet. Attention : certaines notes naturelles n'ont ni dièse ni bémol entre elles.",
+      "hintWholeUp": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, monte de deux cases sur le manche. Rappelle-toi : {{gaps}}",
+      "hintWholeDown": "Ici, un ton vaut deux demi-tons, soit deux cases. À partir de {{note}}, descends de deux cases sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
+      "hintHalfUp": "Ici, un demi-ton vaut une case. À partir de {{note}}, monte d'une case sur le manche. Rappelle-toi : {{gaps}}",
+      "hintHalfDown": "Ici, un demi-ton vaut une case. À partir de {{note}}, descends d'une case sur le manche, vers le sillet. Rappelle-toi : {{gaps}}",
       "whyWholeUp": "{{path}} : un ton au-dessus de {{note}}, c'est deux cases plus haut, donc {{answer}}.",
       "whyWholeDown": "{{path}} : un ton en dessous de {{note}}, c'est deux cases plus bas, donc {{answer}}.",
       "whyHalfUp": "{{path}} : un demi-ton au-dessus de {{note}}, c'est une case plus haut, donc {{answer}}.",
       "whyHalfDown": "{{path}} : un demi-ton en dessous de {{note}}, c'est une case plus bas, donc {{answer}}."
     },
     "rhythm-beats": {
-      "hint": "Compte en temps de noire, un tap du pied chacun. Chaque valeur dure moitié moins que la précédente : ronde, blanche, noire, croche.",
+      "hint": "Compte en temps de noire : tape du pied une fois par temps. Chaque valeur dure moitié moins que la précédente : ronde, blanche, noire, croche.",
       "whyWhole": "Une ronde dure 4 temps : elle remplit toute une mesure à 4/4.",
       "whyHalf": "Une blanche dure 2 temps : la moitié d'une mesure à 4/4.",
-      "whyQuarter": "Une noire dure 1 temps : un tap du pied.",
+      "whyQuarter": "Une noire dure 1 temps : celui que tu marques du pied.",
       "whyEighth": "Une croche dure un demi-temps : deux croches tiennent dans un temps.",
       "yoursWhole": "4 temps, c'est la durée d'une ronde.",
       "yoursHalf": "2 temps, c'est la durée d'une blanche.",
@@ -674,23 +676,23 @@
       "yoursOther": "{{count}} temps, c'est la durée d'une blanche pointée, pas ce que tu vois ici."
     },
     "rhythm-bar": {
-      "hintComplete": "Additionne les temps de chaque note. Chaque valeur dure le double de la valeur plus courte qui la précède (croche, noire, blanche, ronde), et une noire vaut un temps. Une mesure à 4/4 doit faire exactement quatre temps.",
-      "hintCount": "Additionne les temps de chaque note. Chaque valeur dure le double de la valeur plus courte qui la précède (croche, noire, blanche, ronde), et une noire vaut un temps.",
+      "hintComplete": "Additionne les temps de chaque note : {{values}}. Une mesure à 4/4 doit faire exactement quatre temps.",
+      "hintCount": "Additionne les temps de chaque note : {{values}}.",
       "whyYes": "Oui : {{sum}} = 4 temps, une mesure à 4/4 complète.",
       "whyNo_one": "Non : {{sum}} = {{total}} temps, mais une mesure à 4/4 en demande exactement 4.",
       "whyNo_other": "Non : {{sum}} = {{total}} temps, mais une mesure à 4/4 en demande exactement 4.",
       "whyCount_one": "{{sum}} = {{count}} temps.",
       "whyCount_other": "{{sum}} = {{count}} temps.",
-      "yoursYes_one": "Oui voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
-      "yoursYes_other": "Oui voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
-      "yoursNo": "Non voudrait dire que la mesure est trop courte ou trop longue, mais elle fait exactement 4 temps.",
+      "yoursYes_one": "« Oui » voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
+      "yoursYes_other": "« Oui » voudrait dire que la mesure fait exactement 4 temps, mais celle-ci en fait {{total}}.",
+      "yoursNo": "« Non » voudrait dire que la mesure est trop courte ou trop longue, mais elle fait exactement 4 temps.",
       "yoursOver_one": "{{count}} temps, c'est {{diff}} de trop.",
       "yoursOver_other": "{{count}} temps, c'est {{diff}} de trop.",
       "yoursUnder_one": "{{count}} temps, il en manque {{diff}}.",
       "yoursUnder_other": "{{count}} temps, il en manque {{diff}}."
     },
     "interval-semitones": {
-      "hint": "Monte la gamme majeure depuis la note grave : un ton couvre deux demi-tons, un demi-ton en couvre un. Arrête-toi à la note qui correspond au numéro de l'intervalle ({{interval}}) : une tierce, c'est la troisième note, une quinte la cinquième… puis additionne. Les intervalles majeurs et justes collent à la gamme ; les mineurs sont d'un demi-ton plus petits.",
+      "hint": "Monte la gamme majeure depuis la note grave (essaie depuis {{note}}) : un ton couvre deux demi-tons, un demi-ton en couvre un. Arrête-toi à la note qui correspond au numéro de l'intervalle ({{interval}}) : une tierce, c'est la troisième note, une quinte la cinquième… puis additionne. Les intervalles majeurs et justes collent à la gamme ; les mineurs sont d'un demi-ton plus petits.",
       "hintTritone": "Le triton se trouve pile entre la quarte juste et la quinte juste. Cherche combien de demi-tons font ces deux intervalles, puis trouve ce qui se situe entre les deux.",
       "why_one": "{{interval}} = {{count}} demi-ton : {{path}}.",
       "why_other": "{{interval}} = {{count}} demi-tons : {{path}}.",
@@ -711,21 +713,21 @@
       "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroit que {{a}} → {{b}}."
     },
     "interval-above": {
-      "hintOctave": "Une octave, c'est 12 demi-tons vers le haut : le nom de la note fait tout le tour de l'alphabet musical. Sur quelle note arrives-tu ?",
-      "hint_one": "En montant de {{count}} demi-ton depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans l'alphabet musical. Trouve la note qui respecte les deux.",
-      "hint_other": "En montant de {{count}} demi-tons depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans l'alphabet musical. Trouve la note qui respecte les deux.",
+      "hintOctave": "Une octave, c'est 12 demi-tons vers le haut : le nom de la note fait tout le tour des sept noms de notes. Sur quelle note arrives-tu ?",
+      "hint_one": "En montant de {{count}} demi-ton depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans la suite {{names}} (puis on recommence). Trouve la note qui respecte les deux.",
+      "hint_other": "En montant de {{count}} demi-tons depuis {{note}} ({{interval}}), le nom de la note avance de {{n}} dans la suite {{names}} (puis on recommence). Trouve la note qui respecte les deux.",
       "why_one": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-ton : {{path}}).",
       "why_other": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-tons : {{path}}).",
       "whyLong_one": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-ton).",
       "whyLong_other": "{{interval}} au-dessus de {{note}} : {{answer}} ({{count}} demi-tons).",
       "yoursRoot": "{{note}} est la note de départ elle-même, pas une note au-dessus.",
-      "yoursNamed_one": "{{note}} est {{count}} demi-ton au-dessus de {{root}} (intervalle : {{interval}}).",
-      "yoursNamed_other": "{{note}} est {{count}} demi-tons au-dessus de {{root}} (intervalle : {{interval}}).",
-      "yoursPlain_one": "{{note}} est {{count}} demi-ton au-dessus de {{root}}.",
-      "yoursPlain_other": "{{note}} est {{count}} demi-tons au-dessus de {{root}}."
+      "yoursNamed_one": "{{note}} est à {{count}} demi-ton au-dessus de {{root}} (intervalle : {{interval}}).",
+      "yoursNamed_other": "{{note}} est à {{count}} demi-tons au-dessus de {{root}} (intervalle : {{interval}}).",
+      "yoursPlain_one": "{{note}} est à {{count}} demi-ton au-dessus de {{root}}.",
+      "yoursPlain_other": "{{note}} est à {{count}} demi-tons au-dessus de {{root}}."
     },
     "interval-ear": {
-      "hint": "Réécoute les deux notes. Décide d'abord si elles sont proches ou éloignées. Puis chante la gamme depuis la première note (do, ré, mi…) et vois en combien de pas tu atteins la seconde.",
+      "hint": "Réécoute les deux notes. Décide d'abord si elles sont proches ou éloignées. Puis chante la gamme depuis la première note (do, ré, mi…) et vois en combien de pas tu atteins la deuxième note.",
       "why_one": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-ton ({{path}}).",
       "why_other": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-tons ({{path}}).",
       "whyLong_one": "Tu as entendu {{a}} → {{b}} : {{interval}}, {{count}} demi-ton.",
@@ -736,25 +738,25 @@
       "yoursNarrower_other": "{{interval}} = {{count}} demi-tons : plus étroit que ce que tu as entendu."
     },
     "scale-step-pattern": {
-      "hint": "Une gamme majeure compte sept pas. Deux seulement sont du petit type ; les cinq autres sont du grand type. Fredonne la gamme (do, ré, mi…) et écoute où la hauteur monte le moins.",
-      "whyWhole": "Pas de la gamme majeure : ton, ton, demi-ton, ton, ton, ton, demi-ton. Du degré {{from}} au degré {{to}}, c'est un ton.",
-      "whyHalf": "Pas de la gamme majeure : ton, ton, demi-ton, ton, ton, ton, demi-ton. Du degré {{from}} au degré {{to}}, c'est un demi-ton.",
+      "hint": "À partir du degré 1, la gamme majeure monte ainsi : {{pattern}} ; compte jusqu'au pas qui part du degré {{from}}.",
+      "whyWhole": "Pas de la gamme majeure : {{pattern}}. Du degré {{from}} au degré {{to}}, c'est un ton.",
+      "whyHalf": "Pas de la gamme majeure : {{pattern}}. Du degré {{from}} au degré {{to}}, c'est un demi-ton.",
       "yoursHalf": "Un demi-ton ferait une case ; du degré {{from}} au degré {{to}}, il y a deux cases.",
       "yoursWhole": "Un ton ferait deux cases ; du degré {{from}} au degré {{to}}, il y a une case."
     },
     "scale-degree": {
-      "hint": "Construis la gamme de {{tonic}} majeur : monte avec ton, ton, demi-ton, ton, ton, ton, demi-ton, en utilisant chaque nom de note une seule fois, dans l'ordre. Tu cherches le degré {{deg}}.",
+      "hint": "Construis la gamme de {{tonic}} majeur : monte avec {{pattern}}, en utilisant chaque nom de note une seule fois, dans l'ordre. Tu cherches le degré {{deg}}.",
       "why": "{{tonic}} majeur : {{scale}}. Le degré {{deg}} est {{answer}}.",
       "yoursInScale": "{{note}} est le degré {{k}} de {{tonic}} majeur, pas le degré {{deg}}.",
       "yoursRespell": "{{note}} sonne comme une note de {{tonic}} majeur, mais elle s'y écrit {{right}} : chaque nom de note est utilisé une seule fois.",
       "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
     },
     "scale-order": {
-      "hint": "Pars de {{tonic}} et monte : ton, ton, demi-ton, ton, ton, ton, demi-ton. Chaque nom de note est utilisé une seule fois, dans l'ordre alphabétique (après la dernière lettre, on recommence).",
-      "why": "{{tonic}} majeur : {{scale}} (ton, ton, demi-ton, ton, ton, ton, demi-ton)."
+      "hint": "Pars de {{tonic}} et monte avec {{pattern}}. Chaque nom de note est utilisé une seule fois, dans l'ordre ({{names}}, puis on recommence).",
+      "why": "{{tonic}} majeur : {{scale}} ({{pattern}})."
     },
     "key-sig-count": {
-      "hint": "Compte les pas sur le cycle des quintes, depuis la tonalité sans altération : chaque quinte vers le haut ajoute un dièse, chaque quarte vers le haut (une quinte vers le bas) ajoute un bémol.",
+      "hint": "{{sharps}} {{flats}} Compte les pas sur le cycle des quintes depuis la tonalité sans altération : chaque quinte vers le haut ajoute un dièse, chaque quarte vers le haut (une quinte vers le bas) ajoute un bémol.",
       "whySharps_one": "{{tonic}} majeur a {{count}} dièse : {{list}}.",
       "whySharps_other": "{{tonic}} majeur a {{count}} dièses : {{list}}.",
       "whyFlats_one": "{{tonic}} majeur a {{count}} bémol : {{list}}.",
@@ -767,8 +769,8 @@
       "yoursNone": "Aucun dièse ni bémol, c'est {{key}} majeur, et non {{tonic}} majeur."
     },
     "key-from-sig": {
-      "hintSharps": "Pars de la tonalité sans altération et monte de quinte juste en quinte juste, une fois par dièse dans l'armure.",
-      "hintFlats": "Pars de la tonalité sans altération et monte de quarte juste en quarte juste (ou descends de quinte juste en quinte juste), une fois par bémol dans l'armure.",
+      "hintSharps": "{{order}} Ici, la tonalité est un demi-ton au-dessus du dernier dièse. Tu peux aussi monter de quinte juste en quinte juste depuis la tonalité sans altération, une fois par dièse.",
+      "hintFlats": "{{order}} {{flatsKey}} Tu peux aussi monter de quarte juste en quarte juste depuis la tonalité sans altération, une fois par bémol.",
       "hintNone": "Une seule tonalité majeure n'utilise que des notes naturelles. Construis la gamme majeure depuis chaque note naturelle : laquelle n'a besoin ni de dièse ni de bémol ?",
       "whySharps_one": "{{count}} dièse : {{list}}. La tonalité est un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
       "whySharps_other": "{{count}} dièses : {{list}}. La tonalité est un demi-ton au-dessus du dernier dièse ({{last}}) : {{answer}} majeur.",
@@ -780,6 +782,16 @@
       "yoursFlats_one": "{{note}} majeur a {{count}} bémol.",
       "yoursFlats_other": "{{note}} majeur a {{count}} bémols.",
       "yoursNone": "{{note}} majeur n'a ni dièse ni bémol."
+    },
+    "rule": {
+      "sharpsOrder": "Les dièses s'ajoutent dans cet ordre : {{order}}.",
+      "flatsOrder": "Les bémols s'ajoutent dans cet ordre : {{order}}.",
+      "flatsKey": "L'avant-dernier bémol donne le nom de la tonalité ; avec un seul bémol, la tonalité est {{f}} majeur.",
+      "naturalGaps": "{{a}}–{{b}} et {{c}}–{{d}} sont déjà à un demi-ton l'une de l'autre, sans note entre elles.",
+      "stepFrets": "Un demi-ton, c'est 1 case ; un ton, c'est 2 cases.",
+      "majorSteps": "ton, ton, demi-ton, ton, ton, ton, demi-ton",
+      "beatValues": "ronde = 4 temps, blanche = 2, noire = 1, croche = ½",
+      "noteNames": "{{names}}"
     }
   }
 }

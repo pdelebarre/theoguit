@@ -9,6 +9,7 @@ import {
   notesP,
   numberParam,
   promptNote,
+  ruleP,
 } from './help-util';
 import type { Rng } from '../rng';
 import type { Exercise, Option, Template, Text } from '../types';
@@ -100,9 +101,11 @@ const alphabetNext: Template = {
     if (c) {
       const chosen = noteParam(c);
       const d = (MUSICAL_ALPHABET.indexOf(chosen.letter) - MUSICAL_ALPHABET.indexOf(letter) + 7) % 7;
+      const params = { note: noteP(chosen), start: noteP(path[0] as Note), count: Math.min(d, 7 - d) };
+      // Signed shortest distance: 1-3 names after the start, or 1-3 names before it.
       lines.push(d === 0
         ? { key: 'help.alphabet-next.yoursSame', params: { note: noteP(chosen) } }
-        : { key: 'help.alphabet-next.yours', params: { note: noteP(chosen), start: noteP(path[0] as Note), count: d } });
+        : { key: d <= 3 ? 'help.alphabet-next.yours' : 'help.alphabet-next.yoursBefore', params });
     }
     return lines;
   },
@@ -135,7 +138,7 @@ const sharpFlat: Template = {
     const up = ex.prompt.text.key.endsWith('.up');
     // E-F and B-C (going up), F-E and C-B (going down) have no note between them.
     const gap = x.acc === 0 && (up ? x.letter === 'E' || x.letter === 'B' : x.letter === 'F' || x.letter === 'C');
-    return { key: `help.sharp-flat.hint${up ? 'Up' : 'Down'}${gap ? 'Gap' : ''}`, params: { note: noteP(x) } };
+    return { key: `help.sharp-flat.hint${up ? 'Up' : 'Down'}${gap ? 'Gap' : ''}`, params: { note: noteP(x), gaps: ruleP('naturalGaps') } };
   },
   explain(ex, answer) {
     const x = promptNote(ex);
@@ -214,7 +217,7 @@ const stepIdentify: Template = {
     };
   },
   hint(ex) {
-    return { key: 'help.step-identify.hint', params: { a: noteP(promptNote(ex, 'a')), b: noteP(promptNote(ex, 'b')) } };
+    return { key: 'help.step-identify.hint', params: { a: noteP(promptNote(ex, 'a')), b: noteP(promptNote(ex, 'b')), frets: ruleP('stepFrets'), gaps: ruleP('naturalGaps') } };
   },
   explain(ex, answer) {
     const a = promptNote(ex, 'a');
@@ -258,7 +261,7 @@ const stepApply: Template = {
     };
   },
   hint(ex) {
-    return { key: `help.step-apply.hint${stepSuffix(ex)}`, params: { note: noteP(promptNote(ex)) } };
+    return { key: `help.step-apply.hint${stepSuffix(ex)}`, params: { note: noteP(promptNote(ex)), gaps: ruleP('naturalGaps') } };
   },
   explain(ex, answer) {
     const x = promptNote(ex);
@@ -377,7 +380,7 @@ const rhythmBar: Template = {
     };
   },
   hint(ex) {
-    return { key: ex.prompt.text.key.endsWith('.complete') ? 'help.rhythm-bar.hintComplete' : 'help.rhythm-bar.hintCount' };
+    return { key: ex.prompt.text.key.endsWith('.complete') ? 'help.rhythm-bar.hintComplete' : 'help.rhythm-bar.hintCount', params: { values: ruleP('beatValues') } };
   },
   explain(ex, answer) {
     const values = ex.prompt.media?.kind === 'rhythm' ? ex.prompt.media.values : [];

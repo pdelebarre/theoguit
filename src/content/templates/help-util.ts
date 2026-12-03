@@ -1,8 +1,10 @@
 import { fromMidi, midi, type Note } from '../../theory';
-import type { Answer, Exercise, Option, Param, Text } from '../types';
+import type { Answer, Exercise, Option, Param, RuleName, Text } from '../types';
 
 export const noteP = (note: Note): Param => ({ note });
 export const notesP = (notes: Note[]): Param => ({ notes });
+export const listP = (list: Note[]): Param => ({ list });
+export const ruleP = (rule: RuleName): Param => ({ rule });
 export const intervalP = (interval: Extract<Param, { interval: unknown }>['interval']): Param => ({ interval });
 
 export const stripOctave = (n: Note): Note => ({ letter: n.letter, acc: n.acc });

@@ -469,3 +469,60 @@ describe('hints and explanations', () => {
     checkFrench(HELP_IDS, ['Do', 'Ré', 'Sol']);
   });
 });
+
+describe('explanation correctness (independent tables)', () => {
+  const why = (ex: Exercise): Text => (getTemplate(ex.templateId).explain?.(ex) as Text[])[0] as Text;
+  const pathOf = (t: Text): Note[] | undefined => (t.params?.path as { notes: Note[] } | undefined)?.notes;
+
+  it('interval why lines: half-step count and a one-semitone-per-step path ending on the answer', () => {
+    for (const id of ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const iv = id === 'interval-semitones' || id === 'interval-above' ? (ex.prompt.text.params?.interval as { interval: string }).interval : ivOf(correctOpt(ex));
+        const t = why(ex);
+        const count = t.params?.count;
+        expect(count, `${id}#${s}`).toBe((IV[iv] as { semis: number }).semis);
+        const path = pathOf(t);
+        if ((count as number) < 2 || (count as number) > 7) {
+          expect(path, `${id}#${s} no path outside 2-7`).toBeUndefined();
+          continue;
+        }
+        expect(path, `${id}#${s}`).toHaveLength((count as number) + 1);
+        for (let i = 1; i < (path as Note[]).length; i++) expect(mod(pitchClass((path as Note[])[i] as Note) - pitchClass((path as Note[])[i - 1] as Note), 12)).toBe(1);
+        const first = (path as Note[])[0] as Note;
+        const last = (path as Note[])[(path as Note[]).length - 1] as Note;
+        if (id === 'interval-semitones') expect(noteToString(first)).toBe('C');
+        if (id === 'interval-name') {
+          expect(noteToString(first)).toBe(noteToString(promptNote(ex, 'a')));
+          expect(noteToString(last)).toBe(noteToString(promptNote(ex, 'b')));
+        }
+        if (id === 'interval-above') {
+          expect(noteToString(first)).toBe(noteToString(promptNote(ex, 'note')));
+          expect(noteToString(last)).toBe(noteToString(noteOf(correctOpt(ex))));
+        }
+        if (id === 'interval-ear') {
+          const cue = (ex.prompt.media as { cue: { notes: Note[] } }).cue.notes;
+          expect(pitchClass(first)).toBe(pitchClass(cue[0] as Note));
+          expect(pitchClass(last)).toBe(pitchClass(cue[1] as Note));
+        }
+      }
+    }
+  });
+
+  it('key-signature accidental lists follow the order of sharps/flats for the key', () => {
+    const SHARPS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+    const FLATS = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+    for (const id of ['key-sig-count', 'key-from-sig']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const key = noteToString(id === 'key-sig-count' ? promptNote(ex, 'tonic') : noteOf(correctOpt(ex)));
+        const sig = sigOf(key);
+        const expected = sig > 0 ? SHARPS.slice(0, sig).map((l) => `${l}#`) : FLATS.slice(0, -sig).map((l) => `${l}b`);
+        const t = why(ex);
+        const list = (t.params?.list as { list: Note[] }).list.map(noteToString);
+        expect(list, `${id}#${s} ${key}`).toEqual(expected);
+        expect(t.params?.count).toBe(Math.abs(sig));
+      }
+    }
+  });
+});
