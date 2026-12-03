@@ -1,7 +1,9 @@
 // Deno Edge Function: deletes the calling user's account (progress row cascades).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+// Public site origins; the ALLOWED_ORIGINS env var (comma-separated) overrides them.
+const DEFAULT_ORIGINS = 'https://theoguit.netlify.app,http://localhost:5173,http://localhost:4173';
+const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') || DEFAULT_ORIGINS)
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
