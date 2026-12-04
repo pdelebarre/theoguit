@@ -1,12 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initI18n } from '../../../src/i18n';
+import { initI18n, NoteContextProvider } from '../../../src/i18n';
 import type { Accent, Meter } from '../../../src/metronome/logic';
 import type { MetronomeEngine } from '../../../src/metronome/engine';
+import type { Style } from '../../../src/metronome/styles';
 import { MetronomeScreen } from '../../../src/ui/metronome/MetronomeScreen';
 
-type BeatCb = (beat: number, accent: Accent, delayMs: number) => void;
+type BeatCb = (beat: number, accent: Accent, delayMs: number, bar: number) => void;
 
 function createFakeEngine(startResult = true) {
   const listeners = new Set<BeatCb>();
@@ -15,6 +16,7 @@ function createFakeEngine(startResult = true) {
     disposed: false,
     bpm: 0,
     meter: '' as Meter | '',
+    style: null as string | null,
     start: vi.fn(() => {
       engine.running = startResult;
       return Promise.resolve(startResult);
@@ -28,6 +30,10 @@ function createFakeEngine(startResult = true) {
     setMeter: vi.fn((m: Meter) => {
       engine.meter = m;
     }),
+    setStyle: vi.fn((st: Style | null) => {
+      engine.style = st?.id ?? null;
+      if (st) engine.meter = st.meter;
+    }),
     onBeat: vi.fn((cb: BeatCb) => {
       listeners.add(cb);
       return () => listeners.delete(cb);
@@ -37,8 +43,8 @@ function createFakeEngine(startResult = true) {
       engine.running = false;
       listeners.clear();
     }),
-    beat(beat: number, accent: Accent = beat === 0 ? 'strong' : 'weak', delayMs = 0) {
-      for (const cb of [...listeners]) cb(beat, accent, delayMs);
+    beat(beat: number, accent: Accent = beat === 0 ? 'strong' : 'weak', delayMs = 0, bar = 0) {
+      for (const cb of [...listeners]) cb(beat, accent, delayMs, bar);
     },
     listenerCount: () => listeners.size,
   };
@@ -204,7 +210,7 @@ describe('MetronomeScreen', () => {
     expect(screen.getByRole('button', { name: '6/8 time' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Faster' }));
     fireEvent.click(screen.getByRole('button', { name: '2/4 time' }));
-    expect(JSON.parse(localStorage.getItem('theoguit.metronome')!)).toEqual({ bpm: 133, meter: '2/4' });
+    expect(JSON.parse(localStorage.getItem('theoguit.metronome')!)).toEqual({ bpm: 133, meter: '2/4', style: null });
   });
 
   it('unmount stops and disposes the engine and drops pending visuals', async () => {
@@ -288,6 +294,88 @@ describe('MetronomeScreen', () => {
     act(() => engine.beat(0, 'strong', 0));
     await waitFor(() => expect(plec.getAttribute('data-bob')).not.toBe(before));
     expect(plec).toHaveAttribute('data-accent', 'strong');
+  });
+});
+
+describe('backing tracks', () => {
+  const soundButton = () => screen.getByRole('button', { name: /^Sound/ });
+  const pick = (name: string) => {
+    fireEvent.click(soundButton());
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+  };
+
+  it('the sheet offers the click and at least 15 styles, the current one pressed', () => {
+    renderScreen();
+    expect(soundButton()).toHaveTextContent('Click');
+    fireEvent.click(soundButton());
+    const sheet = screen.getByRole('dialog', { name: 'Choose a sound' });
+    const options = sheet.querySelectorAll('.sound__opt');
+    expect(options.length).toBeGreaterThanOrEqual(16);
+    expect(screen.getByRole('button', { name: /^Click/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Click/ })).toHaveFocus();
+  });
+
+  it('a style sets its meter and tempo, locks the meter buttons, shows the chords and is remembered', () => {
+    renderScreen();
+    pick('Waltz');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(soundButton()).toHaveTextContent('Waltz');
+    expect(bpmText()).toBe('♩ = 132');
+    expect(screen.getByRole('button', { name: '3/4 time' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '4/4 time' })).toBeDisabled();
+    expect(screen.getByText('Set by the style')).toBeInTheDocument();
+    expect(screen.getByTestId('metro-chords')).toHaveTextContent(/Now G.*Next G/);
+    expect(screen.getByTestId('metro-live')).toHaveTextContent('Waltz: 132 BPM, 3/4');
+    expect(JSON.parse(localStorage.getItem('theoguit.metronome')!)).toEqual({ bpm: 132, meter: '3/4', style: 'waltz' });
+  });
+
+  it('back to the click: meters unlock and the tempo stays', () => {
+    renderScreen();
+    pick('Blues shuffle');
+    fireEvent.click(screen.getByRole('button', { name: 'Faster' }));
+    pick('Click');
+    expect(bpmText()).toBe('♩ = 93');
+    expect(screen.getByRole('button', { name: '3/4 time' })).toBeEnabled();
+    expect(screen.queryByTestId('metro-chords')).toBeNull();
+  });
+
+  it('the engine plays the style; the chord follows the bar as it is heard', async () => {
+    const { engine } = renderScreen();
+    pick('Blues shuffle');
+    await startIt(engine);
+    expect(engine.setStyle).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'blues' }));
+    expect(screen.getByTestId('metro-chords')).toHaveTextContent(/Now A7.*Next A7/);
+    act(() => engine.beat(0, 'strong', 0, 3));
+    await waitFor(() => expect(screen.getByTestId('metro-chords')).toHaveTextContent(/Now A7.*Next D7/));
+    act(() => engine.beat(0, 'strong', 0, 4));
+    await waitFor(() => expect(screen.getByTestId('metro-chords')).toHaveTextContent(/Now D7.*Next D7/));
+  });
+
+  it('switching style while running goes to the engine at once', async () => {
+    const { engine } = renderScreen();
+    await startIt(engine);
+    pick('Reggae');
+    expect(engine.style).toBe('reggae');
+    pick('Click');
+    expect(engine.style).toBeNull();
+  });
+
+  it('a saved style this version does not know falls back to the click', () => {
+    localStorage.setItem('theoguit.metronome', JSON.stringify({ bpm: 100, meter: '4/4', style: 'zydeco' }));
+    renderScreen();
+    expect(soundButton()).toHaveTextContent('Click');
+  });
+
+  it('chords follow the note naming', () => {
+    render(
+      <NoteContextProvider value={{ naming: 'solfege', locale: 'en' }}>
+        <MemoryRouter>
+          <MetronomeScreen loadEngine={() => Promise.resolve(createFakeEngine())} />
+        </MemoryRouter>
+      </NoteContextProvider>,
+    );
+    pick('Jazz swing');
+    expect(screen.getByTestId('metro-chords')).toHaveTextContent(/Now Re\s?m7/i);
   });
 });
 

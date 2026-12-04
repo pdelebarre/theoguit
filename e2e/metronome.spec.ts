@@ -57,6 +57,7 @@ test.describe('360x740', () => {
 });
 
 test('Tools sheet: no serious a11y violations; the tuner opens from it and Back returns Home', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // scan the sheet at rest, not mid slide-in
   await seedProgress(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Tools' }).click();
@@ -67,4 +68,23 @@ test('Tools sheet: no serious a11y violations; the tuner opens from it and Back 
   await expect(page.getByRole('heading', { name: 'Tuner' })).toBeVisible();
   await page.getByRole('link', { name: /Back/ }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test('backing track: pick Jazz swing, the chords follow the bars; the sound sheet is accessible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // scan the sheet at rest, not mid slide-in
+  await seedProgress(page);
+  await page.goto('/metronome');
+  await page.getByRole('button', { name: /^Sound/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose a sound' });
+  await expect(sheet).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await sheet.getByRole('button', { name: /^Jazz swing/ }).click();
+  await expect(page.getByTestId('metro-bpm')).toHaveText('♩ = 140');
+  await expect(page.getByTestId('metro-chords')).toContainText('Dm7');
+  await page.getByRole('button', { name: 'Faster' }).click(); // 141 BPM: a bar is ~1.7 s
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByTestId('metro-chords')).toContainText(/Now\s*G7/, { timeout: 5000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Stop' }).click();
 });

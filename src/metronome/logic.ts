@@ -87,6 +87,8 @@ export function createTapTempo(now: () => number = () => performance.now()): {
 export interface MetronomeSettings {
   bpm: number;
   meter: Meter;
+  /** A backing-track style id, or null for the click. Unknown ids are dropped by the screen. */
+  style: string | null;
 }
 
 const KEY = 'theoguit.metronome';
@@ -101,7 +103,7 @@ function defaultStorage(): Storage | undefined {
 
 /** Last BPM and meter on this device; defaults when missing, corrupt or unreadable. */
 export function loadSettings(storage: Storage | undefined = defaultStorage()): MetronomeSettings {
-  const fallback: MetronomeSettings = { bpm: DEFAULT_BPM, meter: DEFAULT_METER };
+  const fallback: MetronomeSettings = { bpm: DEFAULT_BPM, meter: DEFAULT_METER, style: null };
   let raw: unknown;
   try {
     const text = storage?.getItem(KEY);
@@ -111,17 +113,18 @@ export function loadSettings(storage: Storage | undefined = defaultStorage()): M
     return fallback;
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return fallback;
-  const r = raw as { bpm?: unknown; meter?: unknown };
+  const r = raw as { bpm?: unknown; meter?: unknown; style?: unknown };
   return {
     bpm: typeof r.bpm === 'number' && Number.isFinite(r.bpm) ? clampBpm(r.bpm) : DEFAULT_BPM,
     meter: METERS.includes(r.meter as Meter) ? (r.meter as Meter) : DEFAULT_METER,
+    style: typeof r.style === 'string' && /^[a-z]{1,24}$/.test(r.style) ? r.style : null,
   };
 }
 
 /** Never throws (private mode, quota, blocked storage). */
 export function saveSettings(s: MetronomeSettings, storage: Storage | undefined = defaultStorage()): void {
   try {
-    storage?.setItem(KEY, JSON.stringify({ bpm: clampBpm(s.bpm), meter: s.meter }));
+    storage?.setItem(KEY, JSON.stringify({ bpm: clampBpm(s.bpm), meter: s.meter, style: s.style }));
   } catch {
     /* settings stay in memory only */
   }

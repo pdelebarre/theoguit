@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAudio } from '../../audio/engine';
 import type { MetronomeEngine } from '../../metronome/engine';
+import { chordAt, findStyle, parseChord } from '../../metronome/styles';
+import { useNoteFormatter } from '../../i18n';
+import { parseNote } from '../../theory';
 import {
   BPM_MAX,
   BPM_MIN,
@@ -20,6 +23,7 @@ import {
 import { Button } from '../Button';
 import { Mascot } from '../Mascot';
 import { onPageHidden } from '../mic/micLoader';
+import { SoundSheet } from './SoundSheet';
 import { safePath, withReturn } from '../tools/links';
 import './metronome.css';
 import '../tools/tools.css';
@@ -38,7 +42,15 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
   const audio = useAudio();
   const [params] = useSearchParams();
   const ret = safePath(params.get('return'));
-  const [{ bpm, meter }, setSettings] = useState(() => loadSettings());
+  const fmt = useNoteFormatter();
+  const [{ bpm, meter, style: styleId }, setSettings] = useState(() => {
+    const saved = loadSettings();
+    // A style this version does not know falls back to the click.
+    return findStyle(saved.style) ? saved : { ...saved, style: null };
+  });
+  const style = findStyle(styleId);
+  const [bar, setBar] = useState(0);
+  const [picking, setPicking] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const [beat, setBeat] = useState<number | null>(null);
   const [pulse, setPulse] = useState<{ n: number; accent: Accent }>({ n: 0, accent: 'weak' });
@@ -52,8 +64,8 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
   const alive = useRef(true);
   /** Bumped by every start/stop: a start still loading when Stop (or hiding) comes gives up. */
   const gen = useRef(0);
-  const settingsRef = useRef({ bpm, meter });
-  settingsRef.current = { bpm, meter };
+  const settingsRef = useRef({ bpm, meter, style });
+  settingsRef.current = { bpm, meter, style };
 
   const name = (b: number) => t(`metronome.tempo.${tempoName(b)}`);
   const running = phase === 'on';
@@ -62,13 +74,15 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
     for (const id of timers.current) clearTimeout(id);
     timers.current.clear();
     setBeat(null);
+    setBar(0);
   };
 
   /** Visuals follow the audio: each beat lights up when its click is heard, not when it is scheduled. */
-  const onBeat = (b: number, accent: Accent, delayMs: number) => {
+  const onBeat = (b: number, accent: Accent, delayMs: number, barNo = 0) => {
     const id = setTimeout(() => {
       timers.current.delete(id);
       setBeat(b);
+      setBar(barNo);
       setPulse((p) => ({ n: p.n + 1, accent }));
     }, delayMs);
     timers.current.add(id);
@@ -107,6 +121,7 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
       engineRef.current = eng;
       if (my !== gen.current) return;
       eng.setBpm(settingsRef.current.bpm);
+      eng.setStyle(settingsRef.current.style);
       eng.setMeter(settingsRef.current.meter);
       offBeat.current ??= eng.onBeat(onBeat);
       const ok = await eng.start();
@@ -165,19 +180,33 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
   // Running engine follows the controls from its next beat; the device remembers them.
   useEffect(() => {
     engineRef.current?.setBpm(bpm);
-    saveSettings({ bpm, meter });
-  }, [bpm, meter]);
+    saveSettings({ bpm, meter, style: styleId });
+  }, [bpm, meter, styleId]);
   useEffect(() => {
+    engineRef.current?.setStyle(style);
     engineRef.current?.setMeter(meter);
-  }, [meter]);
+  }, [meter, style]);
 
   const setBpm = (n: number, say: boolean) => {
     const b = clampBpm(n);
     setSettings((s) => ({ ...s, bpm: b }));
     if (say) setAnnounce(t('metronome.announce.tempo', { bpm: b, name: name(b) }));
   };
+  const pickSound = (id: string | null) => {
+    if (id === styleId) return;
+    const next = findStyle(id);
+    // A style brings its own meter and a typical tempo; the click keeps what is set.
+    setSettings((s) => ({ bpm: next?.bpm ?? s.bpm, meter: next?.meter ?? s.meter, style: next?.id ?? null }));
+    clearVisuals();
+    setAnnounce(next ? t('metronome.announceStyle', { name: t(`metronome.styles.${next.id}`), bpm: next.bpm, meter: next.meter }) : t('metronome.announceClick'));
+  };
+  /** A chord symbol in the user's note naming: 'F#m7' → 'F♯m7' or 'Fa♯m7'. */
+  const chordName = (symbol: string) => {
+    const c = parseChord(symbol);
+    return fmt(parseNote(c.root), { octave: false }) + c.suffix;
+  };
   const setMeter = (m: Meter) => {
-    if (m === meter) return;
+    if (m === meter || style) return;
     setSettings((s) => ({ ...s, meter: m }));
     clearVisuals(); // beats queued under the old meter must not light a dot of the new one
     setAnnounce(t('metronome.announce.meter', { meter: m }));
@@ -206,6 +235,16 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
             </span>
           ))}
         </div>
+        {style && (
+          <p className="metro__chords" data-testid="metro-chords">
+            <span className="metro__chord-now">
+              <span className="metro__chord-label">{t('metronome.chordNow')}</span> {chordName(chordAt(style, running ? bar : 0))}
+            </span>
+            <span className="metro__chord-next">
+              <span className="metro__chord-label">{t('metronome.chordNext')}</span> {chordName(chordAt(style, (running ? bar : 0) + 1))}
+            </span>
+          </p>
+        )}
         <div className="metro__tempo">
           <p className="metro__bpm" data-testid="metro-bpm">
             {/* Drawn, not the ♩ glyph: fallback music fonts render it with a huge advance on phones. */}
@@ -218,6 +257,15 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
           <p className="metro__name">{name(bpm)}</p>
         </div>
       </div>
+
+      <button type="button" className="metro__sound" aria-haspopup="dialog" aria-expanded={picking} onClick={() => setPicking(true)}>
+        <span className="metro__sound-label">{t('metronome.sound')}</span>
+        <span className="metro__sound-value">
+          <span aria-hidden="true">{style ? style.emoji : '🔔'} </span>
+          {style ? t(`metronome.styles.${style.id}`) : t('metronome.click')}
+        </span>
+        <span aria-hidden="true">▾</span>
+      </button>
 
       <div className="metro__speed">
         <button type="button" className="metro__step" aria-label={t('metronome.slower')} disabled={bpm <= BPM_MIN} onClick={() => setBpm(bpm - 1, true)}>
@@ -240,13 +288,14 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
       </div>
 
       <div className="metro__row">
-        <div className="metro__meters" role="group" aria-label={t('metronome.meter')}>
+        <div className="metro__meters" role="group" aria-label={t('metronome.meter')} aria-describedby={style ? 'metro-meter-lock' : undefined}>
           {METERS.map((m) => (
-            <button key={m} type="button" className="metro__meter" aria-pressed={m === meter} aria-label={t('metronome.meterLabel', { meter: m })} onClick={() => setMeter(m)}>
+            <button key={m} type="button" className="metro__meter" aria-pressed={m === meter} disabled={!!style && m !== meter} aria-label={t('metronome.meterLabel', { meter: m })} onClick={() => setMeter(m)}>
               {m}
             </button>
           ))}
         </div>
+        {style && <p id="metro-meter-lock" className="metro__lock">{t('metronome.meterLocked')}</p>}
         <Button variant="ghost" className="metro__tap" onClick={onTap}>
           <span aria-hidden="true">👆 </span>
           {t('metronome.tap')}
@@ -261,6 +310,7 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
       <p className="metro__hint">{t('metronome.hint')}</p>
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="metro-live">{announce}</p>
+      {picking && <SoundSheet current={styleId} onPick={pickSound} onClose={() => setPicking(false)} />}
 
       <nav className="toolnav">
         <Link to={ret ?? '/'}><span aria-hidden="true">←{'\u00a0'}</span>{t('tools.back')}</Link>

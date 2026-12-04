@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createMetronomeEngine, type ToneLike } from '../../src/metronome/engine';
+import type { Band } from '../../src/metronome/band';
+import { findStyle } from '../../src/metronome/styles';
 import type { Meter } from '../../src/metronome/logic';
 
 interface Click {
@@ -419,5 +421,119 @@ describe('metronome engine', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/metronome/engine.ts'), 'utf8');
     expect(src).not.toMatch(/^\s*import\s+(?!type\b)[^;]*from\s+['"]tone['"]/m);
     expect(src).toMatch(/import\(\s*['"]tone['"]\s*\)/);
+  });
+});
+
+describe('backing tracks', () => {
+  function fakeBand() {
+    const played: { lane: string; time: number; at: number; notes?: number[] }[] = [];
+    const disposed: number[] = [];
+    const band: Band = {
+      play: (e, time) => void played.push({ lane: e.lane, time, at: e.at, notes: e.notes }),
+      dispose: (time) => void disposed.push(time),
+    };
+    return { band, played, disposed };
+  }
+  const rock = findStyle('rock')!;
+  const waltz = findStyle('waltz')!;
+
+  it('a style plays the band, not the click, on the same clock', async () => {
+    const f = fakeTone();
+    const b = fakeBand();
+    const e = createMetronomeEngine({ tone: f.tone, band: () => b.band });
+    e.setBpm(120);
+    e.setStyle(rock);
+    await e.start();
+    f.advance(2.1);
+    expect(f.clicks).toHaveLength(0);
+    const kicks = b.played.filter((p) => p.lane === 'kick').map((p) => p.time);
+    // Rock kicks: beat 1, beat 3 and the "and" of 3 — 0.5 s beats.
+    expect(intervals(kicks.slice(0, 3)).map((x) => +x.toFixed(3))).toEqual([1, 0.25]);
+    // Hats on every eighth.
+    const hats = b.played.filter((p) => p.lane === 'hat').map((p) => p.time);
+    expect(intervals(hats.slice(0, 4)).every((x) => Math.abs(x - 0.25) < 1e-9)).toBe(true);
+    e.dispose();
+  });
+
+  it('listeners get the bar number; bars count across the meter', async () => {
+    const f = fakeTone();
+    const e = createMetronomeEngine({ tone: f.tone, band: () => fakeBand().band });
+    const seen: [number, number][] = [];
+    e.onBeat((beat, _a, _d, bar) => void seen.push([beat, bar]));
+    e.setBpm(240);
+    e.setStyle(waltz);
+    await e.start();
+    f.advance(1.6);
+    expect(seen.slice(0, 7)).toEqual([[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2]]);
+    e.dispose();
+  });
+
+  it('a style keeps its own meter: setMeter is ignored until back to the click', async () => {
+    const f = fakeTone();
+    const e = createMetronomeEngine({ tone: f.tone, band: () => fakeBand().band });
+    const beats: number[] = [];
+    e.onBeat((beat) => void beats.push(beat));
+    e.setBpm(240);
+    e.setStyle(waltz);
+    e.setMeter('4/4');
+    await e.start();
+    f.advance(1.1);
+    expect(Math.max(...beats)).toBe(2);
+    e.setStyle(null);
+    e.setMeter('4/4');
+    beats.length = 0;
+    f.advance(1.1);
+    expect(Math.max(...beats)).toBe(3);
+    expect(f.clicks.length).toBeGreaterThan(0);
+    e.dispose();
+  });
+
+  it('changing style starts a new bar from the top of the progression', async () => {
+    const f = fakeTone();
+    const e = createMetronomeEngine({ tone: f.tone, band: () => fakeBand().band });
+    const seen: [number, number][] = [];
+    e.onBeat((beat, _a, _d, bar) => void seen.push([beat, bar]));
+    e.setBpm(240);
+    e.setStyle(rock);
+    await e.start();
+    f.advance(1.3);
+    seen.length = 0;
+    e.setStyle(findStyle('pop'));
+    f.advance(0.3);
+    expect(seen[0]).toEqual([0, 0]);
+    e.dispose();
+  });
+
+  it('stop releases and frees the band; the next start builds a fresh one', async () => {
+    const f = fakeTone();
+    const bands: ReturnType<typeof fakeBand>[] = [];
+    const e = createMetronomeEngine({ tone: f.tone, band: () => (bands.push(fakeBand()), bands.at(-1)!.band) });
+    e.setStyle(rock);
+    await e.start();
+    f.advance(0.5);
+    e.stop();
+    expect(bands).toHaveLength(1);
+    expect(bands[0]!.disposed).toEqual([f.heard]);
+    const before = bands[0]!.played.length;
+    f.advance(1);
+    expect(bands[0]!.played.length).toBe(before);
+    await e.start();
+    f.advance(0.5);
+    expect(bands).toHaveLength(2);
+    e.dispose();
+  });
+
+  it('if the band cannot be built, the click plays instead (tried once per start)', async () => {
+    const f = fakeTone();
+    const make = vi.fn((): Band => {
+      throw new Error('no synths');
+    });
+    const e = createMetronomeEngine({ tone: f.tone, band: make });
+    e.setStyle(rock);
+    await e.start();
+    f.advance(1);
+    expect(f.clicks.length).toBeGreaterThan(0);
+    expect(make).toHaveBeenCalledTimes(1);
+    e.dispose();
   });
 });
