@@ -9,7 +9,7 @@ import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
 import { hintMarksFor } from '../../../src/content/help';
 import type { Demo } from '../../../src/content/types';
-import { EN, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
+import { EN, acceptedPositions, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -745,6 +745,45 @@ describe('show me demos', () => {
         if (id !== 'power-build') expect(posKey(r.pos)).toBe(posKey(marksOf(ex)[0]!.pos));
         if (id === 'root-find') expect(hintMarksFor(ex)).toEqual([]);
       }
+    }
+  });
+});
+
+describe('hint marks are all or nothing', () => {
+  /** Independent landmark sets: what each hint tells the learner to start from. */
+  const landmarks = (ex: Exercise): FretPos[] => {
+    const marks = (ex.prompt.media as { marks?: { pos: FretPos; label?: string }[] } | undefined)?.marks ?? [];
+    const strings = (ex as { strings?: number[] }).strings ?? [];
+    const range = (ex as { fretRange?: [number, number] }).fretRange ?? [0, 12];
+    const on = (st: number, frets: number[]): FretPos[] => frets.map((fret) => ({ string: st as FretPos['string'], fret }));
+    switch (ex.templateId) {
+      case 'string-name': return on(6, [0]).concat(on(1, [0]));
+      case 'note-on-string':
+      case 'note-on-string-upper': return on(strings[0] as number, [0, 5, 12]);
+      case 'note-anywhere': return [1, 2, 3, 4, 5, 6].flatMap((st) => on(st, [0]));
+      case 'interval-shape':
+      case 'interval-shape-thirds': return [marks[0]!.pos];
+      case 'scale-position-missing': return marks.filter((m) => m.label === 'root').map((m) => m.pos);
+      case 'power-build': return on(strings[0] as number, [0, 5, 12]).filter((p) => p.fret >= range[0] && p.fret <= range[1]);
+      default: return [];
+    }
+  };
+  it('every fret exercise glows its whole landmark set, or nothing when any landmark is an answer (200 seeds)', () => {
+    const ids = ['string-name', 'note-on-string', 'note-on-string-upper', 'note-anywhere', 'interval-shape', 'interval-shape-thirds', 'scale-position', 'scale-position-missing', 'power-build', 'root-find', 'play-note-low', 'play-note-upper'];
+    for (const id of ids) {
+      let full = 0;
+      for (let s = 0; s < SEEDS; s++) {
+        const top = run(id, s);
+        const ex = top.type === 'play' ? top.fallback : top;
+        if (ex.type !== 'fret-tap' && ex.type !== 'fret-build') continue;
+        const set = landmarks(ex);
+        const ok = new Set(acceptedPositions(ex).map(posKey));
+        const leaks = set.some((p) => ok.has(posKey(p)));
+        const got = keys(hintMarksFor(top));
+        expect(got, `${id}#${s}`).toEqual(leaks ? [] : keys(set));
+        if (got.length) full++;
+      }
+      if (!['scale-position', 'root-find'].includes(id)) expect(full, `${id} glows sometimes`).toBeGreaterThan(0);
     }
   });
 });

@@ -401,6 +401,7 @@ describe('show me demos', () => {
       expect(d.scene.values).toEqual(values);
       const sum = values.reduce((a, x) => a + BEATS[x], 0);
       expect(lastCaption(bar)?.params?.count, `#${s}`).toBe(sum);
+      expect(lastCaption(bar)?.key, `#${s}`).toBe(bar.prompt.text.key !== 'ex.rhythm-bar.complete' ? 'demo.barSum' : sum === 4 ? 'demo.fullBar' : 'demo.notFullBar');
       expect(d.steps).toHaveLength(values.length);
     }
   });

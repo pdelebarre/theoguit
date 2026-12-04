@@ -945,7 +945,7 @@
     "wholeDown": "Deux demi-tons plus bas, soit un ton : {{note}} !",
     "halfCount_one": "{{note}} : {{count}} demi-ton",
     "halfCount_other": "{{note}} : {{count}} demi-tons",
-    "sameSound": "Même touche, deux noms : {{a}} = {{b}} !",
+    "sameSound": "Même son, deux noms : {{a}} = {{b}} !",
     "stepKind": {
       "half": "Un seul demi-ton : c'est un demi-ton !",
       "whole": "Deux demi-tons : c'est un ton !",

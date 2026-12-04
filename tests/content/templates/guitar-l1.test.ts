@@ -560,15 +560,12 @@ describe('show me demos', () => {
     }
   });
 
-  it('note-on-string: hint marks are landmarks (open, 5, 12) of the asked string, never the answer', () => {
+  it('note-on-string: hint marks are the three landmarks (open, 5, 12) of the asked string, or none when one is the answer', () => {
     for (let s = 0; s < SEEDS; s++) {
       const ex = tap(run('note-on-string', s));
-      const marks = hintMarksFor(ex);
-      expect(marks.length).toBeGreaterThan(0);
-      for (const m of marks) {
-        expect(m.string).toBe(ex.strings?.[0]);
-        expect([0, 5, 12]).toContain(m.fret);
-      }
+      const atLandmark = ex.accept.some((p) => [0, 5, 12].includes(p.fret));
+      const want = atLandmark ? [] : [0, 5, 12].map((fret) => `${ex.strings?.[0]}:${fret}`);
+      expect(hintMarksFor(ex).map(key), `#${s}`).toEqual(want);
     }
   });
 

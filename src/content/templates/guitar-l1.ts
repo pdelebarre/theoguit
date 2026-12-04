@@ -286,11 +286,13 @@ export function noteOnString(strings: StringNum[], skillId: string, id: string, 
       const yours = w ? yoursOnBoard(points, w, plainNoteAt(w, note.acc < 0 ? 'flat' : 'sharp')) : undefined;
       return boardDemo({ points, steps, answerFocus: [points.length - 1], yours, accepted: ex.accept, strings: ex.strings });
     },
-    // The landmarks the hint starts from: open string, fret 5, fret 12 (any that is itself an answer is left out).
+    // The landmarks the hint starts from: open string, fret 5, fret 12. All or nothing: when one of them is an answer,
+    // leaving it out would point at it, so nothing glows.
     hintMarks(ex) {
       if (ex.type !== 'fret-tap') return [];
       const string = ex.accept[0]?.string as StringNum;
-      return LANDMARK_FRETS.map((fret) => ({ string, fret })).filter((p) => !ex.accept.some((a) => samePos(a, p)));
+      const marks = LANDMARK_FRETS.map((fret) => ({ string, fret }));
+      return marks.some((p) => ex.accept.some((a) => samePos(a, p))) ? [] : marks;
     },
   };
 }

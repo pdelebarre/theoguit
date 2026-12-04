@@ -636,6 +636,78 @@ describe('show me demos', () => {
     }
   });
 
+  const letters = (notes: Note[]): string => notes.map((n) => n.letter).join('');
+  const captionKeys = (ex: Exercise): string[] => demoOf(ex).steps.map((st) => st.caption?.key ?? '');
+
+  it('interval-semitones: the full chromatic path, one chip per half step, even past a fifth', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('interval-semitones', s);
+      const iv = (ex.prompt.text.params?.interval as { interval: IntervalName }).interval;
+      const { d, scene } = notesScene(ex);
+      expect(scene.notes, `#${s} ${iv}`).toHaveLength(INTERVALS[iv].semitones + 1);
+      expect(stepMidis(d).slice(1).map((m, i) => m - (stepMidis(d)[i] as number))).toEqual(Array(INTERVALS[iv].semitones).fill(1));
+    }
+    for (const id of ['interval-name', 'interval-above']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = runL2(id, s);
+        const iv = (id === 'interval-above' ? ex.prompt.text.params?.interval : correctOf(ex).params?.interval) as { interval: IntervalName };
+        if (INTERVALS[iv.interval].semitones > 7) expect(notesScene(ex).scene.notes, `${id}#${s}`).toHaveLength(2);
+      }
+    }
+  });
+
+  it('key-sig-count: names every accidental in the literal order, then counts them in a final step', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('key-sig-count', s);
+      const { d, scene } = notesScene(ex);
+      const c = correctOf(ex);
+      const count = c.key === 'ex.common.noAccidentals' ? 0 : (c.params?.count as number);
+      const keys = captionKeys(ex);
+      if (!count) {
+        expect(keys).toEqual(['demo.keyHasNone']);
+        continue;
+      }
+      const flat = c.key === 'ex.common.flats';
+      expect(letters(scene.notes)).toBe((flat ? 'BEADGCF' : 'FCGDAEB').slice(0, count));
+      expect(keys).toEqual([...Array(count).fill(flat ? 'demo.flatN' : 'demo.sharpN'), flat ? 'demo.keyHasFlats' : 'demo.keyHasSharps']);
+      d.steps.slice(0, count).forEach((st, i) => {
+        expect(st.caption?.params?.n).toBe(i + 1);
+        expect(st.focus).toEqual([i]);
+      });
+      expect(d.steps.at(-1)?.caption?.params?.count).toBe(count);
+      expect(d.steps.at(-1)?.focus).toEqual(scene.notes.map((_, i) => i));
+    }
+  });
+
+  it('key-from-sig: sharps in order then a half step up; flats in order then the second-to-last; one flat is F', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('key-from-sig', s);
+      const { d, scene } = notesScene(ex);
+      const key = noteOf(correctOpt(ex));
+      const [, n, kind] = /^key-from-sig:([0-6])([sf])$/.exec(ex.itemId) as unknown as [string, string, string];
+      const count = Number(n);
+      const answer = scene.notes[d.answerFocus[0] as number] as Note;
+      expect(noteToString(answer), `#${s}`).toBe(noteToString(key));
+      const m = stepMidis(d);
+      if (count === 0) {
+        expect(noteToString(key)).toBe('C');
+      } else if (kind === 's') {
+        expect(letters(scene.notes.slice(0, count))).toBe('FCGDAEB'.slice(0, count));
+        expect(d.answerFocus).toEqual([count]);
+        expect((m.at(-1) as number) - (m[count - 1] as number), `#${s} half step above the last sharp`).toBe(1);
+      } else if (count === 1) {
+        expect(noteToString(key)).toBe('F');
+        expect(letters(scene.notes)).toBe('BF');
+      } else {
+        expect(letters(scene.notes)).toBe('BEADGCF'.slice(0, count));
+        expect(d.answerFocus).toEqual([count - 2]);
+        expect(m.at(-1), `#${s} second-to-last flat sounds last`).toBe(m[count - 2]);
+      }
+      // Accidentals are heard in their written order before the answer.
+      expect(d.steps.slice(0, count).map((st) => st.focus[0])).toEqual(Array.from({ length: count }, (_, i) => i));
+    }
+  });
+
   it('key-sig-count: the accidentals shown are exactly the counted ones', () => {
     for (let s = 0; s < SEEDS; s++) {
       const ex = runL2('key-sig-count', s);

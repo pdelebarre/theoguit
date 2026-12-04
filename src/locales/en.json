@@ -947,7 +947,7 @@
     "halfCount_other": "{{note}}: {{count}} half steps",
     "sameSound": "Same key, two names: {{a}} = {{b}}!",
     "stepKind": {
-      "half": "Just one half step: a half step!",
+      "half": "One half step: that's a half step!",
       "whole": "Two half steps: a whole step!",
       "neither_one": "{{count}} half step: neither!",
       "neither_other": "{{count}} half steps: neither one!"

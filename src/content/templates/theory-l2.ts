@@ -94,12 +94,12 @@ const STEP_SIZES = MAJOR_STEPS.map((s) => (s === 'W' ? 2 : 1));
 const STEP_GAPS = MAJOR_STEPS.map((s) => (s === 'W' ? WHOLE_GAP : HALF_GAP));
 
 /**
- * Show me for an interval from `root` up to `top`: every half step up to 7 (a fifth), otherwise the two notes with the
- * half-step count between them. The last step names the interval and its size. `yours` marks the learner's pick.
+ * Show me for an interval from `root` up to `top`: every half step up to 7 (a fifth) or always with `full`, otherwise the
+ * two notes with the half-step count between them. The last step names the interval and its size. `yours` marks the learner's pick.
  */
-function intervalDemo(root: Note, top: Note, iv: IntervalName, opts: { octave?: number; yours?: number[]; tap?: boolean } = {}): Demo {
+function intervalDemo(root: Note, top: Note, iv: IntervalName, opts: { octave?: number; yours?: number[]; tap?: boolean; full?: boolean } = {}): Demo {
   const semis = INTERVALS[iv].semitones;
-  const short = semis <= 7;
+  const short = semis <= 7 || opts.full === true;
   const prefer = top.acc < 0 || (top.acc === 0 && root.acc < 0) ? 'flat' : 'sharp';
   const notes = short ? chromaticPath(root, semis, 1, prefer, top) : [stripOctave(root), stripOctave(top)];
   const voices = voiced(notes, short ? chromaticOffsets(notes.length) : [0, semis], opts.octave ?? 4);
@@ -132,7 +132,7 @@ const accidentalStep = (voices: Note[], i: number, sharp: boolean): DemoStep =>
 /** The learner's wrong half-step count, as the chip that many half steps up a full chromatic path. */
 function yoursCount(ex: Exercise, answer: Answer | undefined, semis: number): number[] | undefined {
   const c = chosenText(ex, answer);
-  if (!c || semis > 7) return undefined;
+  if (!c) return undefined;
   const n = numberParam(c);
   return n >= 1 && n <= semis ? [n] : undefined;
 }
@@ -214,7 +214,8 @@ const intervalSemitones: Template = {
   demo(ex, answer) {
     const iv = promptInterval(ex);
     const root: Note = { letter: 'C', acc: 0 };
-    return intervalDemo(root, intervalAbove(root, iv), iv, { yours: yoursCount(ex, answer, INTERVALS[iv].semitones) });
+    // The question is the count itself, so every half step is shown, even past a fifth.
+    return intervalDemo(root, intervalAbove(root, iv), iv, { yours: yoursCount(ex, answer, INTERVALS[iv].semitones), full: true });
   },
 };
 
@@ -550,8 +551,12 @@ const keySigCount: Template = {
       return notesDemo({ kind: 'notes', layout: 'line', notes: [stripOctave(tonic)] }, [noteStep(voices, 0, { key: 'demo.keyHasNone', params: { note: nP(tonic) } })], [0], undefined, false);
     }
     const voices = octave4(accidentals);
-    const steps = accidentals.map((_, i) => accidentalStep(voices, i, sharps > 0));
-    steps[count - 1] = noteStep(voices, count - 1, { key: sharps ? 'demo.keyHasSharps' : 'demo.keyHasFlats', params: { note: nP(tonic), count } });
+    // Name every accidental, then count them all in a final step.
+    const all = accidentals.map((_, i) => i);
+    const steps = [
+      ...all.map((i) => accidentalStep(voices, i, sharps > 0)),
+      { focus: all, caption: { key: sharps ? 'demo.keyHasSharps' : 'demo.keyHasFlats', params: { note: nP(tonic), count } } },
+    ];
     return notesDemo({ kind: 'notes', layout: 'line', notes: accidentals }, steps, accidentals.map((_, i) => i), undefined, false);
   },
 };

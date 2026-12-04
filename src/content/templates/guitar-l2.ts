@@ -50,6 +50,8 @@ const byBoard = (a: FretPos, b: FretPos): number => a.string - b.string || a.fre
 /** Lowest pitch first (string 6 first on a tie). */
 const byPitch = (a: FretPos, b: FretPos): number => pitchOf(a) - pitchOf(b) || b.string - a.string;
 const notIn = (accepted: FretPos[]) => (p: FretPos): boolean => !accepted.some((a) => samePos(a, p));
+/** Hint marks never leak: the whole landmark set, or nothing when any landmark is an answer (a gap would point at it). */
+const allOrNothing = (marks: FretPos[], accepted: FretPos[]): FretPos[] => (marks.every(notIn(accepted)) ? marks : []);
 const inRange = (p: FretPos, [lo, hi]: [number, number]): boolean => p.fret >= lo && p.fret <= hi;
 
 /** The learner's tapped spot when it is wrong (not one of `accept`). */
@@ -116,10 +118,10 @@ const noteAnywhere: Template = {
     steps.push({ focus: answerFocus, caption: { key: 'demo.anywhere.all', params: { note: nP(note) } }, sound: { type: 'notes-seq', notes: pointSounds(answerFocus.map((i) => points[i] as FretPoint)) } });
     return boardDemo({ points, steps, answerFocus, accepted: exact, fretRange: ex.fretRange });
   },
-  // The open strings the hint starts from (any that is itself an answer is left out).
+  // The open strings the hint starts from; all or nothing (an open string that is an answer would stand out unlit).
   hintMarks(ex) {
     if (ex.type !== 'fret-build') return [];
-    return ALL_STRINGS.map((string) => ({ string, fret: 0 })).filter(notIn(ex.target.exactPositions ?? []));
+    return allOrNothing(ALL_STRINGS.map((string) => ({ string, fret: 0 })), ex.target.exactPositions ?? []);
   },
 };
 
@@ -461,12 +463,13 @@ const powerBuild: Template = {
     const yours = extra ? fretPoint(extra, spell(pcOf(extra), root.acc < 0 ? 'flat' : 'sharp')) : undefined;
     return boardDemo({ points, steps: powerSteps(points, chord, 'demo.power.root', false), answerFocus: [0, 1], yours, fretRange: ex.fretRange, strings: ex.strings });
   },
-  // Landmarks (open string, fret 5, fret 12) of the lowest string, where the hint finds the root, when on this board.
+  // Landmarks (open string, fret 5, fret 12) of the lowest string, where the hint finds the root, when on this board;
+  // all or nothing.
   hintMarks(ex) {
     if (ex.type !== 'fret-build') return [];
     const string = (ex.strings ?? [])[0] as StringNum;
     const accepted = positionsIn(ex.target.pitchClasses, ex.strings ?? ALL_STRINGS, ex.fretRange[0], ex.fretRange[1]);
-    return LANDMARK_FRETS.map((fret) => ({ string, fret })).filter((p) => inRange(p, ex.fretRange)).filter(notIn(accepted));
+    return allOrNothing(LANDMARK_FRETS.map((fret) => ({ string, fret })).filter((p) => inRange(p, ex.fretRange)), accepted);
   },
 };
 
