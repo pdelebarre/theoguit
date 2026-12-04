@@ -18,6 +18,8 @@ export interface FretboardProps {
   selected?: FretPos[];
   onTap?: (p: FretPos) => void;
   showNoteNames?: boolean;
+  /** Hint landmarks: a pulsing 💡 ring, also named on the cell. Purely visual: tapping works as on any cell. */
+  glow?: FretPos[];
 }
 
 const CELL = 44;
@@ -31,6 +33,7 @@ export function Fretboard({
   selected = [],
   onTap,
   showNoteNames = false,
+  glow = [],
 }: FretboardProps) {
   const { t } = useTranslation();
   const fmt = useNoteFormatter();
@@ -99,6 +102,12 @@ export function Fretboard({
                 </text>
               )),
             )}
+          {glow.map((p) => (
+            <g key={`g${key(p)}`} className="fretboard__glow" data-mark="hint">
+              <circle className="fretboard__glowring" cx={cx(p.fret)} cy={cy(p.string)} r={18} />
+              <text className="fretboard__glowicon" x={cx(p.fret) + 13} y={cy(p.string) - 9} textAnchor="middle">💡</text>
+            </g>
+          ))}
           {marks.map((m, i) => (
             <MarkShape key={i} mark={m} x={cx(m.pos.fret)} y={cy(m.pos.string)} />
           ))}
@@ -128,7 +137,7 @@ export function Fretboard({
                   minHeight: CELL,
                 }}
                 tabIndex={isActive ? 0 : -1}
-                aria-label={t('fretboard.cell', { string: s, fret: f })}
+                aria-label={t(glow.some((q) => samePos(q, p)) ? 'fretboard.cellHint' : 'fretboard.cell', { string: s, fret: f })}
                 aria-pressed={selected.some((q) => samePos(q, p))}
                 onFocus={() => setActive(p)}
                 onKeyDown={(e) => move(e, p)}

@@ -1,4 +1,4 @@
-import { noteAt } from '../../theory';
+import { noteAt, type FretPos, type StringNum } from '../../theory';
 import type { Exercise, Media } from '../../content/types';
 import { useNoteFormatter } from '../../i18n';
 import type { FretMark } from '../fretboard/Fretboard';
@@ -30,3 +30,7 @@ export function useAnswerBoard(ex: Extract<Exercise, { type: 'fret-tap' | 'fret-
     : ex.fretRange;
   return { fixed, fretRange };
 }
+
+/** Positions that are drawn on a board with this fret range and strings. */
+export const onBoard = (ps: FretPos[], [min, max]: [number, number], strings?: StringNum[]): FretPos[] =>
+  ps.filter((p) => p.fret >= min && p.fret <= max && (!strings || strings.includes(p.string)));

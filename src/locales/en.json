@@ -420,6 +420,7 @@
   },
   "fretboard": {
     "cell": "String {{string}}, fret {{fret}}",
+    "cellHint": "String {{string}}, fret {{fret}}, hint landmark",
     "label": "Guitar fretboard",
     "chord": "Chord diagram",
     "tab": "Guitar tab",
@@ -928,6 +929,8 @@
     }
   },
   "demo": {
+    "showMe": "Show me",
+    "loading": "Warming up the fretboard…",
     "gap": {
       "half": "half",
       "whole": "whole",

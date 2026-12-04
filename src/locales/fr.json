@@ -420,6 +420,7 @@
   },
   "fretboard": {
     "cell": "Corde {{string}}, case {{fret}}",
+    "cellHint": "Corde {{string}}, case {{fret}}, repère de l'indice",
     "label": "Manche de guitare",
     "chord": "Diagramme d'accord",
     "tab": "Tablature de guitare",
@@ -928,6 +929,8 @@
     }
   },
   "demo": {
+    "showMe": "Montre-moi",
+    "loading": "On accorde la guitare…",
     "gap": {
       "half": "½ ton",
       "whole": "1 ton",
