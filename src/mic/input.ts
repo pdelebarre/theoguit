@@ -1,5 +1,6 @@
 import type { Frame } from './detector';
 import { buildFrame, inputLengthFor } from './frame';
+import { beginMicSession } from '../audio/session';
 
 export type MicError = 'denied' | 'unavailable' | 'unknown';
 
@@ -44,6 +45,8 @@ export async function openMic(opts: { ctx?: AudioContext } = {}): Promise<MicInp
     closeGiven();
     throw new MicOpenError('unavailable');
   }
+  // iPhone: the mic needs a play-and-record session; playback (silent switch ignored) returns after.
+  const endSession = beginMicSession();
   // iOS: create and resume the context synchronously, inside the user gesture, before any await.
   let ctx: AudioContext | undefined;
   let resumed: Promise<void>;
@@ -56,9 +59,14 @@ export async function openMic(opts: { ctx?: AudioContext } = {}): Promise<MicInp
     const made = ctx;
     if (made) void Promise.resolve(made.close()).catch(() => undefined);
     else closeGiven();
+    endSession();
     throw new MicOpenError('unknown');
   }
-  const closeCtx = () => void Promise.resolve(ctx.close()).catch(() => undefined);
+  // Every exit from here on (failure or stop) closes the context: the mic session ends with it.
+  const closeCtx = () => {
+    endSession();
+    void Promise.resolve(ctx.close()).catch(() => undefined);
+  };
   let stream: MediaStream;
   try {
     stream = await media.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });

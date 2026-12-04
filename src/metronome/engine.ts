@@ -1,4 +1,5 @@
 import { accentOf, beatsPerBar, clampBpm, DEFAULT_BPM, DEFAULT_METER, type Accent, type Meter } from './logic';
+import { preferPlayback } from '../audio/session';
 
 /** The slice of Tone.js the metronome uses (the real module is cast to it; tests pass a fake clock). */
 export interface ClickSynth {
@@ -127,6 +128,7 @@ export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): Metronome
   }
 
   async function boot(gen: number): Promise<boolean> {
+    preferPlayback(); // iPhone: the click must not be muted by the silent switch
     try {
       const t = (tone ??= await loadTone());
       if (t.getContext().state !== 'running') await t.start();

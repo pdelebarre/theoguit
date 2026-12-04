@@ -39,6 +39,21 @@ beforeEach(() => {
 });
 
 describe('tone engine', () => {
+  it('asks iOS to play through the silent switch: audio session "playback" on ensureStarted and play', async () => {
+    const session = { type: 'auto' };
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, value: session });
+    try {
+      const e = createToneEngine();
+      await e.ensureStarted();
+      expect(session.type).toBe('playback');
+      session.type = 'auto';
+      await e.play({ type: 'note', note: n('C', 0, 4) });
+      expect(session.type).toBe('playback');
+    } finally {
+      delete (navigator as Navigator & { audioSession?: unknown }).audioSession;
+    }
+  });
+
   it('ensureStarted resolves true and starts the context once', async () => {
     const e = createToneEngine();
     expect(await e.ensureStarted()).toBe(true);
