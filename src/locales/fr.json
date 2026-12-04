@@ -1041,6 +1041,24 @@
       "fifth": "Corde suivante, 2 cases plus haut : la quinte, {{note}}",
       "octave": "Point du haut : encore {{note}}, une octave plus haut !",
       "done": "{{root}} + {{fifth}} = {{chord}} !"
+    },
+    "player": {
+      "title": "Montre-moi",
+      "pause": "Pause",
+      "play": "Lecture",
+      "prev": "Étape précédente",
+      "next": "Étape suivante",
+      "replay": "Revoir",
+      "controls": "Commandes de Montre-moi",
+      "yourTurn": "À toi : touche-le !",
+      "nailed": "Bien joué !",
+      "almost": "Presque ! Cherche ce qui brille",
+      "answer": "Réponse",
+      "yourPick": "Ton choix",
+      "tones": "Notes de l'accord",
+      "beat": "Temps {{n}}",
+      "bar": "Une mesure, {{count}} temps",
+      "steps": "Toutes les étapes"
     }
   }
 }

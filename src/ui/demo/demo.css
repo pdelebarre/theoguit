@@ -1,0 +1,207 @@
+/* "Show me" demo player */
+.demo {
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.demo__title { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; color: var(--c-secondary); }
+.demo__title:focus { outline: none; }
+.demo__title:focus-visible { outline: 3px solid var(--c-secondary); outline-offset: 2px; }
+.demo__top { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+.demo__mascot { flex: none; }
+.demo__caption {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--c-bg);
+  font-weight: 700;
+  min-height: 2.6em;
+  position: relative;
+}
+.demo__stage { position: relative; margin: 12px 0; overflow: visible; }
+.demo__turn { min-height: 1.5em; margin: 4px 0 8px; font-weight: 800; text-align: center; }
+.demo__turn--right { color: var(--c-success); }
+.demo__turn--wrong { color: var(--c-error); }
+.demo__controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.demo__ctrl { min-width: 48px; min-height: 48px; padding: 0 12px; font-size: 1.2rem; }
+.demo__ctrl:disabled { opacity: 0.45; cursor: default; }
+.demo__count { min-width: 3em; text-align: center; color: var(--c-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.demo__steps { margin: 12px 0 0; padding-left: 1.4em; color: var(--c-muted); }
+
+/* Note chips */
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 2px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  transition: opacity 200ms, transform 200ms;
+}
+button.demo-chip { cursor: pointer; box-shadow: 0 3px 0 var(--c-border); }
+button.demo-chip:active { transform: translateY(2px); box-shadow: none; }
+.demo-chip--off { opacity: 0.35; transform: scale(0.85); }
+.demo-chip--lit {
+  opacity: 1;
+  background: var(--c-secondary);
+  border-color: var(--c-secondary-dark);
+  color: var(--c-on-secondary);
+  animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.demo-chip--answer {
+  background: var(--c-success);
+  border-color: var(--c-text);
+  color: #2b2140;
+  animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1), demo-glow 1.4s ease-in-out 420ms infinite;
+}
+.demo-chip--yours { background: var(--c-error); border-color: var(--c-text); border-style: dashed; color: #2b2140; opacity: 1; transform: none; }
+.demo-chip--pulse { animation: demo-pulse 600ms ease-in-out 3; }
+.demo-chip__mark { font-size: 0.95em; }
+
+/* Notes: line with gap labels */
+.demo-notes--line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.demo-gap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 40px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--c-muted);
+  opacity: 0;
+  transition: opacity 250ms;
+}
+.demo-gap--lit { opacity: 1; animation: demo-rise 350ms ease-out; }
+.demo-gap__arc { font-size: 1.3rem; line-height: 0.8; color: var(--c-primary); }
+.demo--still .demo-gap { opacity: 1; }
+
+/* Notes: circle (the musical alphabet) */
+.demo-notes--circle { position: relative; width: min(260px, 100%); aspect-ratio: 1; margin: 0 auto; }
+.demo-notes__ring { position: absolute; inset: 10%; border: 3px dashed var(--c-border); border-radius: 50%; }
+.demo-notes--circle .demo-chip { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; }
+
+/* Fretboard */
+.demo-board { display: flex; justify-content: center; }
+.demo-board .fretboard__mark { transform-box: fill-box; transform-origin: center; animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.demo-board--glow .fretboard__mark--correct { animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1), demo-svg-glow 1.4s ease-in-out 420ms infinite; }
+.demo-board--pulse .fretboard__mark--correct { animation: demo-pulse 600ms ease-in-out 3; }
+
+/* Chord */
+.demo-chord__pair { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.demo-chord__fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; }
+.demo-chord__right figcaption { color: var(--c-success); }
+.demo-chord__yours { opacity: 0.8; }
+.demo-chord__yours figcaption { color: var(--c-error); }
+.demo-chord__diagram { transform-origin: 50% 100%; }
+.demo-chord--strum .demo-chord__right .demo-chord__diagram { animation: demo-strum 500ms ease-out; }
+.demo-chord__tones { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* Rhythm */
+.demo-rhythm { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.demo-rhythm__bar { position: relative; width: min(320px, 100%); }
+.demo-rhythm__beats, .demo-rhythm__segs { display: flex; gap: 4px; }
+.demo-beat {
+  flex: 1 1 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--c-muted);
+  border-bottom: 2px solid var(--c-border);
+  padding-bottom: 2px;
+}
+.demo-beat--over { color: var(--c-error); border-bottom-style: dashed; }
+.demo-rhythm__segs { margin-top: 4px; min-height: 48px; }
+.demo-rhythm__seg {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--c-border);
+  border-radius: 10px;
+  font-size: 1.4rem;
+  color: var(--c-muted);
+}
+.demo-rhythm__seg--lit {
+  border-style: solid;
+  border-color: var(--c-secondary-dark);
+  background: var(--c-secondary);
+  color: var(--c-on-secondary);
+  animation: demo-fill 380ms ease-out;
+  transform-origin: left center;
+}
+.demo-rhythm__rest { flex-basis: 0; }
+
+/* Sparkle burst */
+.demo__sparkle { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.demo__spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 2px;
+  background: var(--c-gold);
+  opacity: 0;
+  animation: demo-burst 900ms ease-out forwards;
+}
+.demo__spark:nth-child(4n + 1) { background: var(--c-primary); border-radius: 50%; }
+.demo__spark:nth-child(4n + 2) { background: var(--c-secondary); }
+.demo__spark:nth-child(4n + 3) { background: var(--c-success); border-radius: 50%; }
+
+@keyframes demo-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes demo-glow {
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-success) 35%, transparent); }
+}
+@keyframes demo-svg-glow {
+  50% { filter: drop-shadow(0 0 6px var(--c-success)); }
+}
+@keyframes demo-pulse {
+  50% { transform: scale(1.25); }
+}
+@keyframes demo-rise {
+  from { transform: translateY(6px); opacity: 0; }
+}
+@keyframes demo-fill {
+  from { transform: scaleX(0.2); opacity: 0.4; }
+}
+@keyframes demo-strum {
+  20% { transform: rotate(-4deg); }
+  45% { transform: rotate(3deg); }
+  70% { transform: rotate(-1.5deg); }
+}
+@keyframes demo-burst {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; }
+  100% { transform: rotate(calc(var(--a) + 40deg)) translateY(calc(-70px - var(--k) * 10px)) scale(1); opacity: 0; }
+}
+
+/* Reduced motion: nothing moves (the player also stops auto-advancing and drops the sparkle). */
+.demo--still *,
+.demo--still *::before,
+.demo--still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.demo--still .demo-chip--off { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .demo *,
+  .demo *::before,
+  .demo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

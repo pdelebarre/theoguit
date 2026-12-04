@@ -1041,6 +1041,24 @@
       "fifth": "Next string, 2 frets up: the fifth, {{note}}",
       "octave": "Top dot: {{note}} again, an octave up!",
       "done": "{{root}} + {{fifth}} = {{chord}}!"
+    },
+    "player": {
+      "title": "Show me",
+      "pause": "Pause",
+      "play": "Play",
+      "prev": "Previous step",
+      "next": "Next step",
+      "replay": "Replay",
+      "controls": "Show me controls",
+      "yourTurn": "Your turn: tap it!",
+      "nailed": "Nailed it!",
+      "almost": "Almost! Look for the glow",
+      "answer": "Answer",
+      "yourPick": "Your pick",
+      "tones": "Chord tones",
+      "beat": "Beat {{n}}",
+      "bar": "One bar, {{count}} beats",
+      "steps": "All the steps"
     }
   }
 }
