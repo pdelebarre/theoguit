@@ -307,4 +307,67 @@ describe('Settings link', () => {
     expect(links[i + 1]).toBe('/metronome');
     expect(screen.getByRole('link', { name: 'Open the metronome' })).toBeInTheDocument();
   });
+
+  describe('races and chatter', () => {
+    it('Stop while the engine is still loading: never starts, back to Start', async () => {
+      const engine = createFakeEngine();
+      let resolve!: (e: FakeEngine) => void;
+      const loadEngine = vi.fn(() => new Promise<FakeEngine>((r) => (resolve = r)));
+      render(<MemoryRouter><MetronomeScreen loadEngine={loadEngine} /></MemoryRouter>);
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+      await act(async () => resolve(engine));
+      expect(engine.start).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    });
+
+    it('Start, Stop, Start: one engine, one beat listener', async () => {
+      const { engine, loadEngine } = renderScreen();
+      await startIt(engine);
+      fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+      await startIt(engine);
+      expect(loadEngine).toHaveBeenCalledTimes(1);
+      expect(engine.onBeat).toHaveBeenCalledTimes(1);
+      expect(engine.listenerCount()).toBe(1);
+    });
+
+    it('Space on a focused button does not toggle the metronome', async () => {
+      const { engine } = renderScreen();
+      const faster = screen.getByRole('button', { name: 'Faster' });
+      faster.focus();
+      fireEvent.keyDown(faster, { key: ' ' });
+      await act(async () => {});
+      expect(engine.start).not.toHaveBeenCalled();
+    });
+
+    it('a beat queued under the old meter does not light a dot after a meter change', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const { engine } = renderScreen();
+      await startIt(engine);
+      act(() => engine.beat(1, 'weak', 200));
+      fireEvent.click(screen.getByRole('button', { name: '3/4 time' }));
+      act(() => vi.advanceTimersByTime(300));
+      expect(activeDot()).toBeNull();
+    });
+
+    it('tap tempo only announces when the BPM changes', () => {
+      let now = 1000;
+      const spy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+      try {
+        renderScreen();
+        const live = screen.getByTestId('metro-live');
+        const tap = screen.getByRole('button', { name: 'Tap tempo' });
+        fireEvent.click(tap);
+        now += 500;
+        fireEvent.click(tap);
+        expect(live.textContent).toMatch(/120 BPM/);
+        live.textContent = '';
+        now += 500;
+        fireEvent.click(tap); // still 120 BPM: nothing new to say
+        expect(live.textContent).toBe('');
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
 });

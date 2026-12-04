@@ -173,12 +173,13 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
   const setMeter = (m: Meter) => {
     if (m === meter) return;
     setSettings((s) => ({ ...s, meter: m }));
-    setBeat(null);
+    clearVisuals(); // beats queued under the old meter must not light a dot of the new one
     setAnnounce(t('metronome.announce.meter', { meter: m }));
   };
   const onTap = () => {
     const b = tap.current.tap();
-    if (b !== null) setBpm(b, true);
+    // Announce only a new tempo: steady tapping would otherwise repeat it on every tap.
+    if (b !== null) setBpm(b, b !== bpm);
   };
 
   const count = beatsPerBar(meter);
