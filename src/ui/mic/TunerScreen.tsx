@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAudio } from '../../audio/engine';
 import { useNoteFormatter } from '../../i18n';
-import { STANDARD_TUNING, fromMidi } from '../../theory';
+import { STANDARD_TUNING, fromMidi, midi } from '../../theory';
 import type { StringNum } from '../../theory';
 import type { MicInput } from '../../mic/input';
 import { Button } from '../Button';
@@ -18,7 +18,9 @@ import {
   onPageHidden,
   startGestureContext,
 } from './micLoader';
+import { safePath, withReturn } from '../tools/links';
 import './mic.css';
+import '../tools/tools.css';
 
 const IN_TUNE_CENTS = 10;
 const HOLD_MS = 600; // keep the last reading briefly between plucks
@@ -26,10 +28,29 @@ const STRINGS: StringNum[] = [6, 5, 4, 3, 2, 1];
 
 interface Reading { midi: number; cents: number; time: number }
 
+/** Furthest a reading may be from a string's note and still count as tuning that string (semitones). */
+const STRING_RANGE = 3;
+
+/** The standard-tuning string closest to the heard note, if one is near: low E and high E stay apart. */
+export function stringFor(m: number): StringNum | null {
+  let best: StringNum | null = null;
+  let gap = Infinity;
+  for (const s of STRINGS) {
+    const d = Math.abs(midi(STANDARD_TUNING[s]) - m);
+    if (d <= STRING_RANGE && d < gap) {
+      best = s;
+      gap = d;
+    }
+  }
+  return best;
+}
+
 export function TunerScreen({ micFactory, createAudioContext = gestureContext }: { micFactory?: MicFactory; createAudioContext?: AudioContextFactory } = {}) {
   const { t } = useTranslation();
   const fmt = useNoteFormatter();
   const audio = useAudio();
+  const [params] = useSearchParams();
+  const ret = safePath(params.get('return'));
   const [phase, setPhase] = useState<'idle' | 'opening' | 'on' | 'error'>('idle');
   const [error, setError] = useState('');
   const [reading, setReading] = useState<Reading | null>(null);
@@ -110,6 +131,7 @@ export function TunerScreen({ micFactory, createAudioContext = gestureContext }:
     setSoundFailed(!ok);
   };
 
+  const tuning = reading ? stringFor(reading.midi) : null;
   const cents = reading ? Math.max(-50, Math.min(50, Math.round(reading.cents))) : 0;
   const inTune = reading !== null && Math.abs(reading.cents) <= IN_TUNE_CENTS;
   const status = !reading ? t('mic.tuner.listening') : inTune ? `${t('mic.tuner.inTune')} ✓` : reading.cents < 0 ? t('mic.tuner.low') : t('mic.tuner.high');
@@ -162,7 +184,7 @@ export function TunerScreen({ micFactory, createAudioContext = gestureContext }:
           {STRINGS.map((s) => {
             const name = fmt(STANDARD_TUNING[s], { octave: false });
             return (
-              <button key={s} type="button" className="tuner__string" aria-label={t('mic.tuner.refString', { n: s, note: name })} onClick={() => void playRef(s)}>
+              <button key={s} type="button" className="tuner__string" data-active={tuning === s || undefined} aria-label={t('mic.tuner.refString', { n: s, note: name })} onClick={() => void playRef(s)}>
                 {name}
               </button>
             );
@@ -171,7 +193,10 @@ export function TunerScreen({ micFactory, createAudioContext = gestureContext }:
         {soundFailed && <p className="mic__error" role="status">{t('mic.tuner.refFailed')}</p>}
       </div>
 
-      <nav className="settings__links"><Link to="/settings">{t('screens.settings')}</Link></nav>
+      <nav className="toolnav">
+        <Link to={ret ?? '/'}><span aria-hidden="true">←{'\u00a0'}</span>{t('tools.back')}</Link>
+        <Link to={withReturn('/metronome', ret)}>{t('tools.toMetronome')}</Link>
+      </nav>
     </section>
   );
 }

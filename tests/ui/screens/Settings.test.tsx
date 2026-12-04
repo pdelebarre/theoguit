@@ -146,4 +146,12 @@ describe('AppShell sound + link', () => {
     act(() => appStore.getState().setSettings({ soundOn: false }));
     expect(calls.at(-1)).toBe(true);
   });
+
+  it('no tuner or metronome links: they live under Tools now; mic setup stays', () => {
+    renderAt('/settings');
+    expect(screen.queryByRole('link', { name: /tuner/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /metronome/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Set up the microphone again' })).toBeInTheDocument();
+  });
 });
+

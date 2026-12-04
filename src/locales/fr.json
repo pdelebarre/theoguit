@@ -132,8 +132,6 @@
     "resetConfirmBody": "Cela efface ton XP, ta série, tes leçons et tes succès. C'est irréversible.",
     "resetConfirm": "Oui, tout réinitialiser",
     "resetCancel": "Garder ma progression",
-    "tuner": "Ouvrir l'accordeur",
-    "metronome": "Ouvrir le métronome",
     "micSetup": "Régler à nouveau le micro"
   },
   "achievement": {
@@ -399,9 +397,9 @@
   },
   "chord": {
     "suffix": {
+      "5": "5",
       "maj": "",
-      "min": "m",
-      "5": "5"
+      "min": "m"
     }
   },
   "mascot": {
@@ -1091,5 +1089,27 @@
       "tempo": "{{bpm}} BPM, {{name}}",
       "meter": "Mesure {{meter}}"
     }
+  },
+  "tools": {
+    "open": "Outils",
+    "title": "Outils",
+    "tuner": "Accordeur",
+    "tunerSub": "Pince une corde et vérifie-la",
+    "metronome": "Métronome",
+    "metronomeSub": "Garde un tempo régulier",
+    "close": "Fermer",
+    "back": "Retour",
+    "warmUp": "Échauffement",
+    "tune": "Accorder",
+    "practiseMetronome": "Travaille avec le métronome",
+    "toTuner": "Accorder d'abord ?",
+    "toMetronome": "Ouvrir le métronome",
+    "outOfTune": "Les notes sonnent faux ? Ta guitare est peut-être désaccordée.",
+    "openTuner": "Ouvrir l'accordeur",
+    "leaveTitle": "Accorder ta guitare ?",
+    "leaveBody": "Cette leçon recommence à ton retour.",
+    "leaveCancel": "Rester ici",
+    "leaveConfirm": "Aller à l'accordeur",
+    "nudge": "Guitare accordée ? Vérifie en 10 secondes"
   }
 }

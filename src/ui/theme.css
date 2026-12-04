@@ -161,6 +161,13 @@ body {
   text-decoration: none;
   border-radius: var(--radius);
 }
+button.topbar__link {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
 .shell__main {
   padding: 16px;
   max-width: 720px;

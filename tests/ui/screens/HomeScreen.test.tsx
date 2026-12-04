@@ -107,4 +107,33 @@ describe('HomeScreen', () => {
     renderHome();
     expect(screen.getByRole('progressbar', { name: /20 \/ 50 XP/ })).toBeInTheDocument();
   });
+
+  describe('warm up and the metronome', () => {
+    const done = (ids: string[]) =>
+      Object.fromEntries(ids.map((id) => [id, { level: 1 as const, lastPracticed: today, intervalDays: 1, lowReviews: 0 }]));
+    const warmUp = () => screen.queryByRole('navigation', { name: 'Warm up' });
+
+    it('Guitar tab: a Warm up row with Tune and Metronome', () => {
+      renderHome();
+      expect(warmUp()).toBeNull(); // Theory tab, rhythm not next
+      fireEvent.click(screen.getByRole('tab', { name: 'Guitar' }));
+      const row = warmUp()!;
+      expect(within(row).getByRole('link', { name: /Tune/ })).toHaveAttribute('href', '/tuner');
+      expect(within(row).getByRole('link', { name: /Metronome/ })).toHaveAttribute('href', '/metronome');
+    });
+
+    it('Theory tab: the row shows while the next lesson is in the rhythm unit', () => {
+      setProgress({ skills: done(['T1-1', 'T1-2', 'T1-3', 'T2-1', 'T2-2', 'T2-3']) });
+      renderHome();
+      expect(warmUp()).not.toBeNull();
+    });
+
+    it('the rhythm unit links to the metronome', () => {
+      renderHome();
+      const unit = document.getElementById('unit-T3')!;
+      expect(within(unit).getByRole('link', { name: /Practise with the metronome/ })).toHaveAttribute('href', '/metronome');
+      expect(within(document.getElementById('unit-T1')!).queryByRole('link', { name: /metronome/ })).toBeNull();
+    });
+  });
 });
+

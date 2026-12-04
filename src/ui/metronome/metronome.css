@@ -40,6 +40,8 @@
 
 .metro__go { width: 100%; }
 .metro__hint { margin: 0; color: var(--c-muted); font-weight: 700; font-size: 0.9rem; text-align: center; }
+/* The Space-key tip means nothing on a touch-only phone. */
+@media (hover: none) and (pointer: coarse) { .metro__hint { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .metro__plec[data-bob] { animation: none; }

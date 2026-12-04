@@ -132,8 +132,6 @@
     "resetConfirmBody": "This erases your XP, streak, lessons and achievements. It cannot be undone.",
     "resetConfirm": "Yes, reset everything",
     "resetCancel": "Keep my progress",
-    "tuner": "Open the tuner",
-    "metronome": "Open the metronome",
     "micSetup": "Set up the microphone again"
   },
   "achievement": {
@@ -399,9 +397,9 @@
   },
   "chord": {
     "suffix": {
+      "5": "5",
       "maj": "",
-      "min": "m",
-      "5": "5"
+      "min": "m"
     }
   },
   "mascot": {
@@ -1091,5 +1089,27 @@
       "tempo": "{{bpm}} BPM, {{name}}",
       "meter": "{{meter}} time"
     }
+  },
+  "tools": {
+    "open": "Tools",
+    "title": "Tools",
+    "tuner": "Tuner",
+    "tunerSub": "Pluck a string and check it",
+    "metronome": "Metronome",
+    "metronomeSub": "Keep a steady beat",
+    "close": "Close",
+    "back": "Back",
+    "warmUp": "Warm up",
+    "tune": "Tune",
+    "practiseMetronome": "Practise with the metronome",
+    "toTuner": "Tune first?",
+    "toMetronome": "Open the metronome",
+    "outOfTune": "Notes sound off? Your guitar may be out of tune.",
+    "openTuner": "Open the tuner",
+    "leaveTitle": "Tune your guitar?",
+    "leaveBody": "This lesson starts over when you come back.",
+    "leaveCancel": "Stay here",
+    "leaveConfirm": "Go to the tuner",
+    "nudge": "Tuned up? Check in 10 seconds"
   }
 }

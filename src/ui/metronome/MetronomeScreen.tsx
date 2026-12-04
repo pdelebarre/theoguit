@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAudio } from '../../audio/engine';
 import type { MetronomeEngine } from '../../metronome/engine';
 import {
@@ -20,7 +20,9 @@ import {
 import { Button } from '../Button';
 import { Mascot } from '../Mascot';
 import { onPageHidden } from '../mic/micLoader';
+import { safePath, withReturn } from '../tools/links';
 import './metronome.css';
+import '../tools/tools.css';
 
 /** Test seam: how the click engine is made. The real one (and Tone) loads only on the first Start. */
 export type EngineLoader = () => Promise<MetronomeEngine>;
@@ -34,6 +36,8 @@ type Phase = 'idle' | 'starting' | 'on' | 'error';
 export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: EngineLoader } = {}) {
   const { t } = useTranslation();
   const audio = useAudio();
+  const [params] = useSearchParams();
+  const ret = safePath(params.get('return'));
   const [{ bpm, meter }, setSettings] = useState(() => loadSettings());
   const [phase, setPhase] = useState<Phase>('idle');
   const [beat, setBeat] = useState<number | null>(null);
@@ -134,6 +138,8 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
       if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest(SPACE_OWNERS)) return;
+      if (document.querySelector('[aria-modal="true"]')) return; // a dialog (the Tools sheet) is on top
+
       e.preventDefault(); // no page scroll
       toggleRef.current();
     };
@@ -256,9 +262,9 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="metro-live">{announce}</p>
 
-      <nav className="settings__links">
-        <Link to="/tuner">{t('settings.tuner')}</Link>
-        <Link to="/settings">{t('screens.settings')}</Link>
+      <nav className="toolnav">
+        <Link to={ret ?? '/'}><span aria-hidden="true">←{'\u00a0'}</span>{t('tools.back')}</Link>
+        <Link to={withReturn('/tuner', ret)}>{t('tools.toTuner')}</Link>
       </nav>
     </section>
   );

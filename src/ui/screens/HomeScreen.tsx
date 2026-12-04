@@ -9,10 +9,14 @@ import { lessonStatus, softPrereqMissing } from '../../game/unlock';
 import { useAppStore } from '../../store/appStore';
 import { Button } from '../Button';
 import { Mascot } from '../Mascot';
+import { NoteIcon } from '../tools/NoteIcon';
+import '../tools/tools.css';
 
 type Track = Unit['track'];
 const TAB_KEY = 'theoguit.homeTab';
 const TRACKS: Track[] = ['theory', 'guitar'];
+/** The rhythm unit: where the metronome helps. */
+const RHYTHM_UNIT = 'T3';
 
 function readTab(): Track {
   try {
@@ -98,6 +102,9 @@ export function HomeScreen() {
   const units = UNITS.filter((u) => u.track === tab);
   const nextId = units.flatMap((u) => u.lessons).find((l) => lessonStatus(progress, UNITS, l.id) === 'available')?.id;
 
+  const nextUnit = nextId ? units.find((u) => u.lessons.some((l) => l.id === nextId))?.id : undefined;
+  const warmUp = tab === 'guitar' || nextUnit === RHYTHM_UNIT;
+
   const chooseTab = (next: Track) => {
     setTab(next);
     saveTab(next);
@@ -158,6 +165,14 @@ export function HomeScreen() {
         ))}
       </div>
 
+      {warmUp && (
+        <nav className="warmup" aria-label={t('tools.warmUp')}>
+          <span className="warmup__label" aria-hidden="true">{t('tools.warmUp')}</span>
+          <Link className="chip" to="/tuner"><span aria-hidden="true">🎸</span>{t('tools.tune')}</Link>
+          <Link className="chip" to="/metronome"><NoteIcon />{t('tools.metronome')}</Link>
+        </nav>
+      )}
+
       <div id="home-path" role="tabpanel" aria-labelledby={`tab-${tab}`} className="path">
         {units.map((unit) => {
           const missing = softPrereqMissing(progress, unit, UNITS);
@@ -168,6 +183,11 @@ export function HomeScreen() {
                 <Link className="unit__testout" to={`/testout/${unit.id}`}>
                   {t('home.testOut')}<span className="sr-only"> — {t(unit.titleKey)}</span>
                 </Link>
+                {unit.id === RHYTHM_UNIT && (
+                  <Link className="unit__testout" to="/metronome">
+                    <NoteIcon size={14} /> {t('tools.practiseMetronome')}
+                  </Link>
+                )}
                 {missing.map((id) => {
                   const pre = UNITS.find((u) => u.id === id);
                   if (!pre) return null;
