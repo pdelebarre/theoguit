@@ -983,6 +983,64 @@
     "notFullBar_one": "{{total}} beat, not 4: not a full bar!",
     "notFullBar_other": "{{total}} beats, not 4: not a full bar!",
     "barSum_one": "{{total}} beat in all!",
-    "barSum_other": "{{total}} beats in all!"
+    "barSum_other": "{{total}} beats in all!",
+    "string": {
+      "count": "String {{n}}: {{note}}",
+      "marked": "String {{n}}: that's the marked one!",
+      "found": "{{note}}? Open string {{n}}!"
+    },
+    "fretCount": {
+      "step": "Fret {{n}}…",
+      "found": "Fret {{n}}: there's the dot!"
+    },
+    "fret": {
+      "open": "Open string {{string}}: {{note}}",
+      "at": "Fret {{fret}}: {{note}}",
+      "twelve": "Fret 12: {{note}}, the open note again",
+      "found": "Fret {{fret}}: there's {{note}}!",
+      "openFound": "Open string {{string}}: it's {{note}}!",
+      "twelveFound": "Fret 12: {{note}} again, an octave up!"
+    },
+    "tab": {
+      "line": "Line {{n}} from the top: string {{n}}",
+      "found": "String {{string}}, fret {{fret}}: got it!",
+      "foundOpen": "String {{string}}, 0 = open: got it!"
+    },
+    "diagram": {
+      "fret": "String {{string}}: fret {{fret}}",
+      "open": "String {{string}}: open",
+      "foundFret": "String {{string}}: a dot on fret {{fret}}!",
+      "foundOpen": "String {{string}}: an o, it rings open!",
+      "foundMuted": "String {{string}}: an x, keep it quiet!"
+    },
+    "chord": {
+      "name": "{{chord}}",
+      "root": "Root: {{note}}",
+      "thirdMajor": "Major third: {{note}}, bright!",
+      "thirdMinor": "Minor third: {{note}}, darker!",
+      "fifth": "Fifth: {{note}}",
+      "done": "All together: {{chord}}!"
+    },
+    "anywhere": {
+      "all": "Every {{note}} in frets 0 to 5!"
+    },
+    "shape": {
+      "root": "Root: {{note}}",
+      "string": "Next string, same fret: +{{jump}} → {{total}}",
+      "fretUp_one": "One fret up: {{count}} half step",
+      "fretUp_other": "One fret up: {{count}} half steps",
+      "fretDown_one": "One fret down: {{count}} half step",
+      "fretDown_other": "One fret down: {{count}} half steps"
+    },
+    "missing": {
+      "found": "Degree {{n}} has no dot: {{note}} goes here!"
+    },
+    "power": {
+      "root": "Root: {{note}}",
+      "lowest": "Lowest dot: the root, {{note}}",
+      "fifth": "Next string, 2 frets up: the fifth, {{note}}",
+      "octave": "Top dot: {{note}} again, an octave up!",
+      "done": "{{root}} + {{fifth}} = {{chord}}!"
+    }
   }
 }

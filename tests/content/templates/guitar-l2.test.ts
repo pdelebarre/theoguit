@@ -7,7 +7,9 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import type { FretPos, Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { EN, checkFrench, checkHelpContract, checkTapHints, initHelpI18n, render } from './helpTestUtil';
+import { hintMarksFor } from '../../../src/content/help';
+import type { Demo } from '../../../src/content/types';
+import { EN, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -645,6 +647,104 @@ describe('explanation correctness (independent tables)', () => {
       if (ex.type !== 'fret-build') throw new Error('fret-build expected');
       const where = (why(ex).params?.where as string).split(', ');
       expect(where.sort()).toEqual((ex.target.exactPositions as FretPos[]).map(posKey).sort());
+    }
+  });
+});
+
+describe('show me demos', () => {
+  beforeAll(initHelpI18n);
+  const board = (d: Demo) => {
+    if (d.scene.kind !== 'fretboard') throw new Error('fretboard scene expected');
+    return d.scene;
+  };
+  const marksOf = (ex: Exercise) => (ex.prompt.media as { marks: { pos: FretPos; label?: string }[] }).marks;
+
+  it('contract: valid steps, answer last, real pitches, tap targets accepted, hint marks never an answer (200 seeds)', () => {
+    checkDemoContract(IDS);
+    checkGuitarDemoContract(IDS);
+  });
+
+  it('interval shapes: start on the root, cross strings then frets, and the last step sounds the interval above it', () => {
+    for (const id of ['interval-shape', 'interval-shape-thirds']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const root = marksOf(ex)[0]!.pos;
+        const iv = (ex.prompt.text.params?.interval as { interval: string }).interval;
+        const d = demoOf(ex);
+        expect(posKey(board(d).points[0]!.pos)).toBe(posKey(root));
+        const m = stepMidis(d);
+        expect(m[0]).toBe(midiAt(root));
+        expect((m.at(-1) as number) - midiAt(root), `${id}#${s}`).toBe(SEMIS[iv]);
+        const marks = hintMarksFor(ex);
+        expect(marks.map(posKey)).toContain(posKey(root));
+        for (const mk of marks) expect(mk.fret).toBe(root.fret);
+      }
+    }
+  });
+
+  it('note-anywhere: walks to one spot from a landmark, then lights every accepted spot; hint marks are open strings', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('note-anywhere', s);
+      if (ex.type !== 'fret-build') throw new Error('fret-build');
+      const d = demoOf(ex);
+      const sc = board(d);
+      expect(keys(d.answerFocus.map((i) => sc.points[i]!.pos))).toEqual(keys(ex.target.exactPositions ?? []));
+      expect(keys(d.tapTarget as FretPos[])).toEqual(keys(ex.target.exactPositions ?? []));
+      for (const m of hintMarksFor(ex)) expect(m.fret).toBe(0);
+    }
+  });
+
+  it('scale-position: lights every scale spot of the window by degree; the degrees you missed come last', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('scale-position', s);
+      if (ex.type !== 'fret-build') throw new Error('fret-build');
+      const all = ex.target.pitchClasses.flatMap((pc) => {
+        const out: FretPos[] = [];
+        for (const st of [1, 2, 3, 4, 5, 6] as FretPos['string'][]) for (let f = ex.fretRange[0]; f <= ex.fretRange[1]; f++) if (pcAt({ string: st, fret: f }) === pc) out.push({ string: st, fret: f });
+        return out;
+      });
+      const d = demoOf(ex);
+      const sc = board(d);
+      expect(keys(sc.points.map((p) => p.pos))).toEqual(keys(all));
+      expect(d.answerFocus).toHaveLength(all.length);
+      // Missing the tonic: its spots are the last ones lit before the summary.
+      const tonicPc = notePc((ex.prompt.text.params?.tonic as { note: Note }).note);
+      const partial = all.filter((p) => pcAt(p) !== tonicPc);
+      const dm = demoOf(ex, { type: 'fret-build', positions: partial });
+      const order = dm.steps.flatMap((st) => (st.focus.length === 1 ? st.focus : []));
+      const tonicAt = order.map((i, k) => (pcAt(board(dm).points[i]!.pos) === tonicPc ? k : -1)).filter((k) => k >= 0);
+      expect(tonicAt.length, `#${s}`).toBeGreaterThan(0);
+      expect(tonicAt, `#${s}`).toEqual(tonicAt.map((_, k) => order.length - tonicAt.length + k));
+      expect(hintMarksFor(ex)).toEqual([]);
+    }
+  });
+
+  it('scale-position-missing: one step per degree, the missing degree last; hint marks are the shown roots', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('scale-position-missing', s);
+      if (ex.type !== 'fret-tap') throw new Error('fret-tap');
+      const d = demoOf(ex);
+      expect(d.steps).toHaveLength(7);
+      const sc = board(d);
+      expect(keys(d.answerFocus.map((i) => sc.points[i]!.pos))).toEqual(keys(ex.accept));
+      expect(keys(d.steps.at(-1)!.focus.map((i) => sc.points[i]!.pos))).toEqual(keys(ex.accept));
+      const roots = marksOf(ex).filter((m) => m.label === 'root').map((m) => m.pos);
+      expect(keys(hintMarksFor(ex))).toEqual(keys(roots));
+    }
+  });
+
+  it('power chords: root then the fifth two frets up on the next string, seven half steps apart', () => {
+    for (const id of ['power-build', 'power-name', 'root-find']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const sc = board(demoOf(ex));
+        const [r, f] = sc.points as unknown as [{ pos: FretPos }, { pos: FretPos }];
+        expect(f.pos.string).toBe(r.pos.string - 1);
+        expect(f.pos.fret).toBe(r.pos.fret + 2);
+        expect(midiAt(f.pos) - midiAt(r.pos)).toBe(7);
+        if (id !== 'power-build') expect(posKey(r.pos)).toBe(posKey(marksOf(ex)[0]!.pos));
+        if (id === 'root-find') expect(hintMarksFor(ex)).toEqual([]);
+      }
     }
   });
 });

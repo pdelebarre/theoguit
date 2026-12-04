@@ -5,7 +5,9 @@ import type { Exercise, Option, Param, Text } from '../../../src/content/types';
 import { OPEN_CHORDS, type FretPos, type Note } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { checkFrench, checkHelpContract, checkTapHints, initHelpI18n } from './helpTestUtil';
+import { hintMarksFor } from '../../../src/content/help';
+import type { Demo } from '../../../src/content/types';
+import { checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -496,6 +498,119 @@ describe('explanation correctness (independent tables)', () => {
       const n = ex.type === 'choice' ? (ex.prompt.media as { marks: { pos: FretPos }[] }).marks[0]!.pos.string : (ex.type === 'fret-tap' ? ex.accept[0]!.string : 0);
       expect(t.params?.n, `#${s}`).toBe(n);
       expect(notePc((t.params?.note as { note: Note }).note)).toBe(OPEN_PC[n] as number);
+    }
+  });
+});
+
+describe('show me demos', () => {
+  beforeAll(initHelpI18n);
+  const board = (d: Demo) => {
+    if (d.scene.kind !== 'fretboard') throw new Error('fretboard scene expected');
+    return d.scene;
+  };
+  const lastPoint = (d: Demo) => board(d).points[d.steps.at(-1)?.focus.at(-1) as number] as { pos: FretPos; note: Note };
+  const key = (p: FretPos) => `${p.string}:${p.fret}`;
+
+  it('contract: valid steps, answer last, real pitches, tap targets accepted, hint marks never an answer (200 seeds)', () => {
+    checkDemoContract(IDS);
+    checkGuitarDemoContract(IDS);
+  });
+
+  it('string-name: counts strings from 1 up to the marked one, or walks the tuning from string 6 to the asked open string', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('string-name', s);
+      const d = demoOf(ex);
+      const pts = board(d).points.map((p) => p.pos);
+      if (ex.type === 'choice') {
+        const n = (correctText(ex).params?.n as number);
+        expect(pts.map(key)).toEqual(Array.from({ length: n }, (_, i) => `${i + 1}:0`));
+        expect(d.tapTarget).toEqual([{ string: n, fret: 0 }]);
+      } else {
+        const t = tap(ex).accept[0] as FretPos;
+        expect(pts.map(key)).toEqual(Array.from({ length: 7 - t.string }, (_, i) => `${6 - i}:0`));
+        expect(hintMarksFor(ex).map(key)).toEqual(['6:0', '1:0']);
+      }
+    }
+  });
+
+  it('fret-count: counts every fret from the nut up to the marked dot', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('fret-count', s);
+      const mark = (ex.prompt.media as { marks: { pos: FretPos }[] }).marks[0]!.pos;
+      const d = demoOf(ex);
+      expect(board(d).points.map((p) => key(p.pos))).toEqual(Array.from({ length: mark.fret }, (_, i) => `${mark.string}:${i + 1}`));
+      expect(key(lastPoint(d).pos)).toBe(key(mark));
+    }
+  });
+
+  it('note paths: the points walk fret by fret from the landmark of the explanation to the answer', () => {
+    for (const id of ['note-on-string', 'name-marked-note', 'tab-read']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        if (id === 'tab-read' && ex.prompt.text.key !== 'ex.tab-read.note') continue;
+        const why = (getTemplate(id).explain?.(ex) as Text[])[0] as Text;
+        const pts = board(demoOf(ex)).points;
+        const path = (why.params?.path as { notes: Note[] } | undefined)?.notes;
+        if (path) expect(pts.map((p) => notePc(p.note)), `${id}#${s}`).toEqual(path.map(notePc));
+        const frets = pts.map((p) => p.pos.fret);
+        for (let i = 1; i < frets.length; i++) expect([1, 5, 12].includes(Math.abs((frets[i] as number) - (frets[i - 1] as number))), `${id}#${s} ${frets}`).toBe(true);
+        expect(new Set(pts.map((p) => p.pos.string)).size).toBe(1);
+        expect(pts[0]?.pos.fret === 0 || pts[0]?.pos.fret === 5 || pts[0]?.pos.fret === 12, `${id}#${s} landmark start`).toBe(true);
+      }
+    }
+  });
+
+  it('note-on-string: hint marks are landmarks (open, 5, 12) of the asked string, never the answer', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = tap(run('note-on-string', s));
+      const marks = hintMarksFor(ex);
+      expect(marks.length).toBeGreaterThan(0);
+      for (const m of marks) {
+        expect(m.string).toBe(ex.strings?.[0]);
+        expect([0, 5, 12]).toContain(m.fret);
+      }
+    }
+  });
+
+  it('tab-read where: counts the lines down to the string, then lands on the fret', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('tab-read', s);
+      if (ex.prompt.text.key !== 'ex.tab-read.where') continue;
+      const pos = (ex.prompt.media as { positions: FretPos[] }).positions[0]!;
+      expect(key(lastPoint(demoOf(ex)).pos)).toBe(key(pos));
+    }
+  });
+
+  it('diagram-read: strums the voicing string by string and ends on the asked string (all of it when muted)', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = choice(run('diagram-read', s));
+      const string = ex.prompt.text.params?.string as number;
+      const v = (ex.prompt.media as { voicing: { frets: (number | null)[] } }).voicing;
+      const d = demoOf(ex);
+      const pts = board(d).points;
+      expect(pts.map((p) => key(p.pos)).sort()).toEqual(v.frets.flatMap((f, i) => (f === null ? [] : [`${6 - i}:${f}`])).sort());
+      const fret = v.frets[6 - string];
+      if (fret === null || fret === undefined) expect(d.answerFocus).toHaveLength(pts.length);
+      else expect(key(lastPoint(d).pos)).toBe(`${string}:${fret}`);
+    }
+  });
+
+  it('chord scenes: the shown voicing, its tones from the root, and your chord when you picked another', () => {
+    for (const id of ['open-chord-name', 'open-chord-ear']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = choice(run(id, s));
+        const name = ex.itemId.split(':')[1] as keyof typeof OPEN_CHORDS;
+        const d = demoOf(ex);
+        if (d.scene.kind !== 'chord') throw new Error('chord scene expected');
+        expect(d.scene.correct.voicing).toEqual(OPEN_CHORDS[name]);
+        expect(d.scene.correct.tones.map(notePc)).toEqual(CHORD_PCS[name]);
+        ex.options.forEach((o, k) => {
+          if (k === ex.correct || !('text' in o) || !o.text.params?.chord) return;
+          const dw = demoOf(ex, { type: 'choice', index: k });
+          if (dw.scene.kind !== 'chord') throw new Error('chord scene expected');
+          expect(dw.scene.yours?.voicing).toEqual(OPEN_CHORDS[chordName(chordOf(o.text)) as keyof typeof OPEN_CHORDS]);
+        });
+      }
     }
   });
 });

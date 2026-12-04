@@ -3,7 +3,8 @@ import { expect } from 'vitest';
 import { initI18n, renderText, type NoteContextValue } from '../../../src/i18n';
 import { createRng } from '../../../src/content/rng';
 import { getTemplate } from '../../../src/content/templates';
-import { demoFor } from '../../../src/content/help';
+import { demoFor, hintMarksFor } from '../../../src/content/help';
+import { checkAnswer } from '../../../src/content/check';
 import type { Demo, DemoScene, Exercise, Option, Param, Text } from '../../../src/content/types';
 import { midi, noteAt, pitchClass, positionsOf, fromMidi, type FretPos, type Note } from '../../../src/theory';
 import enJson from '../../../src/locales/en.json';
@@ -241,7 +242,8 @@ export function checkDemoContract(ids: string[]): void {
       for (const i of d.answerFocus) expect(lit.has(i), `${tag} answer ${i} never lit`).toBe(true);
       const last = d.steps[d.steps.length - 1] as Demo['steps'][number];
       expect(last.focus.some((i) => d.answerFocus.includes(i)), `${tag} last step misses the answer`).toBe(true);
-      if (Array.isArray(d.tapTarget)) for (const i of d.tapTarget as number[]) expect(d.answerFocus, `${tag} tap`).toContain(i);
+      // Chip targets are answer chips (fret-position targets are checked by checkGuitarDemoContract).
+      for (const i of d.tapTarget ?? []) if (typeof i === 'number') expect(d.answerFocus, `${tag} tap`).toContain(i);
 
       if (d.scene.kind === 'notes') {
         const notes = d.scene.notes;
@@ -284,6 +286,143 @@ export function checkDemoContract(ids: string[]): void {
           if (ctx === FR) expect(out, `${tag} fr letter: ${out}`).not.toMatch(letter);
         }
       }
+    }
+  }
+}
+
+// ---- Show me: guitar scenes and hint marks ---------------------------------------------------
+
+const posKeyOf = (p: FretPos): string => `${p.string}:${p.fret}`;
+const inRange = (p: FretPos, range: [number, number], strings?: number[]): boolean =>
+  p.fret >= range[0] && p.fret <= range[1] && (!strings || strings.includes(p.string));
+
+/** The exercise the learner actually answers on screen (a play exercise's fallback). */
+const onScreen = (ex: Exercise): Exercise => (ex.type === 'play' ? ex.fallback : ex);
+
+/** Chord of an option text (`chord` param), or null. */
+function optionChord(o: Option | undefined): { root: Note; q: string } | null {
+  const p = o && 'text' in o ? o.text.params?.chord : undefined;
+  return p && typeof p === 'object' && 'chord' in p ? p.chord : null;
+}
+
+/** A position in the exercise's range (and strings) that is not accepted, for a wrong tap. */
+function wrongTap(ex: Exercise): FretPos | null {
+  if (ex.type !== 'fret-tap') return null;
+  const ok = new Set(ex.accept.map(posKeyOf));
+  for (const string of (ex.strings ?? [6, 5, 4, 3, 2, 1]) as FretPos['string'][]) {
+    for (let fret = ex.fretRange[0]; fret <= ex.fretRange[1]; fret++) if (!ok.has(`${string}:${fret}`)) return { string, fret };
+  }
+  return null;
+}
+
+/**
+ * Guitar Show me contract over 200 seeds (on top of `checkDemoContract`): fretboard points sit inside the scene's
+ * fret range and strings, sound the note they show at the real guitar pitch, the answer items are accepted positions
+ * (tap/build) or the correct option (choice), the Your-turn target is accepted by `checkAnswer`, the learner's wrong
+ * pick is marked, and hint marks are never an accepted position.
+ */
+export function checkGuitarDemoContract(ids: string[]): void {
+  const check = checkAnswer;
+  const hintMarks = hintMarksFor;
+  for (const id of ids) {
+    for (let seed = 0; seed < SEEDS; seed++) {
+      const ex = gen(id, seed);
+      const scr = onScreen(ex);
+      const tag = `${id}#${seed}`;
+      const d = demoOf(ex);
+      const sc = d.scene;
+      const last = d.steps[d.steps.length - 1] as Demo['steps'][number];
+
+      if (sc.kind === 'fretboard') {
+        expect(sc.fretRange[0] <= sc.fretRange[1] && sc.fretRange[0] >= 0 && sc.fretRange[1] <= 12, `${tag} range`).toBe(true);
+        for (const p of sc.points) {
+          expect(inRange(p.pos, sc.fretRange, sc.strings), `${tag} point ${posKeyOf(p.pos)} out of ${sc.fretRange}`).toBe(true);
+          expect(pitchClass(noteAt(p.pos)), `${tag} point note ${posKeyOf(p.pos)}`).toBe(pitchClass(p.note));
+          expect(p.note.octave, `${tag} point octave-free`).toBeUndefined();
+        }
+        for (const s of d.steps) {
+          if (s.sound?.type !== 'note') continue;
+          const pt = sc.points[s.focus[s.focus.length - 1] as number] as { pos: FretPos; note: Note };
+          expect(midi(s.sound.note), `${tag} sound pitch`).toBe(midi(noteAt(pt.pos)));
+          expect(sameSpelling(s.sound.note, pt.note), `${tag} sound spelling`).toBe(true);
+        }
+        const answerPos = d.answerFocus.map((i) => (sc.points[i] as { pos: FretPos }).pos);
+        if (scr.type === 'fret-tap' || scr.type === 'fret-build') {
+          const ok = new Set(acceptedPositions(scr).map(posKeyOf));
+          for (const p of answerPos) expect(ok.has(posKeyOf(p)), `${tag} answer ${posKeyOf(p)} not accepted`).toBe(true);
+          expect(last.focus.some((i) => ok.has(posKeyOf((sc.points[i] as { pos: FretPos }).pos))), `${tag} last step`).toBe(true);
+          const tt = d.tapTarget as FretPos[] | undefined;
+          expect(tt?.length, `${tag} tapTarget`).toBeGreaterThan(0);
+          for (const p of tt ?? []) expect(inRange(p, sc.fretRange, sc.strings), `${tag} tap ${posKeyOf(p)} visible`).toBe(true);
+          if (scr.type === 'fret-tap') for (const p of tt ?? []) expect(check(scr, { type: 'fret-tap', pos: p }).correct, `${tag} tap ${posKeyOf(p)}`).toBe(true);
+          else expect(check(scr, { type: 'fret-build', positions: tt ?? [] }).correct, `${tag} build target`).toBe(true);
+          const w = wrongTap(scr);
+          if (w) {
+            const dw = demoOf(ex, { type: 'fret-tap', pos: w });
+            if (dw.scene.kind !== 'fretboard') throw new Error(`${tag}: scene changed`);
+            const y = dw.yours;
+            const yp = Array.isArray(y) ? (dw.scene.points[y[0] as number] as { pos: FretPos }).pos : y?.pos;
+            expect(yp && posKeyOf(yp), `${tag} yours for ${posKeyOf(w)}`).toBe(posKeyOf(w));
+            expect(inRange(w, dw.scene.fretRange, dw.scene.strings), `${tag} yours visible`).toBe(true);
+          }
+          expect(d.yours, `${tag} no answer, no yours`).toBeUndefined();
+        } else if (scr.type === 'choice') {
+          const right = optText(scr.options[scr.correct]);
+          const rp = right.params?.note;
+          const ch = optionChord(scr.options[scr.correct]);
+          const want = rp && typeof rp === 'object' && 'note' in rp ? pitchClass(rp.note) : ch ? pitchClass(ch.root) : null;
+          if (want !== null) {
+            expect(d.answerFocus.some((i) => pitchClass((sc.points[i] as { note: Note }).note) === want), `${tag} answer note`).toBe(true);
+            expect(last.focus.some((i) => pitchClass((sc.points[i] as { note: Note }).note) === want), `${tag} last step note`).toBe(true);
+          }
+          for (const p of (d.tapTarget as FretPos[] | undefined) ?? []) {
+            expect(d.answerFocus.some((i) => posKeyOf((sc.points[i] as { pos: FretPos }).pos) === posKeyOf(p)), `${tag} tap is an answer point`).toBe(true);
+          }
+          scr.options.forEach((_, k) => {
+            const dw = demoOf(ex, { type: 'choice', index: k });
+            const y = dw.yours;
+            if (k === scr.correct) expect(y, `${tag} right pick has no yours`).toBeUndefined();
+            if (y && !Array.isArray(y) && dw.scene.kind === 'fretboard') {
+              expect(pitchClass(noteAt(y.pos)), `${tag} yours note`).toBe(pitchClass(y.note));
+              expect(inRange(y.pos, dw.scene.fretRange, dw.scene.strings), `${tag} yours visible`).toBe(true);
+              for (const p of dw.scene.points) expect(inRange(p.pos, dw.scene.fretRange, dw.scene.strings), `${tag} points visible with yours`).toBe(true);
+            }
+          });
+        }
+      } else if (sc.kind === 'chord') {
+        if (scr.type !== 'choice') throw new Error(`${tag}: chord scene on a non-choice exercise`);
+        const chord = optionChord(scr.options[scr.correct]);
+        const sounding = new Set(sc.correct.voicing.frets.flatMap((f, i) => (f === null ? [] : [pitchClass(noteAt({ string: (6 - i) as FretPos['string'], fret: f }))])));
+        expect(new Set(sc.correct.tones.map(pitchClass)), `${tag} tones = voicing`).toEqual(sounding);
+        if (chord) expect(sc.correct.tones.map(pitchClass)[0], `${tag} root first`).toBe(pitchClass(chord.root));
+        expect(d.answerFocus.length, `${tag} all tones`).toBe(sc.correct.tones.length);
+        expect(last.sound?.type, `${tag} strum last`).toBe('chord');
+        scr.options.forEach((o, k) => {
+          const dw = demoOf(ex, { type: 'choice', index: k });
+          if (dw.scene.kind !== 'chord') throw new Error('chord scene expected');
+          const pc = optionChord(o);
+          if (k === scr.correct || !pc) {
+            expect(dw.scene.yours, `${tag} no yours for ${k}`).toBeUndefined();
+            return;
+          }
+          const ys = dw.scene.yours;
+          expect(ys, `${tag} yours for ${k}`).toBeDefined();
+          const ypcs = new Set((ys?.voicing.frets ?? []).flatMap((f, i) => (f === null ? [] : [pitchClass(noteAt({ string: (6 - i) as FretPos['string'], fret: f }))])));
+          expect(ypcs, `${tag} yours voicing`).toEqual(new Set([0, pc.q === 'min' ? 3 : 4, 7].map((x) => (pitchClass(pc.root) + x) % 12)));
+        });
+      } else throw new Error(`${tag}: unexpected ${sc.kind} scene`);
+
+      for (const s of d.steps) if (s.sound?.type === 'chord' || s.sound?.type === 'notes-seq') for (const n of s.sound.notes) expect(n.octave, `${tag} cue octave`).toBeTypeOf('number');
+
+      const marks = hintMarks(ex);
+      if (scr.type === 'fret-tap' || scr.type === 'fret-build') {
+        const ok = new Set(acceptedPositions(scr).map(posKeyOf));
+        for (const m of marks) {
+          expect(ok.has(posKeyOf(m)), `${tag} hint mark ${posKeyOf(m)} is an answer`).toBe(false);
+          expect(inRange(m, scr.fretRange, scr.strings), `${tag} hint mark ${posKeyOf(m)} out of range`).toBe(true);
+        }
+        expect(new Set(marks.map(posKeyOf)).size, `${tag} duplicate marks`).toBe(marks.length);
+      } else expect(marks, `${tag} marks on a choice`).toEqual([]);
     }
   }
 }

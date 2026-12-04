@@ -23,7 +23,7 @@ function reg(t: Template): void {
   added.push(t.id);
 }
 afterEach(() => { for (const id of added.splice(0)) delete TEMPLATES[id]; });
-const base = (id: string): Template => ({ id, skillId: 's', generate: () => choice(id), hint: () => ({ key: 'h' }), explain: () => [] });
+const base = (id: string): Template => ({ id, skillId: 's', generate: () => choice(id), hint: () => ({ key: 'h' }), explain: () => [], demo: () => null });
 
 describe('demoFor', () => {
   it('returns the template demo, passing the answer through', () => {

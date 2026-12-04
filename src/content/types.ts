@@ -91,7 +91,7 @@ export interface Template {
   /** Line 1 states/derives the answer; optional line 2 comments on the learner's answer. */
   explain(ex: Exercise, answer?: Answer): Text[];
   /** "Show me" replay of the explanation; `answer` (when wrong) is marked as the learner's pick. */
-  demo?(ex: Exercise, answer?: Answer): Demo | null;
+  demo(ex: Exercise, answer?: Answer): Demo | null;
   /** Landmark positions a hint glows on the answer fretboard (never an accepted position). */
   hintMarks?(ex: Exercise): FretPos[];
 }

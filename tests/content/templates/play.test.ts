@@ -12,7 +12,8 @@ import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
 import { explainFor, hintFor } from '../../../src/content/help';
 import type { Note } from '../../../src/theory';
-import { EN, FR, checkFrench, checkHelpContract, initHelpI18n, mentions, render, withoutRules } from './helpTestUtil';
+import { EN, FR, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, demoOf, initHelpI18n, mentions, render, withoutRules } from './helpTestUtil';
+import { demoFor, hintMarksFor } from '../../../src/content/help';
 
 const SEEDS = 200;
 const sorted = (a: number[]) => [...a].sort((x, y) => x - y);
@@ -145,5 +146,28 @@ describe('play hints and explanations', () => {
   });
   it('renders in French with solfège names and no raw placeholders', () => {
     checkFrench(IDS, ['Do', 'Mi', 'La']);
+  });
+});
+
+describe('play show me', () => {
+  const IDS = ['play-note-low', 'play-note-upper', 'play-chord', 'play-power'];
+  beforeAll(initHelpI18n);
+  it('contract on the fallback exercise (200 seeds)', () => {
+    checkDemoContract(IDS);
+    checkGuitarDemoContract(IDS);
+  });
+  it('own demo replays the fallback demo, for a screen answer and for the mic', () => {
+    for (const id of IDS) {
+      expect(getTemplate(id).demo, id).toBeTypeOf('function');
+      for (let s = 1; s <= 40; s++) {
+        const ex = gen(id, s);
+        const fb = getTemplate(ex.fallback.templateId);
+        expect(demoOf(ex)).toEqual(fb.demo?.(ex.fallback));
+        expect(demoFor(ex, { type: 'play', result: 'correct' })).toEqual(fb.demo?.(ex.fallback));
+        const wrong = ex.fallback.type === 'choice' ? { type: 'choice' as const, index: (ex.fallback.correct + 1) % ex.fallback.options.length } : undefined;
+        if (wrong) expect(demoFor(ex, wrong)).toEqual(fb.demo?.(ex.fallback, wrong));
+        expect(hintMarksFor(ex)).toEqual(fb.hintMarks?.(ex.fallback) ?? []);
+      }
+    }
   });
 });

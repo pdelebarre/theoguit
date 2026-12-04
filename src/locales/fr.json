@@ -983,6 +983,64 @@
     "notFullBar_one": "{{total}} temps, pas 4 : la mesure n'est pas complète !",
     "notFullBar_other": "{{total}} temps, pas 4 : la mesure n'est pas complète !",
     "barSum_one": "{{total}} temps en tout !",
-    "barSum_other": "{{total}} temps en tout !"
+    "barSum_other": "{{total}} temps en tout !",
+    "string": {
+      "count": "Corde {{n}} : {{note}}",
+      "marked": "Corde {{n}} : c'est elle !",
+      "found": "{{note}} ? Corde {{n}} à vide !"
+    },
+    "fretCount": {
+      "step": "Case {{n}}…",
+      "found": "Case {{n}} : voilà le point !"
+    },
+    "fret": {
+      "open": "Corde {{string}} à vide : {{note}}",
+      "at": "Case {{fret}} : {{note}}",
+      "twelve": "Case 12 : {{note}}, comme à vide",
+      "found": "Case {{fret}} : voilà {{note}} !",
+      "openFound": "Corde {{string}} à vide : c'est {{note}} !",
+      "twelveFound": "Case 12 : encore {{note}}, une octave plus haut !"
+    },
+    "tab": {
+      "line": "Ligne {{n}} depuis le haut : corde {{n}}",
+      "found": "Corde {{string}}, case {{fret}} : trouvé !",
+      "foundOpen": "Corde {{string}}, 0 = à vide : trouvé !"
+    },
+    "diagram": {
+      "fret": "Corde {{string}} : case {{fret}}",
+      "open": "Corde {{string}} : à vide",
+      "foundFret": "Corde {{string}} : un point sur la case {{fret}} !",
+      "foundOpen": "Corde {{string}} : un o, elle sonne à vide !",
+      "foundMuted": "Corde {{string}} : un x, on ne la joue pas !"
+    },
+    "chord": {
+      "name": "{{chord}}",
+      "root": "Fondamentale : {{note}}",
+      "thirdMajor": "Tierce majeure : {{note}}, ça brille !",
+      "thirdMinor": "Tierce mineure : {{note}}, plus sombre !",
+      "fifth": "Quinte : {{note}}",
+      "done": "Tous ensemble : {{chord}} !"
+    },
+    "anywhere": {
+      "all": "Tous les {{note}} des cases 0 à 5 !"
+    },
+    "shape": {
+      "root": "Fondamentale : {{note}}",
+      "string": "Corde suivante, même case : +{{jump}} → {{total}}",
+      "fretUp_one": "Une case plus haut : {{count}} demi-ton",
+      "fretUp_other": "Une case plus haut : {{count}} demi-tons",
+      "fretDown_one": "Une case plus bas : {{count}} demi-ton",
+      "fretDown_other": "Une case plus bas : {{count}} demi-tons"
+    },
+    "missing": {
+      "found": "Le degré {{n}} n'a pas de point : {{note}}, c'est ici !"
+    },
+    "power": {
+      "root": "Fondamentale : {{note}}",
+      "lowest": "Point le plus grave : la fondamentale, {{note}}",
+      "fifth": "Corde suivante, 2 cases plus haut : la quinte, {{note}}",
+      "octave": "Point du haut : encore {{note}}, une octave plus haut !",
+      "done": "{{root}} + {{fifth}} = {{chord}} !"
+    }
   }
 }

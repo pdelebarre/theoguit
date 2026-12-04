@@ -33,6 +33,7 @@ function fixtureTemplate(id: string, skillId: string, n: number): Template {
     skillId,
     hint: () => ({ key: 'h' }),
     explain: () => [],
+    demo: () => null,
     generate: (rng) => {
       const k = rng.int(0, n - 1);
       return { ...mk(`${id}:${k}:${rng.int(0, 1e6)}`, `${id}:${k}`, skillId), templateId: id };
