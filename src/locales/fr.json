@@ -926,5 +926,63 @@
       "stringLines": "Sur le diagramme, la corde 1 est la ligne du haut et la corde 6 celle du bas.",
       "powerShape": "Un accord de puissance est une fondamentale et sa quinte : avec la fondamentale sur la corde 6 ou 5, la quinte est sur la corde plus fine voisine, deux cases plus haut."
     }
+  },
+  "demo": {
+    "gap": {
+      "half": "½ ton",
+      "whole": "1 ton",
+      "same": "même son",
+      "semis_one": "{{count}} demi-ton",
+      "semis_other": "{{count}} demi-tons"
+    },
+    "start": "On part de {{note}} !",
+    "count": "{{count}} : {{note}}",
+    "wrap": "Après {{from}}, on repart à {{note}} !",
+    "land": "{{count}} : et voilà {{note}} !",
+    "halfUp": "Un demi-ton plus haut : {{note}} !",
+    "halfDown": "Un demi-ton plus bas : {{note}} !",
+    "wholeUp": "Deux demi-tons plus haut, soit un ton : {{note}} !",
+    "wholeDown": "Deux demi-tons plus bas, soit un ton : {{note}} !",
+    "halfCount_one": "{{note}} : {{count}} demi-ton",
+    "halfCount_other": "{{note}} : {{count}} demi-tons",
+    "sameSound": "Même touche, deux noms : {{a}} = {{b}} !",
+    "stepKind": {
+      "half": "Un seul demi-ton : c'est un demi-ton !",
+      "whole": "Deux demi-tons : c'est un ton !",
+      "neither_one": "{{count}} demi-ton : ni l'un ni l'autre !",
+      "neither_other": "{{count}} demi-tons : ni l'un ni l'autre !"
+    },
+    "intervalDone_one": "{{count}} demi-ton jusqu'à {{note}} : {{interval}} !",
+    "intervalDone_other": "{{count}} demi-tons jusqu'à {{note}} : {{interval}} !",
+    "scaleStart": "{{note}} majeur, c'est parti !",
+    "degree": "Degré {{n}} : {{note}}",
+    "degreeFound": "Le degré {{n}}, c'est {{note}} !",
+    "scaleDone": "Les 7 notes de {{note}} majeur !",
+    "scaleGap": {
+      "whole": "Degré {{from}} → {{to}} : un ton !",
+      "half": "Degré {{from}} → {{to}} : juste un demi-ton !"
+    },
+    "sharpN": "Dièse {{n}} : {{note}}",
+    "flatN": "Bémol {{n}} : {{note}}",
+    "keyHasSharps_one": "{{note}} majeur a {{count}} dièse !",
+    "keyHasSharps_other": "{{note}} majeur a {{count}} dièses !",
+    "keyHasFlats_one": "{{note}} majeur a {{count}} bémol !",
+    "keyHasFlats_other": "{{note}} majeur a {{count}} bémols !",
+    "keyHasNone": "{{note}} majeur : ni dièse ni bémol !",
+    "keyFromSharps": "Dernier dièse + un demi-ton : {{note}} majeur !",
+    "keyFromFlats": "Avant-dernier bémol : {{note}} majeur !",
+    "keyFromFlat": "Un seul bémol ? Alors c'est {{note}} majeur !",
+    "keyFromNone": "Ni dièse ni bémol : {{note}} majeur !",
+    "beats_one": "{{total}} temps…",
+    "beats_other": "{{total}} temps…",
+    "eachLasts_one": "Chacune dure {{total}} temps !",
+    "eachLasts_other": "Chacune dure {{total}} temps !",
+    "eachHalf": "Chacune dure un demi-temps !",
+    "wholeBar": "Une seule note remplit toute la mesure : 4 temps !",
+    "fullBar": "Pile 4 temps : la mesure est complète !",
+    "notFullBar_one": "{{total}} temps, pas 4 : la mesure n'est pas complète !",
+    "notFullBar_other": "{{total}} temps, pas 4 : la mesure n'est pas complète !",
+    "barSum_one": "{{total}} temps en tout !",
+    "barSum_other": "{{total}} temps en tout !"
   }
 }

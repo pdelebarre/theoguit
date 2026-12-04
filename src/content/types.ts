@@ -55,6 +55,33 @@ export type Answer =
   | { type: 'order'; order: number[] }
   | { type: 'play'; result: 'correct' | 'override' };
 
+/** One beat of a Show me demo. */
+export interface DemoStep {
+  /** index into scene items (notes/fretboard/rhythm) lit at this step; cumulative display */
+  focus: number[];
+  caption?: Text;
+  sound?: AudioCue;
+}
+
+export type DemoScene =
+  | { kind: 'notes'; layout: 'line' | 'circle'; notes: Note[]; gaps?: (Text | null)[] /* label between notes[i] and notes[i+1] */ }
+  | { kind: 'fretboard'; fretRange: [number, number]; strings?: StringNum[]; points: { pos: FretPos; note: Note }[] }
+  | { kind: 'chord'; correct: { voicing: Voicing; name: Text; tones: Note[] }; yours?: { voicing: Voicing; name: Text } }
+  | { kind: 'rhythm'; values: NoteValue[]; beatsPerBar: number };
+
+/** An animated, step-by-step replay of an explanation ("Show me"), built from the same theory data as `explain`. */
+export interface Demo {
+  scene: DemoScene;
+  /** ≥1; the last step focuses the answer */
+  steps: DemoStep[];
+  /** items that ARE the correct answer (glow "correct") */
+  answerFocus: number[];
+  /** learner's wrong answer, if it maps to the scene */
+  yours?: number[] | { pos: FretPos; note: Note };
+  /** Your-turn: chip indices or fret positions that count as right */
+  tapTarget?: number[] | FretPos[];
+}
+
 export interface Template {
   id: string;
   skillId: string;
@@ -63,6 +90,10 @@ export interface Template {
   hint(ex: Exercise): Text;
   /** Line 1 states/derives the answer; optional line 2 comments on the learner's answer. */
   explain(ex: Exercise, answer?: Answer): Text[];
+  /** "Show me" replay of the explanation; `answer` (when wrong) is marked as the learner's pick. */
+  demo?(ex: Exercise, answer?: Answer): Demo | null;
+  /** Landmark positions a hint glows on the answer fretboard (never an accepted position). */
+  hintMarks?(ex: Exercise): FretPos[];
 }
 
 /** skillId = lesson id */

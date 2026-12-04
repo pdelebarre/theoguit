@@ -15,8 +15,9 @@ import {
   ruleP,
   stripOctave,
 } from './help-util';
+import { chromaticOffsets, noteStep, notesDemo, runningOffsets, voiced, yoursAmong } from './demo-util';
 import type { Rng } from '../rng';
-import type { Exercise, Option, Param, Template, Text } from '../types';
+import type { Answer, Demo, DemoStep, Exercise, Option, Param, Template, Text } from '../types';
 import {
   MAJOR_KEYS,
   MAJOR_STEPS,
@@ -84,6 +85,56 @@ function whyInterval(key: string, base: Record<string, Param>, root: Note, iv: I
   const upper = top ?? intervalAbove(root, iv);
   const prefer = upper.acc < 0 || (upper.acc === 0 && root.acc < 0) ? 'flat' : 'sharp';
   return { key, params: { ...base, count: semis, path: notesP(chromaticPath(root, semis, 1, prefer, upper)) } };
+}
+
+const HALF_GAP: Text = { key: 'demo.gap.half' };
+const WHOLE_GAP: Text = { key: 'demo.gap.whole' };
+const nP = (note: Note): Param => ({ note: stripOctave(note) });
+const STEP_SIZES = MAJOR_STEPS.map((s) => (s === 'W' ? 2 : 1));
+const STEP_GAPS = MAJOR_STEPS.map((s) => (s === 'W' ? WHOLE_GAP : HALF_GAP));
+
+/**
+ * Show me for an interval from `root` up to `top`: every half step up to 7 (a fifth), otherwise the two notes with the
+ * half-step count between them. The last step names the interval and its size. `yours` marks the learner's pick.
+ */
+function intervalDemo(root: Note, top: Note, iv: IntervalName, opts: { octave?: number; yours?: number[]; tap?: boolean } = {}): Demo {
+  const semis = INTERVALS[iv].semitones;
+  const short = semis <= 7;
+  const prefer = top.acc < 0 || (top.acc === 0 && root.acc < 0) ? 'flat' : 'sharp';
+  const notes = short ? chromaticPath(root, semis, 1, prefer, top) : [stripOctave(root), stripOctave(top)];
+  const voices = voiced(notes, short ? chromaticOffsets(notes.length) : [0, semis], opts.octave ?? 4);
+  const last = notes.length - 1;
+  const steps = notes.map((n, i): DemoStep => noteStep(voices, i, i === 0
+    ? { key: 'demo.start', params: { note: nP(n) } }
+    : i === last
+      ? { key: 'demo.intervalDone', params: { count: semis, interval: intervalP(iv), note: nP(n) } }
+      : { key: 'demo.halfCount', params: { note: nP(n), count: i } }));
+  const gaps = short ? Array<Text>(semis).fill(HALF_GAP) : [{ key: 'demo.gap.semis', params: { count: semis } }];
+  return notesDemo({ kind: 'notes', layout: 'line', notes, gaps }, steps, [last], opts.yours, opts.tap ?? false);
+}
+
+/** Show me for a major scale walked from its tonic up to degree `upTo` (1-based); `last` captions the final step. */
+function scaleDemo(scale: Note[], upTo: number, last: Text, answerFocus: number[], yours?: number[], tap = false): Demo {
+  const voices = voiced(scale, runningOffsets(STEP_SIZES.slice(0, scale.length - 1)));
+  const steps = Array.from({ length: upTo }, (_, i): DemoStep => noteStep(voices, i, i === upTo - 1
+    ? last
+    : i === 0
+      ? { key: 'demo.scaleStart', params: { note: nP(scale[0] as Note) } }
+      : { key: 'demo.degree', params: { n: i + 1, note: nP(scale[i] as Note) } }));
+  return notesDemo({ kind: 'notes', layout: 'line', notes: scale, gaps: STEP_GAPS.slice(0, scale.length - 1) }, steps, answerFocus, yours, tap);
+}
+
+/** Accidentals (and keys) sound in octave 4: a key signature is a list, not a melody. */
+const octave4 = (notes: Note[]): Note[] => notes.map((n) => ({ ...stripOctave(n), octave: 4 }));
+const accidentalStep = (voices: Note[], i: number, sharp: boolean): DemoStep =>
+  noteStep(voices, i, { key: sharp ? 'demo.sharpN' : 'demo.flatN', params: { n: i + 1, note: nP(voices[i] as Note) } });
+
+/** The learner's wrong half-step count, as the chip that many half steps up a full chromatic path. */
+function yoursCount(ex: Exercise, answer: Answer | undefined, semis: number): number[] | undefined {
+  const c = chosenText(ex, answer);
+  if (!c || semis > 7) return undefined;
+  const n = numberParam(c);
+  return n >= 1 && n <= semis ? [n] : undefined;
 }
 
 const NATURALS: Note[] = MUSICAL_ALPHABET.map((letter) => ({ letter, acc: 0 }));
@@ -160,6 +211,11 @@ const intervalSemitones: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    const iv = promptInterval(ex);
+    const root: Note = { letter: 'C', acc: 0 };
+    return intervalDemo(root, intervalAbove(root, iv), iv, { yours: yoursCount(ex, answer, INTERVALS[iv].semitones) });
+  },
 };
 
 // T4-2 -------------------------------------------------------------------------------------------
@@ -199,6 +255,9 @@ const intervalName: Template = {
       });
     }
     return lines;
+  },
+  demo(ex) {
+    return intervalDemo(promptNote(ex, 'a'), promptNote(ex, 'b'), intervalParam(correctText(ex)));
   },
 };
 
@@ -246,6 +305,14 @@ const intervalAboveTemplate: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    const root = promptNote(ex);
+    const iv = promptInterval(ex);
+    const top = noteParam(correctText(ex));
+    const semis = INTERVALS[iv].semitones;
+    const path = semis <= 7 ? chromaticPath(root, semis, 1, top.acc < 0 || (top.acc === 0 && root.acc < 0) ? 'flat' : 'sharp', top) : [root, top];
+    return intervalDemo(root, top, iv, { yours: yoursAmong(path, ex, answer), tap: true });
+  },
 };
 
 // T4-3 -------------------------------------------------------------------------------------------
@@ -286,6 +353,11 @@ const intervalEar: Template = {
     }
     return lines;
   },
+  demo(ex) {
+    const cue = ex.prompt.media?.kind === 'audio' && ex.prompt.media.cue.type === 'notes-seq' ? ex.prompt.media.cue.notes : [];
+    const [lo, hi] = [cue[0] as Note, cue[1] as Note];
+    return intervalDemo(lo, hi, intervalParam(correctText(ex)), { octave: lo.octave ?? 4 });
+  },
 };
 
 // T5-1 -------------------------------------------------------------------------------------------
@@ -316,6 +388,14 @@ const scaleStepPattern: Template = {
     const lines: Text[] = [{ key: `help.scale-step-pattern.why${whole ? 'Whole' : 'Half'}`, params }];
     if (chosenText(ex, answer)) lines.push({ key: `help.scale-step-pattern.yours${whole ? 'Half' : 'Whole'}`, params });
     return lines;
+  },
+  demo(ex) {
+    const from = promptNumber(ex, 'from');
+    const to = promptNumber(ex, 'to');
+    const c: Note = { letter: 'C', acc: 0 };
+    const scale = [...majorScale(c), c];
+    const whole = correctText(ex).key === 'ex.common.wholeStep';
+    return scaleDemo(scale, to, { key: `demo.scaleGap.${whole ? 'whole' : 'half'}`, params: { from, to } }, [from - 1, to - 1]);
   },
 };
 
@@ -361,6 +441,13 @@ const scaleDegree: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    const tonic = promptNote(ex, 'tonic');
+    const deg = promptNumber(ex, 'deg');
+    const scale = majorScale(tonic);
+    const last: Text = { key: 'demo.degreeFound', params: { n: deg, note: nP(scale[deg - 1] as Note) } };
+    return scaleDemo(scale, deg, last, [deg - 1], yoursAmong(scale, ex, answer), true);
+  },
 };
 
 // T5-3 -------------------------------------------------------------------------------------------
@@ -393,6 +480,11 @@ const scaleOrder: Template = {
   explain(ex) {
     const tonic = promptNote(ex, 'tonic');
     return [{ key: 'help.scale-order.why', params: { tonic: noteP(tonic), scale: notesP(majorScale(tonic)), pattern: ruleP('majorSteps') } }];
+  },
+  demo(ex) {
+    const tonic = promptNote(ex, 'tonic');
+    const scale = majorScale(tonic);
+    return scaleDemo(scale, 7, { key: 'demo.scaleDone', params: { note: nP(tonic) } }, scale.map((_, i) => i));
   },
 };
 
@@ -449,6 +541,19 @@ const keySigCount: Template = {
     }
     return lines;
   },
+  demo(ex) {
+    const tonic = promptNote(ex, 'tonic');
+    const { sharps, flats, accidentals } = keySignature(tonic);
+    const count = sharps || flats;
+    if (!count) {
+      const voices = octave4([tonic]);
+      return notesDemo({ kind: 'notes', layout: 'line', notes: [stripOctave(tonic)] }, [noteStep(voices, 0, { key: 'demo.keyHasNone', params: { note: nP(tonic) } })], [0], undefined, false);
+    }
+    const voices = octave4(accidentals);
+    const steps = accidentals.map((_, i) => accidentalStep(voices, i, sharps > 0));
+    steps[count - 1] = noteStep(voices, count - 1, { key: sharps ? 'demo.keyHasSharps' : 'demo.keyHasFlats', params: { note: nP(tonic), count } });
+    return notesDemo({ kind: 'notes', layout: 'line', notes: accidentals }, steps, accidentals.map((_, i) => i), undefined, false);
+  },
 };
 
 const keyFromSig: Template = {
@@ -494,6 +599,40 @@ const keyFromSig: Template = {
       });
     }
     return lines;
+  },
+  demo(ex, answer) {
+    const key = noteParam(correctText(ex));
+    const { sharps, flats, accidentals } = keySignature(key);
+    const done = (k: string): Text => ({ key: k, params: { note: nP(key) } });
+    let notes: Note[];
+    let voices: Note[];
+    let steps: DemoStep[];
+    let at: number;
+    if (sharps) {
+      // The key is a half step above the last sharp.
+      notes = [...accidentals, stripOctave(key)];
+      voices = [...octave4(accidentals), ...voiced([accidentals[sharps - 1] as Note, key], [0, 1]).slice(1)];
+      at = sharps;
+      steps = [...accidentals.map((_, i) => accidentalStep(voices, i, true)), noteStep(voices, at, done('demo.keyFromSharps'))];
+    } else if (flats > 1) {
+      // The key is the second-to-last flat.
+      notes = accidentals;
+      voices = octave4(accidentals);
+      at = flats - 2;
+      steps = [...accidentals.map((_, i) => accidentalStep(voices, i, false)), noteStep(voices, at, done('demo.keyFromFlats'))];
+    } else if (flats === 1) {
+      notes = [...accidentals, stripOctave(key)];
+      voices = octave4(notes);
+      at = 1;
+      steps = [accidentalStep(voices, 0, false), noteStep(voices, 1, done('demo.keyFromFlat'))];
+    } else {
+      notes = [stripOctave(key)];
+      voices = octave4(notes);
+      at = 0;
+      steps = [noteStep(voices, 0, done('demo.keyFromNone'))];
+    }
+    const gaps = sharps ? [...Array<Text | null>(sharps - 1).fill(null), HALF_GAP] : undefined;
+    return notesDemo({ kind: 'notes', layout: 'line', notes, ...(gaps ? { gaps } : {}) }, steps, [at], yoursAmong(notes, ex, answer));
   },
 };
 

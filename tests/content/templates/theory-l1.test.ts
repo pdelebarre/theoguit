@@ -2,10 +2,10 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Media, Option, Param, Text } from '../../../src/content/types';
-import { BEATS, noteToString, parseNote, pitchClass, type Note, type NoteValue } from '../../../src/theory';
+import { BEATS, midi, noteToString, parseNote, pitchClass, type Note, type NoteValue } from '../../../src/theory';
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { checkFrench, checkHelpContract, initHelpI18n } from './helpTestUtil';
+import { checkDemoContract, checkFrench, checkHelpContract, demoOf, initHelpI18n, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
 const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -312,6 +312,96 @@ describe('explanation correctness (independent tables)', () => {
         if (id !== 'step-identify') expect(noteToString(last), `${id}#${s}`).toBe(noteToString(correctNote(ex)));
         else expect(noteToString(last)).toBe(noteToString(promptNote(ex, 'b')));
       }
+    }
+  });
+});
+
+describe('show me demos', () => {
+  beforeAll(initHelpI18n);
+  const notesScene = (ex: Exercise) => {
+    const d = demoOf(ex);
+    if (d.scene.kind !== 'notes') throw new Error('notes scene expected');
+    return { d, scene: d.scene };
+  };
+  const diffs = (xs: number[]): number[] => xs.slice(1).map((x, i) => x - (xs[i] as number));
+  const lastCaption = (ex: Exercise) => demoOf(ex).steps.at(-1)?.caption;
+
+  it('contract: valid steps, answer last, captions in en+fr, yours marks the pick (200 seeds)', () => {
+    checkDemoContract(IDS);
+  });
+
+  it('alphabet-next: a circle of the 7 letters from the start, counting up to the answer, always rising in pitch', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('alphabet-next', s);
+      const { d, scene } = notesScene(ex);
+      const [, letter, n] = ex.itemId.split(':');
+      expect(scene.layout).toBe('circle');
+      expect(scene.notes.map((x) => x.letter).join('')).toBe([...'CDEFGABCDEFGAB'].join('').slice(NAMES.indexOf(letter as string), NAMES.indexOf(letter as string) + 7));
+      expect(d.steps).toHaveLength(Number(n) + 1);
+      expect(d.answerFocus).toEqual([Number(n)]);
+      expect(diffs(stepMidis(d)).every((x) => x > 0), `#${s}`).toBe(true);
+      for (let k = 0; k < choice(ex).options.length; k++) if (k !== choice(ex).correct) expect(demoOf(ex, { type: 'choice', index: k }).yours).toHaveLength(1);
+    }
+  });
+
+  it('sharp-flat and step-apply: one half step per step in the asked direction, ending on the answer', () => {
+    for (const id of ['sharp-flat', 'step-apply']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = run(id, s);
+        const { d, scene } = notesScene(ex);
+        const down = /down$/i.test(ex.prompt.text.key);
+        const semis = /whole/i.test(ex.prompt.text.key) ? 2 : 1;
+        expect(scene.notes).toHaveLength(semis + 1);
+        expect(diffs(stepMidis(d)), `${id}#${s}`).toEqual(Array(semis).fill(down ? -1 : 1));
+        expect(pcOf(noteToString(scene.notes[semis] as Note))).toBe(mod(pitchClass(promptNote(ex)) + (down ? -semis : semis), 12));
+        expect(d.tapTarget).toEqual([semis]);
+      }
+    }
+  });
+
+  it('enharmonic: the answer chip sounds exactly like the prompt note', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('enharmonic', s);
+      const { d, scene } = notesScene(ex);
+      const x = scene.notes.findIndex((n) => noteToString(n) === noteToString(promptNote(ex)));
+      const sounds = new Map(d.steps.map((st) => [st.focus.at(-1), st.sound?.type === 'note' ? midi(st.sound.note) : NaN]));
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(sounds.get(d.answerFocus[0])).toBe(sounds.get(x));
+      expect(pcOf(noteToString(scene.notes[d.answerFocus[0] as number] as Note))).toBe(pitchClass(promptNote(ex)));
+    }
+  });
+
+  it('step-identify: walks every half step from a to b and names the right kind last', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run('step-identify', s);
+      const { d, scene } = notesScene(ex);
+      const semis = mod(pitchClass(promptNote(ex, 'b')) - pitchClass(promptNote(ex, 'a')), 12);
+      expect(scene.notes).toHaveLength(semis + 1);
+      expect(noteToString(scene.notes.at(-1) as Note)).toBe(noteToString(promptNote(ex, 'b')));
+      expect(diffs(stepMidis(d))).toEqual(Array(semis).fill(1));
+      const kind = textKeyOf(choice(ex).options[choice(ex).correct] as Option);
+      expect(lastCaption(ex)?.key).toBe(`demo.stepKind.${kind === 'ex.common.halfStep' ? 'half' : kind === 'ex.common.wholeStep' ? 'whole' : 'neither'}`);
+    }
+  });
+
+  it('rhythm: the bar shown adds up to the explained total', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const beats = run('rhythm-beats', s);
+      const db = demoOf(beats);
+      const v = beats.itemId.split(':')[1] as NoteValue;
+      if (db.scene.kind !== 'rhythm') throw new Error('rhythm scene expected');
+      expect(db.scene.values.every((x) => x === v)).toBe(true);
+      expect(db.scene.values.reduce((a, x) => a + BEATS[x], 0)).toBe(4);
+      expect(db.scene.beatsPerBar).toBe(4);
+
+      const bar = run('rhythm-bar', s);
+      const d = demoOf(bar);
+      if (d.scene.kind !== 'rhythm') throw new Error('rhythm scene expected');
+      const values = (bar.prompt.media as { values: NoteValue[] }).values;
+      expect(d.scene.values).toEqual(values);
+      const sum = values.reduce((a, x) => a + BEATS[x], 0);
+      expect(lastCaption(bar)?.params?.count, `#${s}`).toBe(sum);
+      expect(d.steps).toHaveLength(values.length);
     }
   });
 });

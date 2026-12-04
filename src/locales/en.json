@@ -926,5 +926,63 @@
       "stringLines": "On the diagram, string 1 is the top line and string 6 the bottom line.",
       "powerShape": "A power chord is a root plus its fifth: with the root on string 6 or string 5, the fifth is on the next thinner string, two frets higher."
     }
+  },
+  "demo": {
+    "gap": {
+      "half": "half",
+      "whole": "whole",
+      "same": "same sound",
+      "semis_one": "{{count}} half step",
+      "semis_other": "{{count}} half steps"
+    },
+    "start": "Start on {{note}}!",
+    "count": "{{count}}: {{note}}",
+    "wrap": "After {{from}}, back to {{note}}!",
+    "land": "{{count}}: there's {{note}}!",
+    "halfUp": "Half step up: {{note}}!",
+    "halfDown": "Half step down: {{note}}!",
+    "wholeUp": "Two half steps up, a whole step: {{note}}!",
+    "wholeDown": "Two half steps down, a whole step: {{note}}!",
+    "halfCount_one": "{{note}}: {{count}} half step",
+    "halfCount_other": "{{note}}: {{count}} half steps",
+    "sameSound": "Same key, two names: {{a}} = {{b}}!",
+    "stepKind": {
+      "half": "Just one half step: a half step!",
+      "whole": "Two half steps: a whole step!",
+      "neither_one": "{{count}} half step: neither!",
+      "neither_other": "{{count}} half steps: neither one!"
+    },
+    "intervalDone_one": "{{count}} half step up to {{note}}: {{interval}}!",
+    "intervalDone_other": "{{count}} half steps up to {{note}}: {{interval}}!",
+    "scaleStart": "{{note}} major, here we go!",
+    "degree": "Degree {{n}}: {{note}}",
+    "degreeFound": "Degree {{n}} is {{note}}!",
+    "scaleDone": "All 7 notes of {{note}} major!",
+    "scaleGap": {
+      "whole": "Degree {{from}} → {{to}}: a whole step!",
+      "half": "Degree {{from}} → {{to}}: just a half step!"
+    },
+    "sharpN": "Sharp {{n}}: {{note}}",
+    "flatN": "Flat {{n}}: {{note}}",
+    "keyHasSharps_one": "{{note}} major has {{count}} sharp!",
+    "keyHasSharps_other": "{{note}} major has {{count}} sharps!",
+    "keyHasFlats_one": "{{note}} major has {{count}} flat!",
+    "keyHasFlats_other": "{{note}} major has {{count}} flats!",
+    "keyHasNone": "{{note}} major: no sharps, no flats!",
+    "keyFromSharps": "Last sharp + a half step: {{note}} major!",
+    "keyFromFlats": "Second-to-last flat: {{note}} major!",
+    "keyFromFlat": "One flat? That's {{note}} major!",
+    "keyFromNone": "No sharps, no flats: {{note}} major!",
+    "beats_one": "{{total}} beat…",
+    "beats_other": "{{total}} beats…",
+    "eachLasts_one": "Each one lasts {{total}} beat!",
+    "eachLasts_other": "Each one lasts {{total}} beats!",
+    "eachHalf": "Each one lasts half a beat!",
+    "wholeBar": "One note fills the whole bar: 4 beats!",
+    "fullBar": "Exactly 4 beats: a full bar!",
+    "notFullBar_one": "{{total}} beat, not 4: not a full bar!",
+    "notFullBar_other": "{{total}} beats, not 4: not a full bar!",
+    "barSum_one": "{{total}} beat in all!",
+    "barSum_other": "{{total}} beats in all!"
   }
 }
