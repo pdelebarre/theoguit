@@ -269,6 +269,24 @@ function spellInKey(pos: FretPos, scale: Note[]): Note {
   return spell(pc, flats ? 'flat' : 'sharp');
 }
 
+/**
+ * One step per degree (in `degrees` order), lighting all its spots in the fret range together. The spot heard (last in
+ * focus) is the lowest one above the previous degree's, so the scale is heard climbing.
+ */
+function degreeSteps(scale: Note[], degrees: number[], range: [number, number], key: (d: number) => string): { points: FretPoint[]; steps: DemoStep[] } {
+  const points: FretPoint[] = [];
+  let prev = -Infinity;
+  const steps = degrees.map((d): DemoStep => {
+    const note = scale[d - 1] as Note;
+    const spots = positionsOf(pitchClass(note), { minFret: range[0], maxFret: range[1] }).sort(byPitch);
+    const heard = spots.find((p) => pitchOf(p) > prev) ?? (spots[0] as FretPos);
+    prev = pitchOf(heard);
+    const focus = [...spots.filter((p) => p !== heard), heard].map((p) => points.push(fretPoint(p, note)) - 1);
+    return fretStep(points, focus, { key: key(d), params: { n: d, note: nP(note) } });
+  });
+  return { points, steps };
+}
+
 const scalePosition: Template = {
   id: 'scale-position',
   skillId: 'G7-1',
@@ -309,21 +327,16 @@ const scalePosition: Template = {
   },
   demo(ex, answer) {
     if (ex.type !== 'fret-build') return null;
-    // Every scale spot of the window from low to high, by degree; the degrees you missed come last.
+    // One step per degree (its spots together), climbing from the marked root; the degrees you missed come last.
     const scale = spelledScale(ex);
     const tapped = new Set(answer?.type === 'fret-build' ? answer.positions.map(pcOf) : scale.map(pitchClass));
-    // Climb from the marked root (string 6); the spots below it come after the top of the window.
-    const rootPitch = pitchOf({ string: 6, fret: rootFret6(scale[0] as Note) });
-    const sorted = positionsIn(scale.map(pitchClass), ALL_STRINGS, ex.fretRange[0], ex.fretRange[1]).sort(byPitch);
-    const all = [...sorted.filter((p) => pitchOf(p) >= rootPitch), ...sorted.filter((p) => pitchOf(p) < rootPitch)];
-    const order = [...all.filter((p) => tapped.has(pcOf(p))), ...all.filter((p) => !tapped.has(pcOf(p)))];
-    const points = order.map((p) => fretPoint(p, spellInKey(p, scale)));
-    const degreeOf = (n: Note): number => scale.findIndex((x) => pitchClass(x) === pitchClass(n)) + 1;
-    const steps = points.map((p, i) => fretStep(points, i, { key: 'demo.degree', params: { n: degreeOf(p.note), note: nP(p.note) } }));
+    const degrees = [1, 2, 3, 4, 5, 6, 7];
+    const order = [...degrees.filter((d) => tapped.has(pitchClass(scale[d - 1] as Note))), ...degrees.filter((d) => !tapped.has(pitchClass(scale[d - 1] as Note)))];
+    const { points, steps } = degreeSteps(scale, order, ex.fretRange, () => 'demo.degree');
     const allIdx = points.map((_, i) => i);
     steps.push({ focus: allIdx, caption: { key: 'demo.scaleDone', params: { note: nP(scale[0] as Note) } } });
     const extra = extraOf(answer, scale.map(pitchClass));
-    return boardDemo({ points, steps, answerFocus: allIdx, yours: extra ? fretPoint(extra, spellInKey(extra, scale)) : undefined, accepted: order, fretRange: ex.fretRange });
+    return boardDemo({ points, steps, answerFocus: allIdx, yours: extra ? fretPoint(extra, spellInKey(extra, scale)) : undefined, accepted: points.map((p) => p.pos), fretRange: ex.fretRange });
   },
   // Every landmark here is a scale note, so an answer: nothing glows (the root is already marked).
   hintMarks: () => [],
@@ -372,21 +385,11 @@ const scalePositionMissing: Template = {
   },
   demo(ex, answer) {
     if (ex.type !== 'fret-tap') return null;
-    // One step per degree, its spots lighting together; the missing degree comes last. The spot heard (last in focus)
-    // is the lowest one above the previous degree's, so the scale is heard climbing.
+    // One step per degree, its spots lighting together; the missing degree comes last.
     const scale = spelledScale(ex);
     const deg = Number(ex.itemId.split(':')[2]);
     const degrees = [...[1, 2, 3, 4, 5, 6, 7].filter((d) => d !== deg), deg];
-    const points: FretPoint[] = [];
-    let prev = -Infinity;
-    const steps = degrees.map((d): DemoStep => {
-      const note = scale[d - 1] as Note;
-      const spots = positionsOf(pitchClass(note), { minFret: ex.fretRange[0], maxFret: ex.fretRange[1] }).sort(byPitch);
-      const heard = spots.find((p) => pitchOf(p) > prev) ?? (spots[0] as FretPos);
-      prev = pitchOf(heard);
-      const focus = [...spots.filter((p) => p !== heard), heard].map((p) => points.push(fretPoint(p, note)) - 1);
-      return fretStep(points, focus, { key: d === deg ? 'demo.missing.found' : 'demo.degree', params: { n: d, note: nP(note) } });
-    });
+    const { points, steps } = degreeSteps(scale, degrees, ex.fretRange, (d) => (d === deg ? 'demo.missing.found' : 'demo.degree'));
     const answerFocus = (steps[steps.length - 1] as DemoStep).focus;
     const w = wrongTap(ex.accept, answer);
     return boardDemo({ points, steps, answerFocus, yours: w ? yoursOnBoard(points, w, spellInKey(w, scale)) : undefined, accepted: ex.accept, fretRange: ex.fretRange });
@@ -437,7 +440,10 @@ const powerBuild: Template = {
       target: { pitchClasses: [rootPc, mod(rootPc + 7, 12)].sort((a, b) => a - b) },
     };
   },
-  hint: (ex): Text => ({ key: 'help.power-build.hint', params: { chord: ex.prompt.text.params?.chord as Param, shape: ruleP('powerShape'), tuning: ruleP('tuning') } }),
+  hint: (ex): Text => ({
+    key: 'help.power-build.hint',
+    params: { chord: ex.prompt.text.params?.chord as Param, shape: ruleP('powerShape'), tuning: ruleP('tuning'), adjacent: ruleP('adjacentStrings'), octave: ruleP('octaveFret') },
+  }),
   explain(ex, answer): Text[] {
     const chord = chordOfText(ex.prompt.text);
     const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];

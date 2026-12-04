@@ -799,7 +799,7 @@
     },
     "string-name": {
       "hintWhich": "{{lines}} Strings are numbered from the thinnest, highest-sounding one up to the thickest, lowest-sounding one. Compare the marked string with the other five.",
-      "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} Then tap the matching string, without pressing any fret.",
+      "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} The two {{e}} strings, 6 and 1, frame it: count in from either end. Then tap the matching string, without pressing any fret.",
       "whyWhich": "String {{n}}: strings are numbered from the thinnest (1) to the thickest (6), and this string sounds {{note}} when played open.",
       "yoursWhich": "String {{m}} is the {{note}} string, not the marked one.",
       "whyTap": "{{note}} is the open note of string {{n}}. {{tuning}}",
@@ -883,7 +883,7 @@
       "yoursOut": "{{note}} is not in the {{tonic}} major scale."
     },
     "power-build": {
-      "hint": "{{shape}} To find the root of {{chord}}, start from the open notes. {{tuning}}",
+      "hint": "{{shape}} To find the root of {{chord}}, start from a landmark of its string. {{tuning}} {{adjacent}} {{octave}}",
       "why": "{{chord}} = {{root}} + {{fifth}}: tap the root {{root}} and the fifth {{fifth}} (adding the octave {{root}} is fine).",
       "yoursExtra": "{{note}} is not in {{chord}}: it only has {{root}} and {{fifth}}.",
       "yoursMissing": "{{note}} is still missing."
@@ -1026,11 +1026,11 @@
     },
     "shape": {
       "root": "Root: {{note}}",
-      "string": "Next string, same fret: +{{jump}} → {{total}}",
-      "fretUp_one": "One fret up: {{count}} half step",
-      "fretUp_other": "One fret up: {{count}} half steps",
-      "fretDown_one": "One fret down: {{count}} half step",
-      "fretDown_other": "One fret down: {{count}} half steps"
+      "string": "Next string, same fret: +{{jump}}, {{total}} half steps in all",
+      "fretUp_one": "One fret up: {{count}} half step in all",
+      "fretUp_other": "One fret up: {{count}} half steps in all",
+      "fretDown_one": "One fret down: {{count}} half step in all",
+      "fretDown_other": "One fret down: {{count}} half steps in all"
     },
     "missing": {
       "found": "Degree {{n}} has no dot: {{note}} goes here!"

@@ -9,7 +9,7 @@ import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
 import { hintMarksFor } from '../../../src/content/help';
 import type { Demo } from '../../../src/content/types';
-import { EN, acceptedPositions, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
+import { EN, FR, acceptedPositions, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -677,6 +677,8 @@ describe('show me demos', () => {
         expect((m.at(-1) as number) - midiAt(root), `${id}#${s}`).toBe(SEMIS[iv]);
         const marks = hintMarksFor(ex);
         expect(marks.map(posKey)).toContain(posKey(root));
+        const up = d.steps.find((st) => st.caption?.key === 'demo.shape.string');
+        if (up) for (const ctx of [EN]) expect(render(up.caption!, ctx)).toMatch(/^Next string, same fret: \+\d, \d+ half steps in all$/);
         for (const mk of marks) expect(mk.fret).toBe(root.fret);
       }
     }
@@ -707,14 +709,18 @@ describe('show me demos', () => {
       const sc = board(d);
       expect(keys(sc.points.map((p) => p.pos))).toEqual(keys(all));
       expect(d.answerFocus).toHaveLength(all.length);
-      // Missing the tonic: its spots are the last ones lit before the summary.
-      const tonicPc = notePc((ex.prompt.text.params?.tonic as { note: Note }).note);
-      const partial = all.filter((p) => pcAt(p) !== tonicPc);
-      const dm = demoOf(ex, { type: 'fret-build', positions: partial });
-      const order = dm.steps.flatMap((st) => (st.focus.length === 1 ? st.focus : []));
-      const tonicAt = order.map((i, k) => (pcAt(board(dm).points[i]!.pos) === tonicPc ? k : -1)).filter((k) => k >= 0);
-      expect(tonicAt.length, `#${s}`).toBeGreaterThan(0);
-      expect(tonicAt, `#${s}`).toEqual(tonicAt.map((_, k) => order.length - tonicAt.length + k));
+      // One step per degree (all its spots together, degree 1 to 7), then the whole scale.
+      const scalePcs = (ex.prompt.text.params?.tonic as { note: Note }).note;
+      const degPcs = [0, 2, 4, 5, 7, 9, 11].map((x) => mod(notePc(scalePcs) + x, 12));
+      const stepPcs = (dd: Demo) => dd.steps.slice(0, 7).map((st) => [...new Set(st.focus.map((i) => pcAt(board(dd).points[i]!.pos)))]);
+      expect(d.steps, `#${s}`).toHaveLength(8);
+      expect(stepPcs(d), `#${s}`).toEqual(degPcs.map((pc) => [pc]));
+      for (const [k, st] of d.steps.slice(0, 7).entries()) expect(keys(st.focus.map((i) => sc.points[i]!.pos))).toEqual(keys(all.filter((p) => pcAt(p) === degPcs[k])));
+      expect(d.steps[7]!.focus).toHaveLength(all.length);
+      // Missing the tonic: its degree comes last, after degrees 2-7.
+      const tonicPc = degPcs[0] as number;
+      const dm = demoOf(ex, { type: 'fret-build', positions: all.filter((p) => pcAt(p) !== tonicPc) });
+      expect(stepPcs(dm), `#${s}`).toEqual([...degPcs.slice(1), tonicPc].map((pc) => [pc]));
       expect(hintMarksFor(ex)).toEqual([]);
     }
   });
@@ -785,5 +791,21 @@ describe('hint marks are all or nothing', () => {
       }
       if (!['scale-position', 'root-find'].includes(id)) expect(full, `${id} glows sometimes`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('show me polish', () => {
+  beforeAll(initHelpI18n);
+  it('power-build: the hint names the landmarks it glows (fret 5 and fret 12 rules, open notes)', () => {
+    const ex = run('power-build', 1);
+    const h = getTemplate('power-build').hint(ex);
+    const ps = Object.values(h.params ?? {}).flatMap((p) => (typeof p === 'object' && 'rule' in p ? [p.rule] : []));
+    expect(ps).toEqual(expect.arrayContaining(['adjacentStrings', 'octaveFret', 'tuning']));
+  });
+  it('captions: fret moves give the running total in all', () => {
+    expect(render({ key: 'demo.shape.fretUp', params: { count: 6 } }, EN)).toBe('One fret up: 6 half steps in all');
+    expect(render({ key: 'demo.shape.fretDown', params: { count: 6 } }, FR)).toBe('Une case plus bas\u00a0: 6 demi-tons en tout');
+    expect(render({ key: 'demo.shape.string', params: { jump: 5, total: 5 } }, FR)).toBe('Corde suivante, même case\u00a0: +5, soit 5 demi-tons en tout');
+    expect(render({ key: 'demo.fret.twelve', params: { note: { note: { letter: 'E', acc: 0 } } } }, FR)).toBe('Case 12\u00a0: Mi, comme la corde à vide');
   });
 });

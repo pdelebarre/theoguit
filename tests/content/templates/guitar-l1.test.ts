@@ -611,3 +611,16 @@ describe('show me demos', () => {
     }
   });
 });
+
+describe('string-name tap hint explains its glow', () => {
+  beforeAll(initHelpI18n);
+  it('mentions the two E strings (6 and 1) that glow, as a note param', () => {
+    for (let s = 0; s < 40; s++) {
+      const ex = run('string-name', s);
+      if (ex.type !== 'fret-tap') continue;
+      const h = getTemplate('string-name').hint(ex);
+      expect(h.params?.e).toEqual({ note: { letter: 'E', acc: 0 } });
+      expect(hintMarksFor(ex).map((p) => `${p.string}:${p.fret}`)).toEqual(['6:0', '1:0']);
+    }
+  });
+});

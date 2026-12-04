@@ -799,7 +799,7 @@
     },
     "string-name": {
       "hintWhich": "{{lines}} Les cordes sont numérotées de la plus fine, la plus aiguë, à la plus épaisse, la plus grave. Compare la corde marquée aux cinq autres.",
-      "hintTap": "Cherche {{note}} dans l'accordage des cordes à vide. {{tuning}} Touche ensuite la corde correspondante, sans appuyer sur aucune case.",
+      "hintTap": "Cherche {{note}} dans l'accordage des cordes à vide. {{tuning}} Les deux cordes de {{e}}, la 6 et la 1, l'encadrent : compte depuis l'un des deux bords. Touche ensuite la corde correspondante, sans appuyer sur aucune case.",
       "whyWhich": "Corde {{n}} : les cordes sont numérotées de la plus fine (1) à la plus épaisse (6), et celle-ci sonne {{note}} à vide.",
       "yoursWhich": "La corde {{m}} donne {{note}} à vide, pas la corde marquée.",
       "whyTap": "{{note}} est la note à vide de la corde {{n}}. {{tuning}}",
@@ -883,7 +883,7 @@
       "yoursOut": "{{note}} n'est pas dans la gamme de {{tonic}} majeur."
     },
     "power-build": {
-      "hint": "{{shape}} Pour trouver la fondamentale de {{chord}}, pars des notes à vide. {{tuning}}",
+      "hint": "{{shape}} Pour trouver la fondamentale de {{chord}}, pars d'un repère de sa corde. {{tuning}} {{adjacent}} {{octave}}",
       "why": "{{chord}} = {{root}} + {{fifth}} : touche la fondamentale {{root}} et la quinte {{fifth}} (tu peux ajouter {{root}} à l'octave).",
       "yoursExtra": "{{note}} n'est pas dans {{chord}} : il ne contient que {{root}} et {{fifth}}.",
       "yoursMissing": "Il manque encore {{note}}."
@@ -996,7 +996,7 @@
     "fret": {
       "open": "Corde {{string}} à vide : {{note}}",
       "at": "Case {{fret}} : {{note}}",
-      "twelve": "Case 12 : {{note}}, comme à vide",
+      "twelve": "Case 12 : {{note}}, comme la corde à vide",
       "found": "Case {{fret}} : voilà {{note}} !",
       "openFound": "Corde {{string}} à vide : c'est {{note}} !",
       "twelveFound": "Case 12 : encore {{note}}, une octave plus haut !"
@@ -1026,11 +1026,11 @@
     },
     "shape": {
       "root": "Fondamentale : {{note}}",
-      "string": "Corde suivante, même case : +{{jump}} → {{total}}",
-      "fretUp_one": "Une case plus haut : {{count}} demi-ton",
-      "fretUp_other": "Une case plus haut : {{count}} demi-tons",
-      "fretDown_one": "Une case plus bas : {{count}} demi-ton",
-      "fretDown_other": "Une case plus bas : {{count}} demi-tons"
+      "string": "Corde suivante, même case : +{{jump}}, soit {{total}} demi-tons en tout",
+      "fretUp_one": "Une case plus haut : {{count}} demi-ton en tout",
+      "fretUp_other": "Une case plus haut : {{count}} demi-tons en tout",
+      "fretDown_one": "Une case plus bas : {{count}} demi-ton en tout",
+      "fretDown_other": "Une case plus bas : {{count}} demi-tons en tout"
     },
     "missing": {
       "found": "Le degré {{n}} n'a pas de point : {{note}}, c'est ici !"

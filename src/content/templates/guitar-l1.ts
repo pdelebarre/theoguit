@@ -131,7 +131,7 @@ const stringName: Template = {
   },
   hint(ex): Text {
     if (ex.type === 'choice') return { key: 'help.string-name.hintWhich', params: { lines: ruleP('stringLines') } };
-    return { key: 'help.string-name.hintTap', params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning') } };
+    return { key: 'help.string-name.hintTap', params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning'), e: noteP(stripOctave(STANDARD_TUNING[6])) } };
   },
   explain(ex, answer): Text[] {
     const open = (n: number): Text['params'] => ({ note: noteP(stripOctave(STANDARD_TUNING[n as StringNum])) });
