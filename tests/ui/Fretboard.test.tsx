@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { initI18n } from '../../src/i18n';
 import { Fretboard } from '../../src/ui/fretboard/Fretboard';
@@ -15,6 +15,59 @@ describe('Fretboard', () => {
   it('renders 6 strings x 13 frets of buttons for [0,12]', () => {
     render(<Fretboard fretRange={[0, 12]} />);
     expect(screen.getAllByRole('button')).toHaveLength(78);
+  });
+
+  describe('scrolls what matters into view (phones scroll the board sideways)', () => {
+    const CELL = 44;
+    function setup(width: number) {
+      const scrollTo = vi.fn();
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });
+      HTMLElement.prototype.scrollTo = scrollTo as unknown as typeof HTMLElement.prototype.scrollTo;
+      return scrollTo;
+    }
+    const origScrollTo = HTMLElement.prototype.scrollTo;
+    afterEach(() => {
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+      HTMLElement.prototype.scrollTo = origScrollTo;
+    });
+    const left = (fn: ReturnType<typeof vi.fn>) => (fn.mock.calls.at(-1)?.[0] as ScrollToOptions).left;
+
+    it('centres the revealed answer together with the wrong pick when both fit', () => {
+      const scrollTo = setup(296);
+      render(
+        <Fretboard
+          fretRange={[0, 12]}
+          marks={[{ pos: { string: 6, fret: 10 }, label: '', style: 'correct' }]}
+          selected={[{ string: 6, fret: 11 }]}
+        />,
+      );
+      // frets 10 and 11 centres: 462 and 506 → midpoint 484 → left 484 - 148
+      expect(left(scrollTo)).toBe(484 - 148);
+    });
+
+    it('centres the answer itself when it and the pick are too far apart', () => {
+      const scrollTo = setup(296);
+      render(
+        <Fretboard
+          fretRange={[0, 12]}
+          marks={[{ pos: { string: 6, fret: 10 }, label: '', style: 'correct' }]}
+          selected={[{ string: 6, fret: 1 }]}
+        />,
+      );
+      expect(left(scrollTo)).toBe(10 * CELL + CELL / 2 - 148);
+    });
+
+    it('brings the hint glow into view when nothing is revealed', () => {
+      const scrollTo = setup(296);
+      render(<Fretboard fretRange={[0, 12]} glow={[{ string: 6, fret: 12 }]} />);
+      expect(left(scrollTo)).toBe(12 * CELL + CELL / 2 - 148);
+    });
+
+    it('does not scroll when there is nothing to show', () => {
+      const scrollTo = setup(296);
+      render(<Fretboard fretRange={[0, 12]} />);
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
   });
 
   it('taps a cell', () => {

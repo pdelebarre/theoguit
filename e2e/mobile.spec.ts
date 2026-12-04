@@ -22,6 +22,21 @@ test('360x740: no horizontal scroll on main screens, Check visible on a fretboar
   expect(await noHorizontalScroll(page)).toBe(true);
 });
 
+test('360x740: after a wrong tap the answer board scrolls the correct fret into view', async ({ page }) => {
+  await seedProgress(page);
+  await page.goto('/lesson/G2-1?seed=1');
+  await dismissCard(page);
+  await page.waitForFunction(() => typeof window.__theoguitAnswer === 'function');
+  const right = await page.evaluate(() => window.__theoguitAnswer!());
+  if (right?.type !== 'fret-tap') throw new Error(`expected a fret-tap exercise, got ${right?.type}`);
+  const { string, fret } = right.pos;
+  await page.evaluate((pos) => window.__theoguitSubmit?.({ type: 'fret-tap', pos }), { string, fret: fret === 12 ? 11 : fret + 1 });
+  await expect(page.locator('.feedback')).toHaveAttribute('data-correct', 'false');
+  const correct = page.locator('.fretboard').first().locator('[data-mark="correct"]').first();
+  await expect(correct).toBeInViewport({ ratio: 1 });
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
 test('360x740: onboarding fits', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/onboarding/);
