@@ -1,7 +1,7 @@
 .tuner, .calib { display: flex; flex-direction: column; gap: 16px; max-width: 480px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 .tuner > h1, .calib > h1, .calib h2, .tuner h2 { margin: 0; }
 .tuner h2 { font-size: 1.1rem; font-weight: 800; }
-.tuner__intro { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.tuner__intro { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .mic__privacy { margin: 0; padding: 12px 16px; border: 2px dashed var(--c-secondary); border-radius: var(--radius); background: var(--c-surface); font-weight: 700; }
 .mic__error { margin: 0; font-weight: 700; padding: 12px 16px; border: 2px solid var(--c-error); border-radius: var(--radius); background: color-mix(in srgb, var(--c-error) 14%, var(--c-surface)); }
 .tuner__note { font-size: clamp(4rem, 22vw, 7rem); font-weight: 900; line-height: 1; text-align: center; min-height: 1em; }
@@ -20,6 +20,8 @@
 .tuner__strings { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 8px; }
 .tuner__string { min-height: 56px; min-width: 44px; font: inherit; font-size: 1.25rem; font-weight: 900; color: var(--c-text); background: var(--c-surface); border: 2px solid var(--c-border); border-bottom-width: 4px; border-radius: var(--radius); cursor: pointer; }
 .tuner__string:active { transform: translateY(2px); border-bottom-width: 2px; }
+/* The string being tuned: filled and outlined, not colour only. */
+.tuner__string[data-active] { color: var(--c-on-secondary); background: var(--c-secondary); border-color: var(--c-secondary-dark); outline: 3px solid var(--c-text); outline-offset: 2px; }
 .calib__step { margin: 0; color: var(--c-muted); font-weight: 700; }
 .calib__result { margin: 0; min-height: 1.5em; font-weight: 800; }
 .calib__result[data-state='good'] { color: var(--c-success); }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { Exercise } from '../../content/types';
 import type { DetectState } from '../../mic/detector';
 import type { MicInput } from '../../mic/input';
@@ -7,6 +8,8 @@ import { useNoteFormatter } from '../../i18n';
 import { fromMidi, type PitchClass } from '../../theory';
 import { appStore } from '../../store/appStore';
 import { Button } from '../Button';
+import { ConfirmDialog } from '../ConfirmDialog';
+import '../tools/tools.css';
 import type { MicLib } from './micSession';
 import './mic.css';
 
@@ -29,6 +32,11 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
   const [attempt, setAttempt] = useState(0);
   const [st, setSt] = useState<DetectState>({ state: 'listening' });
   const [missedOnce, setMissedOnce] = useState(false);
+  /** Misses (close or timeout) in this exercise: from the second one, an out-of-tune guitar is a likely cause. */
+  const [misses, setMisses] = useState(0);
+  const [confirmTuner, setConfirmTuner] = useState(false);
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   /** Screen-reader announcement: set on each state change (and once on entering `close`, with the names). */
   const [announce, setAnnounce] = useState('');
   const done = useRef(false);
@@ -39,6 +47,7 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
     setSt({ state: 'listening' });
     const detector = lib.createDetector(exercise.target, { noiseRms: lib.loadCalibration()?.noiseRms ?? 0 });
     let last: DetectState = { state: 'listening' };
+    let missedThisAttempt = false;
     const off = mic.frames((f) => {
       if (done.current) return;
       const next = detector.push(f);
@@ -52,6 +61,11 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
       }
       setSt(next);
       if (next.state !== 'listening') setMissedOnce(true);
+      // Counted on entering a miss: `close` updates its note lists without being a new miss.
+      if ((next.state === 'close' || next.state === 'timeout') && missedThisAttempt === false) {
+        missedThisAttempt = true;
+        setMisses((n) => n + 1);
+      }
     });
     return off;
   }, [attempt, mic, lib, exercise.target]);
@@ -104,6 +118,24 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
         <Button variant="secondary" onClick={onUseScreen}>{t('mic.play.useScreen')}</Button>
         {missedOnce && <Button variant="ghost" onClick={override}>{t('mic.play.appWrong')}</Button>}
       </div>
+      {misses >= 2 && (
+        <div className="outoftune">
+          <span>{t('tools.outOfTune')}</span>
+          <Button variant="ghost" onClick={() => setConfirmTuner(true)}>
+            <span aria-hidden="true">🎸 </span>{t('tools.openTuner')}
+          </Button>
+        </div>
+      )}
+      {confirmTuner && (
+        <ConfirmDialog
+          title={t('tools.leaveTitle')}
+          body={t('tools.leaveBody')}
+          cancelLabel={t('tools.leaveCancel')}
+          confirmLabel={t('tools.leaveConfirm')}
+          onCancel={() => setConfirmTuner(false)}
+          onConfirm={() => navigate(`/tuner?return=${encodeURIComponent(pathname + search)}`)}
+        />
+      )}
     </div>
   );
 }

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { localDay } from '../../game/progress';
 import { appStore, useAppStore } from '../../store/appStore';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { useMicSession } from './micSession';
+import { takeTuneNudge } from '../tools/links';
 import './mic.css';
+import '../tools/tools.css';
 
 export interface MicToggleProps {
   /** The lesson already has answers, so leaving for mic setup (which restarts it) asks first. */
@@ -28,9 +31,18 @@ export function MicToggle({ answered = false, playOnScreen = false, hasPlay = tr
   const micMode = useAppStore((s) => s.micMode);
   const [confirmSetup, setConfirmSetup] = useState(false);
   const [nextLessonNote, setNextLessonNote] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const [confirmTuner, setConfirmTuner] = useState(false);
   if (!session) return null;
   const on = micMode;
-  const goSetup = () => navigate(`/mic-setup?return=${encodeURIComponent(pathname + search)}`);
+  const here = encodeURIComponent(pathname + search);
+  const goSetup = () => navigate(`/mic-setup?return=${here}`);
+  const goTuner = () => navigate(`/tuner?return=${here}`);
+  /** Turned on: once a day, suggest a quick tune-up. */
+  const turnedOn = () => {
+    appStore.getState().setMicMode(true);
+    if (takeTuneNudge(localDay(new Date()))) setNudge(true);
+  };
   const needSetup = () => {
     if (answered) setConfirmSetup(true);
     else goSetup();
@@ -40,12 +52,13 @@ export function MicToggle({ answered = false, playOnScreen = false, hasPlay = tr
     if (on || session.opening) {
       session.close();
       setNextLessonNote(false);
+      setNudge(false);
       appStore.getState().setMicMode(false);
       return;
     }
     if (playOnScreen) {
       const r = await session.open();
-      if (r === 'on') appStore.getState().setMicMode(true);
+      if (r === 'on') turnedOn();
       else if (r === 'error') appStore.getState().setMicMode(false);
       else if (r === 'setup') needSetup();
       return;
@@ -53,7 +66,7 @@ export function MicToggle({ answered = false, playOnScreen = false, hasPlay = tr
     const r = await session.ready();
     if (r === 'setup') needSetup();
     else if (r === 'ready') {
-      appStore.getState().setMicMode(true);
+      turnedOn();
       if (!hasPlay) setNextLessonNote(true);
     }
   };
@@ -77,6 +90,23 @@ export function MicToggle({ answered = false, playOnScreen = false, hasPlay = tr
       </button>
       {session.error && !on && <p role="alert" className="mic__error mictoggle__error">{t(session.error)}</p>}
       {nextLessonNote && on && !hasPlay && <p role="status" className="mictoggle__note">{t('mic.nextLesson')}</p>}
+      {nudge && on && (
+        <p role="status" className="mictoggle__nudge">
+          <button type="button" onClick={() => (answered ? setConfirmTuner(true) : goTuner())}>
+            {t('tools.nudge')}<span aria-hidden="true"> →</span>
+          </button>
+        </p>
+      )}
+      {confirmTuner && (
+        <ConfirmDialog
+          title={t('tools.leaveTitle')}
+          body={t('tools.leaveBody')}
+          cancelLabel={t('tools.leaveCancel')}
+          confirmLabel={t('tools.leaveConfirm')}
+          onCancel={() => setConfirmTuner(false)}
+          onConfirm={goTuner}
+        />
+      )}
       {confirmSetup && (
         <ConfirmDialog
           title={t('mic.setupConfirm.title')}

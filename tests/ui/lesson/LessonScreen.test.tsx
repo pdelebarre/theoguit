@@ -16,6 +16,7 @@ import { getTemplate } from '../../../src/content/templates';
 import { createRng } from '../../../src/content/rng';
 import { demoFor } from '../../../src/content/help';
 import { createFakeMic, silentFrame, type FakeMic } from '../mic/fakeMic';
+import { localDay } from '../../../src/game/progress';
 
 const mk = (id: string): Exercise => ({
   id,
@@ -346,11 +347,16 @@ describe('LessonScreen mic mode (Task 9)', () => {
               element={<LessonScreen lessonId="L1" mode={o.mode ?? 'lesson'} micCapable={o.micCapable ?? true} exercises={o.exercises ?? [mk('b'), playEx]} mic={mic} />}
             />
             <Route path="/mic-setup" element={<SetupProbe />} />
+            <Route path="/tuner" element={<TunerProbe />} />
             <Route path="/done" element={<EndScreen />} />
           </Routes>
         </MemoryRouter>
       </AudioProvider>,
     );
+  }
+  function TunerProbe() {
+    const loc = useLocation();
+    return <div data-testid="tuner">{loc.search}</div>;
   }
   function SetupProbe() {
     const loc = useLocation();
@@ -376,6 +382,8 @@ describe('LessonScreen mic mode (Task 9)', () => {
     act(() => appStore.getState().resetProgress());
     act(() => appStore.getState().setSettings({ locale: 'en' }));
     act(() => appStore.getState().setMicMode(false));
+    // Today's tune-up nudge already shown: only its own test sees it.
+    localStorage.setItem('theoguit.tuneNudge', localDay(new Date()));
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -459,6 +467,44 @@ describe('LessonScreen mic mode (Task 9)', () => {
     fireEvent.click(startListening());
     expect(openMic).toHaveBeenCalledTimes(1); // inside the tap (iOS)
     expect(await screen.findByRole('status')).toHaveTextContent(/Listening/);
+  });
+
+  it('turning on suggests a tune-up once a day; before any answer it goes straight to the tuner, then back', async () => {
+    localStorage.removeItem('theoguit.tuneNudge');
+    setupMic(micLib());
+    await act(async () => undefined);
+    await turnOn();
+    const nudge = screen.getByRole('button', { name: /Tuned up\? Check in 10 seconds/ });
+    fireEvent.click(toggle()); // off: the nudge goes
+    expect(screen.queryByRole('button', { name: /Tuned up/ })).toBeNull();
+    expect(nudge).not.toBeInTheDocument();
+    await turnOn(); // same day: no second nudge
+    expect(screen.queryByRole('button', { name: /Tuned up/ })).toBeNull();
+    expect(localStorage.getItem('theoguit.tuneNudge')).toBe(localDay(new Date()));
+  });
+
+  it('the tune-up nudge leads to the tuner with the lesson as the way back', async () => {
+    localStorage.removeItem('theoguit.tuneNudge');
+    setupMic(micLib());
+    await act(async () => undefined);
+    await turnOn();
+    fireEvent.click(screen.getByRole('button', { name: /Tuned up/ }));
+    expect(screen.getByTestId('tuner')).toHaveTextContent('?return=%2Flesson%2FL1');
+  });
+
+  it('the tune-up nudge after an answer asks first: the lesson starts over', async () => {
+    localStorage.removeItem('theoguit.tuneNudge');
+    setupMic(micLib());
+    await act(async () => undefined);
+    await answerCorrect();
+    await turnOn();
+    fireEvent.click(screen.getByRole('button', { name: /Tuned up/ }));
+    expect(screen.getByRole('dialog', { name: 'Tune your guitar?' })).toHaveTextContent('This lesson starts over when you come back.');
+    fireEvent.click(screen.getByRole('button', { name: 'Stay here' }));
+    expect(screen.queryByTestId('tuner')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Tuned up/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the tuner' }));
+    expect(screen.getByTestId('tuner')).toBeInTheDocument();
   });
 
   it('a lesson built without play exercises: toggling on says they start next lesson and opens nothing', async () => {

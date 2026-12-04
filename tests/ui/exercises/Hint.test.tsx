@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import i18n from 'i18next';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import type { Text } from '../../../src/content/types';
 import { appStore } from '../../../src/store/appStore';
 import { MicProvider, type MicLib } from '../../../src/ui/mic/micSession';
@@ -107,9 +108,11 @@ describe('play hints follow the displayed form', () => {
     render(
       <AudioProvider engine={createSilentEngine()}>
         <NoteContextProvider value={ctx}>
+          <MemoryRouter>
           <MicProvider initial={{ mic: createFakeMic(), lib }}>
             <ExerciseView exercise={play} onSubmit={vi.fn()} onContinue={vi.fn()} showHint />
           </MicProvider>
+          </MemoryRouter>
         </NoteContextProvider>
       </AudioProvider>,
     );

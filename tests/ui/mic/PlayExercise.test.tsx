@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Answer, Exercise } from '../../../src/content/types';
 import { initI18n, NoteContextProvider } from '../../../src/i18n';
@@ -55,9 +56,11 @@ function setup(opts: { open?: boolean } = {}) {
   const onSubmit = vi.fn<(a: Answer) => void>();
   render(
     <NoteContextProvider value={{ naming: 'letter', locale: 'en' }}>
+      <MemoryRouter>
       <MicProvider initial={opts.open === false ? undefined : { mic, lib }}>
         <ExerciseView exercise={playEx} onSubmit={onSubmit} onContinue={() => undefined} />
       </MicProvider>
+      </MemoryRouter>
     </NoteContextProvider>,
   );
   return { ctl, onSubmit };
@@ -163,4 +166,55 @@ describe('PlayExercise (mic mode)', () => {
     expect(correctAnswerFor(playEx, { listening: true })).toEqual({ type: 'play', result: 'correct' });
     expect(correctAnswerFor(playEx)).toEqual({ type: 'choice', index: 0 });
   });
+
+  describe('out of tune?', () => {
+    function Probe() {
+      return <div data-testid="tuner">{useLocation().search}</div>;
+    }
+    function setupInLesson() {
+      const { lib, ctl } = fakeLib();
+      render(
+        <NoteContextProvider value={{ naming: 'letter', locale: 'en' }}>
+          <MemoryRouter initialEntries={['/lesson/G3-1?seed=4']}>
+            <MicProvider initial={{ mic, lib }}>
+              <Routes>
+                <Route path="/lesson/:id" element={<ExerciseView exercise={playEx} onSubmit={() => undefined} onContinue={() => undefined} />} />
+                <Route path="/tuner" element={<Probe />} />
+              </Routes>
+            </MicProvider>
+          </MemoryRouter>
+        </NoteContextProvider>,
+      );
+      return ctl;
+    }
+    const offer = () => screen.queryByRole('button', { name: /Open the tuner/ });
+
+    it('offered from the second miss, not the first; close updates are not new misses', () => {
+      const ctl = setupInLesson();
+      emit({ state: 'close', heard: [0], missing: [4, 7], extra: [] }, ctl);
+      emit({ state: 'close', heard: [0, 4], missing: [7], extra: [] }, ctl);
+      expect(offer()).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      emit({ state: 'listening' }, ctl);
+      emit({ state: 'timeout' }, ctl);
+      expect(offer()).toBeInTheDocument();
+      expect(screen.getByText('Notes sound off? Your guitar may be out of tune.')).toBeInTheDocument();
+    });
+
+    it('asks first (the lesson starts over), then opens the tuner with the lesson as the way back', () => {
+      const ctl = setupInLesson();
+      emit({ state: 'timeout' }, ctl);
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      emit({ state: 'listening' }, ctl);
+      emit({ state: 'timeout' }, ctl);
+      fireEvent.click(offer()!);
+      expect(screen.getByRole('dialog', { name: 'Tune your guitar?' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Stay here' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      fireEvent.click(offer()!);
+      fireEvent.click(screen.getByRole('button', { name: 'Go to the tuner' }));
+      expect(screen.getByTestId('tuner')).toHaveTextContent('?return=%2Flesson%2FG3-1%3Fseed%3D4');
+    });
+  });
 });
+

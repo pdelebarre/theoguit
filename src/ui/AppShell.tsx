@@ -1,12 +1,14 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAudio } from '../audio/engine';
 import { NoteContextProvider } from '../i18n';
 import { localDay } from '../game/progress';
 import { streakStatus } from '../game/streak';
 import { useAppStore } from '../store/appStore';
+import { isLessonPath } from './tools/links';
+import { ToolsSheet } from './tools/ToolsSheet';
 
 function Flame() {
   return (
@@ -26,6 +28,16 @@ function Gear() {
   );
 }
 
+/** A tuning fork: the practice tools. */
+function Fork() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 2v8a4 4 0 0 0 8 0V2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M12 14v8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const settings = useAppStore((s) => s.progress.settings);
@@ -34,6 +46,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { locale, naming, theme, soundOn } = settings;
   const audio = useAudio();
   const streakNow = streakStatus(streak, localDay(new Date())).current;
+  const { pathname } = useLocation();
+  const [tools, setTools] = useState(false);
+  const showTools = !isLessonPath(pathname);
 
   useEffect(() => {
     if (i18n.language !== locale) void i18n.changeLanguage(locale);
@@ -63,11 +78,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="sr-only">{t('shell.xp', { count: xpTotal })}</span>
           </span>
           <span className="topbar__spacer" />
+          {showTools && (
+            <button type="button" className="topbar__link topbar__tools" aria-label={t('tools.open')} aria-haspopup="dialog" onClick={() => setTools(true)}>
+              <Fork />
+            </button>
+          )}
           <Link className="topbar__link" to="/settings" aria-label={t('shell.settings')}>
             <Gear />
           </Link>
         </header>
         <main className="shell__main">{children}</main>
+        {tools && showTools && <ToolsSheet onClose={() => setTools(false)} />}
       </div>
     </NoteContextProvider>
   );

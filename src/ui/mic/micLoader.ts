@@ -1,4 +1,5 @@
 import type { MicInput } from '../../mic/input';
+import { safePath } from '../tools/links';
 
 /** Opens the mic (test seam for `openMic`); `opts.ctx` is the AudioContext made in the user gesture. */
 export type MicFactory = (opts?: { ctx?: AudioContext }) => Promise<MicInput>;
@@ -14,8 +15,7 @@ export function errorKey(e: unknown): string {
 }
 
 /** Only in-app paths: no protocol-relative URLs, backslashes or control characters. */
-// eslint-disable-next-line no-control-regex
-export const safeReturn = (r: string | null): string => (r && /^\/(?![/\\])[^\\\u0000-\u001f]*$/.test(r) ? r : '/settings');
+export const safeReturn = (r: string | null): string => safePath(r) ?? '/settings';
 
 /** Calls `onHidden` when the page goes to the background (the mic must not keep listening). */
 export function onPageHidden(onHidden: () => void): () => void {

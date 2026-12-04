@@ -1,11 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../../../src/i18n';
 import type { Accent, Meter } from '../../../src/metronome/logic';
 import type { MetronomeEngine } from '../../../src/metronome/engine';
 import { MetronomeScreen } from '../../../src/ui/metronome/MetronomeScreen';
-import { SettingsScreen } from '../../../src/ui/screens/SettingsScreen';
 
 type BeatCb = (beat: number, accent: Accent, delayMs: number) => void;
 
@@ -292,20 +291,30 @@ describe('MetronomeScreen', () => {
   });
 });
 
-describe('Settings link', () => {
-  it('lists the metronome right after the tuner', () => {
+describe('getting around', () => {
+  const at = (path: string) =>
     render(
-      <MemoryRouter initialEntries={['/settings']}>
-        <Routes>
-          <Route path="/settings" element={<SettingsScreen />} />
-        </Routes>
+      <MemoryRouter initialEntries={[path]}>
+        <MetronomeScreen loadEngine={() => Promise.resolve(createFakeEngine())} />
       </MemoryRouter>,
     );
-    const links = [...document.querySelectorAll('.settings__links a')].map((a) => a.getAttribute('href'));
-    const i = links.indexOf('/tuner');
-    expect(i).toBeGreaterThanOrEqual(0);
-    expect(links[i + 1]).toBe('/metronome');
-    expect(screen.getByRole('link', { name: 'Open the metronome' })).toBeInTheDocument();
+
+  it('Back goes Home and the tuner link has no return when opened from Tools', () => {
+    at('/metronome');
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Tune first?' })).toHaveAttribute('href', '/tuner');
+    expect(screen.queryByRole('link', { name: /Settings/ })).toBeNull();
+  });
+
+  it('opened from a lesson: Back returns there and the tuner link carries the way back', () => {
+    at('/metronome?return=%2Flesson%2FT3-1');
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/lesson/T3-1');
+    expect(screen.getByRole('link', { name: 'Tune first?' })).toHaveAttribute('href', '/tuner?return=%2Flesson%2FT3-1');
+  });
+
+  it('an unsafe return is ignored', () => {
+    at('/metronome?return=%2F%2Fevil.example');
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/');
   });
 
   describe('races and chatter', () => {

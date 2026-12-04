@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Answer, Exercise } from '../../../src/content/types';
 import { initI18n } from '../../../src/i18n';
@@ -33,9 +34,11 @@ describe('e2e hook on a play exercise', () => {
     const onSubmit = vi.fn<(a: Answer) => void>();
     act(() => appStore.getState().setMicMode(true));
     const view = render(
+      <MemoryRouter>
       <MicProvider initial={{ mic: createFakeMic(), lib }}>
         <ExerciseView exercise={playEx} onSubmit={onSubmit} onContinue={() => undefined} />
-      </MicProvider>,
+      </MicProvider>
+      </MemoryRouter>,
     );
     const a = window.__theoguitAnswer!()!;
     expect(a).toEqual({ type: 'play', result: 'correct' });

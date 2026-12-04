@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AudioProvider, createSilentEngine } from '../../../src/audio/engine';
 import { initI18n, NoteContextProvider } from '../../../src/i18n';
 import { MicOpenError } from '../../../src/mic/input';
-import { TunerScreen } from '../../../src/ui/mic/TunerScreen';
+import { TunerScreen, stringFor } from '../../../src/ui/mic/TunerScreen';
 import { createFakeMic, sineFrame, silentFrame } from './fakeMic';
 
 beforeAll(async () => {
@@ -143,4 +143,43 @@ describe('TunerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start tuner' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/blocked/);
   });
+
+  it('highlights the string being tuned: low E and high E stay apart', async () => {
+    const mic = await start();
+    const btn = (n: number) => screen.getByRole('button', { name: new RegExp(`^String ${n},`) });
+    act(() => mic.emit(sineFrame(100, 82.41))); // E2: string 6
+    await waitFor(() => expect(btn(6)).toHaveAttribute('data-active', 'true'));
+    expect(btn(1)).not.toHaveAttribute('data-active');
+    act(() => mic.emit(sineFrame(200, 329.63))); // E4: string 1
+    await waitFor(() => expect(btn(1)).toHaveAttribute('data-active', 'true'));
+    expect(btn(6)).not.toHaveAttribute('data-active');
+  });
+
+  it('stringFor: the nearest open string within 3 semitones, else none', () => {
+    expect(stringFor(40)).toBe(6); // E2
+    expect(stringFor(42)).toBe(6); // F#2, closer to E2 than A2
+    expect(stringFor(44)).toBe(5); // G#2, one below A2
+    expect(stringFor(64)).toBe(1); // E4
+    expect(stringFor(36)).toBeNull(); // C2, too far below
+    expect(stringFor(72)).toBeNull(); // C5, too far above
+  });
+
+  it('Back goes to the return target (Home by default); the metronome link carries it on', () => {
+    const v = render(
+      <MemoryRouter initialEntries={['/tuner?return=%2Flesson%2FG3-1']}>
+        <TunerScreen micFactory={() => Promise.resolve(createFakeMic())} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/lesson/G3-1');
+    expect(screen.getByRole('link', { name: 'Open the metronome' })).toHaveAttribute('href', '/metronome?return=%2Flesson%2FG3-1');
+    v.unmount();
+    render(
+      <MemoryRouter initialEntries={['/tuner']}>
+        <TunerScreen micFactory={() => Promise.resolve(createFakeMic())} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: /Settings/ })).toBeNull();
+  });
 });
+

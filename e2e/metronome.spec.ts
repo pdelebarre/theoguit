@@ -7,10 +7,11 @@ test.use({ locale: 'en-US' });
 const activeIndex = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll('.metro__dot')].findIndex((d) => d.getAttribute('data-active') === 'true'));
 
-test('open from Settings, start: beat dots light up and advance, stop', async ({ page }) => {
+test('open from Tools, start: beat dots light up and advance, stop', async ({ page }) => {
   await seedProgress(page);
-  await page.goto('/settings');
-  await page.getByRole('link', { name: 'Open the metronome' }).click();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await page.getByRole('dialog', { name: 'Tools' }).getByRole('link', { name: /Metronome/ }).click();
   await expect(page).toHaveURL(/\/metronome$/);
   await expect(page.getByRole('heading', { name: 'Metronome' })).toBeVisible();
   await expect(page.locator('.metro__dot')).toHaveCount(4);
@@ -53,4 +54,17 @@ test.describe('360x740', () => {
     await expect(page.locator('.metro__dot')).toHaveCount(6);
     expect(await fits()).toBe(true);
   });
+});
+
+test('Tools sheet: no serious a11y violations; the tuner opens from it and Back returns Home', async ({ page }) => {
+  await seedProgress(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await expect(page.getByRole('dialog', { name: 'Tools' })).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await page.getByRole('dialog', { name: 'Tools' }).getByRole('link', { name: /Tuner/ }).click();
+  await expect(page.getByRole('heading', { name: 'Tuner' })).toBeVisible();
+  await page.getByRole('link', { name: /Back/ }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
