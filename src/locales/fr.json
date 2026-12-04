@@ -133,6 +133,7 @@
     "resetConfirm": "Oui, tout réinitialiser",
     "resetCancel": "Garder ma progression",
     "tuner": "Ouvrir l'accordeur",
+    "metronome": "Ouvrir le métronome",
     "micSetup": "Régler à nouveau le micro"
   },
   "achievement": {
@@ -1062,6 +1063,33 @@
       "beat": "Temps {{n}}",
       "bar": "Une mesure, {{count}} temps",
       "steps": "Toutes les étapes"
+    }
+  },
+  "metronome": {
+    "title": "Métronome",
+    "start": "Lancer",
+    "stop": "Arrêter",
+    "slower": "Plus lent",
+    "faster": "Plus rapide",
+    "tempoLabel": "Tempo (BPM)",
+    "tap": "Tape le tempo",
+    "meter": "Mesure",
+    "meterLabel": "Mesure {{meter}}",
+    "failed": "Le son n'est pas disponible pour le moment. Réessaie.",
+    "hint": "Astuce : appuie sur Espace pour lancer ou arrêter.",
+    "tempo": {
+      "largo": "Largo",
+      "adagio": "Adagio",
+      "andante": "Andante",
+      "moderato": "Moderato",
+      "allegro": "Allegro",
+      "presto": "Presto"
+    },
+    "announce": {
+      "started": "Métronome lancé, {{bpm}} BPM",
+      "stopped": "Métronome arrêté",
+      "tempo": "{{bpm}} BPM, {{name}}",
+      "meter": "Mesure {{meter}}"
     }
   }
 }

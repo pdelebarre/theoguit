@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAppStore } from './store/appStore';
 import { AppShell } from './ui/AppShell';
@@ -11,6 +12,9 @@ import { PlacementScreen } from './ui/screens/PlacementScreen';
 import { CalibrationScreen } from './ui/mic/CalibrationScreen';
 import { TunerScreen } from './ui/mic/TunerScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
+
+/** Lazy: the metronome screen (and its click engine) stays out of the entry chunk. */
+const MetronomeScreen = lazy(() => import('./ui/metronome/MetronomeScreen').then((m) => ({ default: m.MetronomeScreen })));
 
 /** Users who have not finished onboarding are sent to /onboarding (placement is part of onboarding). */
 function needsOnboarding(onboarded: boolean, pathname: string): boolean {
@@ -34,6 +38,7 @@ export function AppRoutes() {
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/achievements" element={<AchievementsScreen />} />
         <Route path="/tuner" element={<TunerScreen />} />
+        <Route path="/metronome" element={<Suspense fallback={null}><MetronomeScreen /></Suspense>} />
         <Route path="/mic-setup" element={<CalibrationScreen />} />
         <Route path="/about" element={<AboutScreen />} />
         <Route path="*" element={<HomeScreen />} />
