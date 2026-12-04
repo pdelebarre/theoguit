@@ -199,6 +199,7 @@ describe('PlayExercise (mic mode)', () => {
       emit({ state: 'timeout' }, ctl);
       expect(offer()).toBeInTheDocument();
       expect(screen.getByText('Notes sound off? Your guitar may be out of tune.')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(/out of tune/); // announced, not only shown
     });
 
     it('asks first (the lesson starts over), then opens the tuner with the lesson as the way back', () => {

@@ -91,6 +91,12 @@ export function PlayExercise({ exercise, mic, lib, onResult, onUseScreen }: Play
     // eslint-disable-next-line react-hooks/exhaustive-deps -- announce once per state entry, with the names of that moment
   }, [kind]);
 
+  // The out-of-tune offer appears without focus moving: say it once, after the miss itself.
+  useEffect(() => {
+    if (misses === 2) setAnnounce((a) => `${a} ${t('tools.outOfTune')}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the offer first appears
+  }, [misses]);
+
   const override = () => {
     if (done.current) return;
     done.current = true;

@@ -317,6 +317,20 @@ describe('getting around', () => {
     expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/');
   });
 
+  it('Space does nothing while a dialog is open on top (the Tools sheet)', () => {
+    const { engine, loadEngine } = renderScreen();
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    const link = document.createElement('a');
+    link.href = '/tuner';
+    modal.appendChild(link);
+    document.body.appendChild(modal);
+    fireEvent.keyDown(link, { key: ' ' });
+    expect(loadEngine).not.toHaveBeenCalled();
+    expect(engine.start).not.toHaveBeenCalled();
+    modal.remove();
+  });
+
   describe('races and chatter', () => {
     it('Stop while the engine is still loading: never starts, back to Start', async () => {
       const engine = createFakeEngine();

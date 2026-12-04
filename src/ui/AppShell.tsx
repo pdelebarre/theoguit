@@ -7,7 +7,7 @@ import { NoteContextProvider } from '../i18n';
 import { localDay } from '../game/progress';
 import { streakStatus } from '../game/streak';
 import { useAppStore } from '../store/appStore';
-import { isLessonPath } from './tools/links';
+import { isLessonPath, safePath } from './tools/links';
 import { ToolsSheet } from './tools/ToolsSheet';
 
 function Flame() {
@@ -46,9 +46,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { locale, naming, theme, soundOn } = settings;
   const audio = useAudio();
   const streakNow = streakStatus(streak, localDay(new Date())).current;
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [tools, setTools] = useState(false);
   const showTools = !isLessonPath(pathname);
+  // Any navigation (the phone's Back included) closes the sheet.
+  useEffect(() => setTools(false), [pathname]);
+  // From one tool to the other, keep the way back to the lesson.
+  const toolReturn = pathname === '/tuner' || pathname === '/metronome' ? safePath(new URLSearchParams(search).get('return')) : null;
 
   useEffect(() => {
     if (i18n.language !== locale) void i18n.changeLanguage(locale);
@@ -79,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span className="topbar__spacer" />
           {showTools && (
-            <button type="button" className="topbar__link topbar__tools" aria-label={t('tools.open')} aria-haspopup="dialog" onClick={() => setTools(true)}>
+            <button type="button" className="topbar__link topbar__tools" aria-label={t('tools.open')} aria-haspopup="dialog" aria-expanded={tools} onClick={() => setTools(true)}>
               <Fork />
             </button>
           )}
@@ -88,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </header>
         <main className="shell__main">{children}</main>
-        {tools && showTools && <ToolsSheet onClose={() => setTools(false)} />}
+        {tools && showTools && <ToolsSheet returnTo={toolReturn} onClose={() => setTools(false)} />}
       </div>
     </NoteContextProvider>
   );

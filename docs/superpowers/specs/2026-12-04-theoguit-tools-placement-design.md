@@ -9,7 +9,7 @@ Approved by the owner on 2026-12-04, after a UX review: the tuner and metronome 
    - ♩ Metronome: "Keep a steady beat"
 
    It is hidden during lessons, reviews, test-outs, placement and onboarding (`/lesson`, `/review`, `/testout`, `/placement`, `/onboarding`), where leaving would lose the lesson. The sheet has no runtime data, so the entry chunk stays free of the metronome module.
-2. **"Warm up" row on Home**: one compact row with two chips, 🎸 Tune and ♩ Metronome, placed under the goal ring and above the tabs. It shows on the Guitar tab, and on the Theory tab while the next lesson is in the rhythm unit (T3).
+2. **"Warm up" row on Home**: one compact row with two chips, 🎸 Tune and ♩ Metronome, placed just below the tabs, so the tabs never jump when the row comes and goes. It shows on the Guitar tab, and on the Theory tab while the next lesson is in the rhythm unit (T3).
 3. **Contextual entry points**:
    - The rhythm unit (T3) header on Home gets a "♩ Practise with the metronome" link.
    - Play exercise, after a second miss (`close`/`timeout` on attempt 2 or later): "Notes sound off? Your guitar may be out of tune." with an "Open the tuner" button. The button asks first ("This lesson starts over when you come back"), then opens `/tuner?return=<lesson>`.

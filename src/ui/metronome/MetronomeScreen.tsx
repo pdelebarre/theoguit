@@ -138,6 +138,8 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
       if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest(SPACE_OWNERS)) return;
+      if (document.querySelector('[aria-modal="true"]')) return; // a dialog (the Tools sheet) is on top
+
       e.preventDefault(); // no page scroll
       toggleRef.current();
     };
