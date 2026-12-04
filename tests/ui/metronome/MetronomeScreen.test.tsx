@@ -360,6 +360,13 @@ describe('backing tracks', () => {
     expect(engine.style).toBeNull();
   });
 
+  it('on reload a saved style brings its own meter, whatever meter was stored', () => {
+    localStorage.setItem('theoguit.metronome', JSON.stringify({ bpm: 120, meter: '4/4', style: 'waltz' }));
+    renderScreen();
+    expect(screen.getByRole('button', { name: '3/4 time' })).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelectorAll('.metro__dot')).toHaveLength(3);
+  });
+
   it('a saved style this version does not know falls back to the click', () => {
     localStorage.setItem('theoguit.metronome', JSON.stringify({ bpm: 100, meter: '4/4', style: 'zydeco' }));
     renderScreen();

@@ -45,8 +45,9 @@ export function MetronomeScreen({ loadEngine = defaultLoader }: { loadEngine?: E
   const fmt = useNoteFormatter();
   const [{ bpm, meter, style: styleId }, setSettings] = useState(() => {
     const saved = loadSettings();
-    // A style this version does not know falls back to the click.
-    return findStyle(saved.style) ? saved : { ...saved, style: null };
+    // A style this version does not know falls back to the click; a known one brings its own meter.
+    const known = findStyle(saved.style);
+    return known ? { ...saved, meter: known.meter } : { ...saved, style: null };
   });
   const style = findStyle(styleId);
   const [bar, setBar] = useState(0);

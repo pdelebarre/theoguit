@@ -536,4 +536,21 @@ describe('backing tracks', () => {
     expect(make).toHaveBeenCalledTimes(1);
     e.dispose();
   });
+
+  it('back to the click while playing fades the band out at once', async () => {
+    const f = fakeTone();
+    const b = fakeBand();
+    const e = createMetronomeEngine({ tone: f.tone, band: () => b.band });
+    e.setStyle(rock);
+    await e.start();
+    f.advance(0.5);
+    e.setStyle(null);
+    expect(b.disposed).toEqual([f.heard]);
+    const before = b.played.length;
+    f.advance(1);
+    expect(b.played.length).toBe(before);
+    expect(f.clicks.length).toBeGreaterThan(0);
+    e.dispose();
+  });
 });
+

@@ -3,7 +3,7 @@
  *
  * Patterns are one bar of step strings, `stepsPerBeat` steps per metronome beat:
  *   drums and keys: `x` accent, `o` normal, `-` ghost, `.` rest (keys: `.` lets the chord ring on);
- *   bass: `R` root, `3` third, `5` fifth, `6` sixth, `7` seventh, `8` octave,
+ *   bass (E2–D#3 roots): `R` root, `3` third, `5` fifth, `6` sixth, `7` seventh, `8` octave,
  *         `A` a semitone below the next bar's root (a walking approach), `.` lets the note ring.
  * Progressions have one chord per bar.
  */
@@ -170,9 +170,9 @@ export function parseChord(symbol: string): Chord {
   return { root: m[1]! + m[2]!, suffix: m[3]!, pc: (PC[m[1]!]! + acc + 12) % 12, intervals };
 }
 
-/** Bass root between E1 (28) and D#2 (39). */
+/** Bass root between E2 (40) and D#3 (51): an octave above a real bass, so phone speakers play it. */
 function bassRoot(c: Chord): number {
-  return 28 + ((c.pc - 4 + 12) % 12);
+  return 40 + ((c.pc - 4 + 12) % 12);
 }
 
 /** A close keyboard voicing between G3 (55) and about E5: root in C3..B3, low notes lifted an octave. */
@@ -193,7 +193,7 @@ function bassNote(ch: string, chord: Chord, next: Chord): number | null {
     case '8': return root + 12;
     case 'A': {
       const target = bassRoot(next);
-      return target - 1 < 28 ? target + 11 : target - 1;
+      return target - 1 < 40 ? target + 11 : target - 1;
     }
     default: return null;
   }

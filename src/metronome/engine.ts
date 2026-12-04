@@ -216,6 +216,16 @@ export function createMetronomeEngine(deps: { tone?: ToneLike; band?: (tone: Ton
     setStyle(next) {
       if (next === style) return;
       style = next;
+      if (!next && band) {
+        // Back to the click: fade the band out now rather than keeping its synths until Stop.
+        const playing = band;
+        band = null;
+        try {
+          playing.dispose(tone?.immediate() ?? 0);
+        } catch {
+          /* ignore */
+        }
+      }
       if (next) meter = next.meter;
       beat = 0; // the next scheduled beat starts a new bar, from the top of the progression
       bar = 0;

@@ -55,8 +55,8 @@ describe('backing-track styles', () => {
             expect(e.velocity).toBeLessThanOrEqual(1);
             if (e.lane === 'bass') {
               for (const n of e.notes!) {
-                expect(n, s.id).toBeGreaterThanOrEqual(27);
-                expect(n, s.id).toBeLessThanOrEqual(52);
+                expect(n, s.id).toBeGreaterThanOrEqual(39);
+                expect(n, s.id).toBeLessThanOrEqual(64);
               }
             }
             if (e.lane === 'keys') {
@@ -96,7 +96,7 @@ describe('backing-track styles', () => {
   it('rock, bar 1, beat 1: kick, hat, A bass and an A chord, all on the beat', () => {
     const ev = eventsForBeat(findStyle('rock')!, 0, 0);
     expect(ev.filter((e) => e.at === 0).map((e) => e.lane).sort()).toEqual(['bass', 'hat', 'keys', 'kick']);
-    expect(ev.find((e) => e.lane === 'bass')!.notes).toEqual([33]); // A1
+    expect(ev.find((e) => e.lane === 'bass')!.notes).toEqual([45]); // A2
   });
 
   it('swing: the off-beat eighth lands two thirds into the beat', () => {
@@ -109,7 +109,7 @@ describe('backing-track styles', () => {
   it('jazz walks into the next chord a semitone below its root', () => {
     const jazz = findStyle('jazz')!; // Dm7 → G7
     const walk = eventsForBeat(jazz, 0, 3).find((e) => e.lane === 'bass')!;
-    expect(walk.notes).toEqual([30]); // F#1, just under G1 (31)
+    expect(walk.notes).toEqual([42]); // F#2, just under G2 (43)
   });
 
   it('a note rings until the next one: the waltz bass lasts the whole bar', () => {
