@@ -6,7 +6,8 @@ export interface ChipProps {
   lit: boolean;
   answer?: boolean;
   yours?: boolean;
-  pulse?: boolean;
+  /** Pulse the chip ("look here"); a new value restarts the pulse. */
+  pulse?: number;
   onTap?: () => void;
   style?: CSSProperties;
 }
@@ -19,7 +20,7 @@ export function Chip({ label, lit, answer, yours, pulse, onTap, style }: ChipPro
     lit ? 'demo-chip--lit' : 'demo-chip--off',
     answer ? 'demo-chip--answer' : '',
     yours ? 'demo-chip--yours' : '',
-    pulse ? 'demo-chip--pulse' : '',
+    pulse ? `demo-chip--pulse demo-chip--pulse-${pulse % 2 ? 'a' : 'b'}` : '',
   ]
     .filter(Boolean)
     .join(' ');

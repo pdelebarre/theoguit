@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FretPos } from '../../../theory';
 import { useNoteFormatter } from '../../../i18n';
 import { Fretboard, type FretMark } from '../../fretboard/Fretboard';
@@ -10,6 +10,14 @@ const same = (a: FretPos, b: FretPos) => a.string === b.string && a.fret === b.f
 export function FretboardScene({ scene, lit, final, answerFocus, yours, turn }: SceneProps<'fretboard'>) {
   const fmt = useNoteFormatter();
   const [tapped, setTapped] = useState<FretPos | null>(null);
+  // Outside Your turn the board is a picture: not tabbable, not announced as buttons.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (turn) el.removeAttribute('inert');
+    else el.setAttribute('inert', '');
+  }, [turn]);
   const mineIdx = Array.isArray(yours) ? yours : [];
   const wrong: FretMark[] = Array.isArray(yours)
     ? yours.flatMap((i) => {
@@ -28,9 +36,9 @@ export function FretboardScene({ scene, lit, final, answerFocus, yours, turn }: 
         : [],
     ),
   ];
-  const cls = ['demo-board', final ? 'demo-board--glow' : '', turn?.status === 'wrong' ? 'demo-board--pulse' : ''].filter(Boolean).join(' ');
+  const cls = ['demo-board', final ? 'demo-board--glow' : '', turn?.status === 'wrong' ? `demo-board--pulse demo-board--pulse-${turn.tries % 2 ? 'a' : 'b'}` : ''].filter(Boolean).join(' ');
   return (
-    <div className={cls}>
+    <div ref={ref} className={cls} aria-hidden={turn ? undefined : true}>
       <Fretboard
         fretRange={scene.fretRange}
         strings={scene.strings}

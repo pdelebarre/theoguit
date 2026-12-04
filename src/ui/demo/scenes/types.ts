@@ -6,6 +6,8 @@ export type TurnStatus = 'idle' | 'right' | 'wrong';
 /** Your-turn state handed to a scene once the demo has reached its answer. */
 export interface SceneTurn {
   status: TurnStatus;
+  /** Wrong taps so far: each one restarts the target pulse. */
+  tries: number;
   onChip: (index: number) => void;
   onFret: (pos: FretPos) => void;
 }

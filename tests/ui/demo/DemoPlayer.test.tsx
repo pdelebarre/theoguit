@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -167,11 +168,72 @@ describe('DemoPlayer playback', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('controls have accessible names and 44px targets', () => {
+  it('controls have accessible names and a CSS rule giving them (and chips) ≥44px targets', () => {
     mount(d);
     for (const name of [/^Pause$/, /^Previous step$/, /^Next step$/, /^Replay$/]) {
       expect(btn(name)).toHaveClass('demo__ctrl');
     }
+    const css = readFileSync('src/ui/demo/demo.css', 'utf8');
+    for (const sel of ['.demo__ctrl', '.demo-chip']) {
+      const rule = new RegExp(`\\n\\${sel} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+      for (const prop of ['min-width', 'min-height']) {
+        const px = Number(new RegExp(`${prop}:\\s*(\\d+)px`).exec(rule)?.[1]);
+        expect(px, `${sel} ${prop}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
+  it('rapid Next taps land on the last step once each, with no timer left', () => {
+    const { audio } = mount(d);
+    for (let k = 0; k < 20; k++) {
+      const next = btn(/^Next step$/);
+      if (!(next as HTMLButtonElement).disabled) fireEvent.click(next);
+    }
+    expect(caption()).toHaveTextContent(captionText(d, d.steps.length - 1));
+    expect(audio.play).toHaveBeenCalledTimes(d.steps.filter((s) => s.sound).length);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('replay mid-play leaves exactly one pending timer', () => {
+    mount(d);
+    tick();
+    tick();
+    fireEvent.click(btn(/^Replay$/));
+    expect(vi.getTimerCount()).toBe(1);
+    expect(caption()).toHaveTextContent(captionText(d, 0));
+  });
+
+  it('Play after the final step restarts from the top; Pause then stops it', () => {
+    mount(d);
+    playThrough(d);
+    expect(vi.getTimerCount()).toBe(0);
+    fireEvent.click(btn(/^Play$/));
+    expect(caption()).toHaveTextContent(captionText(d, 0));
+    tick();
+    expect(caption()).toHaveTextContent(captionText(d, 1));
+    fireEvent.click(btn(/^Pause$/));
+    tick(3000);
+    expect(caption()).toHaveTextContent(captionText(d, 1));
+    expect(btn(/^Play$/)).toBeInTheDocument();
+  });
+
+  it('a parent re-render with a new-but-equal demo does not restart playback', () => {
+    const audio = engine();
+    const tree = (demo: Demo) => (
+      <AudioProvider engine={audio}>
+        <NoteContextProvider value={ctx}>
+          <DemoPlayer demo={demo} />
+        </NoteContextProvider>
+      </AudioProvider>
+    );
+    const { rerender } = render(tree(d));
+    tick(400);
+    rerender(tree(structuredClone(d)));
+    tick(300);
+    expect(caption()).toHaveTextContent(captionText(d, 1));
+    rerender(tree(structuredClone(d)));
+    tick();
+    expect(caption()).toHaveTextContent(captionText(d, 2));
   });
 });
 
@@ -196,6 +258,29 @@ describe('reduced motion', () => {
     fireEvent.click(btn(/^Play$/));
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('calls onDone once on mount for a demo without Your turn', () => {
+    setReducedMotion(true);
+    const { onDone } = mount(demoOf(gen('scale-step-pattern')));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    fireEvent.click(btn(/^Previous step$/));
+    fireEvent.click(btn(/^Next step$/));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('a matchMedia that throws counts as no reduced motion', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: () => {
+        throw new Error('nope');
+      },
+    });
+    const d = demoOf(gen('scale-step-pattern'));
+    mount(d);
+    expect(caption()).toHaveTextContent(captionText(d, 0));
+    expect(vi.getTimerCount()).toBe(1);
+  });
 });
 
 describe('scenes from real demos', () => {
@@ -203,26 +288,47 @@ describe('scenes from real demos', () => {
     const ex = gen('alphabet-next');
     const d = demoOf(ex);
     expect(d.scene.kind === 'notes' && d.scene.layout).toBe('circle');
-    mount(d);
+    const { onDone, audio } = mount(d);
     expect(document.querySelector('.demo-notes--circle')).not.toBeNull();
     // no tappable chips before the end
     expect(document.querySelectorAll('button.demo-chip')).toHaveLength(0);
     toEnd(d);
-    const turn = document.querySelector('.demo__turn') as HTMLElement;
-    expect(turn).toHaveAttribute('aria-live', 'polite');
-    expect(turn).toHaveTextContent('Your turn: tap it!');
+    // one live region: the final caption, then the prompt
+    expect(document.querySelectorAll('[aria-live]')).toHaveLength(1);
+    expect(caption()).toHaveTextContent(captionText(d, d.steps.length - 1));
+    const turn = () => caption().querySelector('.demo__turn') as HTMLElement;
+    expect(turn()).toHaveTextContent('Your turn: tap it!');
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('button.demo-chip'));
     expect(chips.length).toBe(d.scene.kind === 'notes' ? d.scene.notes.length : 0);
     const target = d.tapTarget as number[];
+    const goal = chips[target[0] as number] as HTMLButtonElement;
     const wrong = chips.findIndex((_, i) => !target.includes(i));
     fireEvent.click(chips[wrong] as HTMLButtonElement);
-    expect(turn).toHaveTextContent('Almost! Look for the glow');
-    expect(chips[target[0] as number]).toHaveClass('demo-chip--pulse');
+    const first = turn();
+    expect(first).toHaveTextContent('Almost! Look for the glow');
+    expect(goal).toHaveClass('demo-chip--pulse');
+    const pulse1 = goal.className;
     expect(screen.getByRole('img', { name: /cheering/ })).toBeInTheDocument();
-    fireEvent.click(chips[target[0] as number] as HTMLButtonElement);
-    expect(turn).toHaveTextContent('Nailed it!');
+    // a second wrong tap re-announces (new node) and restarts the pulse (new class)
+    fireEvent.click(chips[wrong] as HTMLButtonElement);
+    expect(turn()).toHaveTextContent('Almost! Look for the glow');
+    expect(turn()).not.toBe(first);
+    expect(goal).toHaveClass('demo-chip--pulse');
+    expect(goal.className).not.toBe(pulse1);
+    fireEvent.click(goal);
+    expect(turn()).toHaveTextContent('Nailed it!');
     expect(screen.getByRole('img', { name: /smiling/ })).toBeInTheDocument();
     expect(document.querySelector('.demo__sparkle')).not.toBeNull();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(audio.sfx).toHaveBeenCalledTimes(1);
+    // taps after nailing it are ignored
+    const nailed = turn();
+    fireEvent.click(chips[wrong] as HTMLButtonElement);
+    fireEvent.click(goal);
+    expect(turn()).toBe(nailed);
+    expect(turn()).toHaveTextContent('Nailed it!');
+    expect(audio.sfx).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   it('notes line shows gap labels and marks the learner pick wrong (×)', () => {
@@ -247,6 +353,9 @@ describe('scenes from real demos', () => {
     const wrongPos: FretPos = { string: right.string, fret: right.fret === 0 ? 2 : right.fret - 1 };
     const d = demoOf(ex, { type: 'fret-tap', pos: wrongPos });
     mount(d);
+    // outside Your turn the board is inert: no tabbable or announced fret buttons
+    expect(document.querySelector('.demo-board')).toHaveAttribute('inert');
+    expect(screen.queryAllByRole('button', { name: /^String / })).toHaveLength(0);
     const marks = () => document.querySelectorAll('.demo-board .fretboard__mark');
     expect(document.querySelectorAll('.demo-board .fretboard__mark--wrong')).toHaveLength(1);
     const before = marks().length;
@@ -259,6 +368,7 @@ describe('scenes from real demos', () => {
     fireEvent.click(within(board).getByRole('button', { name: `String ${wrongPos.string}, fret ${wrongPos.fret}` }));
     expect(document.querySelector('.demo__turn')).toHaveTextContent('Almost! Look for the glow');
     expect(document.querySelector('.demo-board--pulse')).not.toBeNull();
+    expect(board).not.toHaveAttribute('inert');
     fireEvent.click(within(board).getByRole('button', { name: `String ${target.string}, fret ${target.fret}` }));
     expect(document.querySelector('.demo__turn')).toHaveTextContent('Nailed it!');
   });
@@ -287,7 +397,7 @@ describe('scenes from real demos', () => {
     expect(audio.play).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'chord' }));
     expect(document.querySelector('.demo-chord--strum')).not.toBeNull();
     // no your-turn for a chord scene
-    expect(document.querySelector('.demo__turn')).toBeEmptyDOMElement();
+    expect(document.querySelector('.demo__turn')).toBeNull();
   });
 
   it('rhythm: beat boxes fill the bar value by value', () => {

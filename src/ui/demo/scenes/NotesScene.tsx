@@ -19,7 +19,7 @@ export function NotesScene({ scene, lit, final, answerFocus, yours, tapTarget, t
         lit={lit.has(i) || mine.includes(i)}
         answer={final && answerFocus.includes(i)}
         yours={mine.includes(i)}
-        pulse={turn?.status === 'wrong' && targets.includes(i)}
+        pulse={turn?.status === 'wrong' && targets.includes(i) ? turn.tries : undefined}
         onTap={turn ? () => turn.onChip(i) : undefined}
         style={style}
       />

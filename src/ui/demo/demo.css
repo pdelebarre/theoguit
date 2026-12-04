@@ -23,9 +23,7 @@
   position: relative;
 }
 .demo__stage { position: relative; margin: 12px 0; overflow: visible; }
-.demo__turn { min-height: 1.5em; margin: 4px 0 8px; font-weight: 800; text-align: center; }
-.demo__turn--right { color: var(--c-success); }
-.demo__turn--wrong { color: var(--c-error); }
+.demo__turn { display: block; margin-top: 4px; font-size: 1.1em; animation: demo-rise 350ms ease-out; }
 .demo__controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .demo__ctrl { min-width: 48px; min-height: 48px; padding: 0 12px; font-size: 1.2rem; }
 .demo__ctrl:disabled { opacity: 0.45; cursor: default; }
@@ -67,7 +65,8 @@ button.demo-chip:active { transform: translateY(2px); box-shadow: none; }
   animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1), demo-glow 1.4s ease-in-out 420ms infinite;
 }
 .demo-chip--yours { background: var(--c-error); border-color: var(--c-text); border-style: dashed; color: #2b2140; opacity: 1; transform: none; }
-.demo-chip--pulse { animation: demo-pulse 600ms ease-in-out 3; }
+.demo-chip--pulse-a { animation: demo-pulse-a 600ms ease-in-out 3, demo-glow 1.4s ease-in-out 1.8s infinite; }
+.demo-chip--pulse-b { animation: demo-pulse-b 600ms ease-in-out 3, demo-glow 1.4s ease-in-out 1.8s infinite; }
 .demo-chip__mark { font-size: 0.95em; }
 
 /* Notes: line with gap labels */
@@ -96,7 +95,9 @@ button.demo-chip:active { transform: translateY(2px); box-shadow: none; }
 .demo-board { display: flex; justify-content: center; }
 .demo-board .fretboard__mark { transform-box: fill-box; transform-origin: center; animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .demo-board--glow .fretboard__mark--correct { animation: demo-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1), demo-svg-glow 1.4s ease-in-out 420ms infinite; }
-.demo-board--pulse .fretboard__mark--correct { animation: demo-pulse 600ms ease-in-out 3; }
+/* Each wrong tap flips a/b, restarting the pulse; the glow resumes after it. */
+.demo-board--pulse-a .fretboard__mark--correct { animation: demo-pulse-a 600ms ease-in-out 3, demo-svg-glow 1.4s ease-in-out 1.8s infinite; }
+.demo-board--pulse-b .fretboard__mark--correct { animation: demo-pulse-b 600ms ease-in-out 3, demo-svg-glow 1.4s ease-in-out 1.8s infinite; }
 
 /* Chord */
 .demo-chord__pair { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
@@ -170,7 +171,10 @@ button.demo-chip:active { transform: translateY(2px); box-shadow: none; }
 @keyframes demo-svg-glow {
   50% { filter: drop-shadow(0 0 6px var(--c-success)); }
 }
-@keyframes demo-pulse {
+@keyframes demo-pulse-a {
+  50% { transform: scale(1.25); }
+}
+@keyframes demo-pulse-b {
   50% { transform: scale(1.25); }
 }
 @keyframes demo-rise {

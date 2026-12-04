@@ -48,27 +48,34 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
   /** `n` counts every step shown (replays included), to re-trigger step animations. */
   const [view, setView] = useState({ i: reduced ? last : 0, n: 0 });
   const [playing, setPlaying] = useState(!reduced);
-  const [turn, setTurn] = useState<TurnStatus>('idle');
+  /** Your-turn state; `tries` counts wrong taps so each one re-pulses and re-announces. */
+  const [turn, setTurn] = useState<{ status: TurnStatus; tries: number }>({ status: 'idle', tries: 0 });
+  const turnRef = useRef(turn.status);
+  turnRef.current = turn.status;
 
   const audioRef = useRef(audio);
   audioRef.current = audio;
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
+  // Playback reads the demo through a ref: a parent re-render with a new-but-equal demo must not restart the timer.
+  // To start over with another demo, render `<DemoPlayer key={…} demo={…} />`.
+  const demoRef = useRef(demo);
+  demoRef.current = demo;
   const doneRef = useRef(false);
   const startedRef = useRef(false);
 
   const sound = useCallback(
     (i: number) => {
-      const cue = demo.steps[i]?.sound;
+      const cue = demoRef.current.steps[i]?.sound;
       if (cue) void audioRef.current.play(cue).catch(() => false);
     },
-    [demo],
+    [],
   );
 
   const show = useCallback(
     (i: number) => {
       setView((v) => ({ i, n: v.n + 1 }));
-      setTurn('idle');
+      setTurn({ status: 'idle', tries: 0 });
       sound(i);
     },
     [sound],
@@ -105,7 +112,9 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
 
   const answer = useCallback(
     (right: boolean) => {
-      setTurn(right ? 'right' : 'wrong');
+      if (turnRef.current === 'right') return; // nailed: further taps do nothing
+      turnRef.current = right ? 'right' : 'wrong';
+      setTurn((tu) => (right ? { status: 'right', tries: tu.tries } : { status: 'wrong', tries: tu.tries + 1 }));
       if (right) {
         audioRef.current.sfx('correct');
         finish();
@@ -118,7 +127,8 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
     () =>
       final && tappable
         ? {
-            status: turn,
+            status: turn.status,
+            tries: turn.tries,
             onChip: (i: number) => answer(isChipTargets(demo.tapTarget) && demo.tapTarget.includes(i)),
             onFret: (p: FretPos) =>
               answer(isFretTargets(demo.tapTarget) && demo.tapTarget.some((q) => q.string === p.string && q.fret === p.fret)),
@@ -166,9 +176,10 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
     show(0);
   };
 
-  const mood: MascotMood = turn === 'right' ? 'happy' : turn === 'wrong' ? 'encourage' : final ? 'celebrate' : 'thinking';
-  const turnMsg = !final || !tappable ? '' : turn === 'right' ? t('demo.player.nailed') : turn === 'wrong' ? t('demo.player.almost') : t('demo.player.yourTurn');
-  const sparkle = !reduced && final && turn !== 'wrong';
+  const status = turn.status;
+  const mood: MascotMood = status === 'right' ? 'happy' : status === 'wrong' ? 'encourage' : final ? 'celebrate' : 'thinking';
+  const turnMsg = !final || !tappable ? '' : status === 'right' ? t('demo.player.nailed') : status === 'wrong' ? t('demo.player.almost') : t('demo.player.yourTurn');
+  const sparkle = !reduced && final && status !== 'wrong';
 
   return (
     <section className={`demo${reduced ? ' demo--still' : ''}`} aria-labelledby={titleId}>
@@ -178,8 +189,15 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
       </h3>
       <div className="demo__top">
         <Mascot mood={mood} size={64} className="demo__mascot" />
+        {/* One live region: the final caption, then the Your-turn prompt (re-keyed per try so it is re-announced). */}
         <p className="demo__caption" aria-live="polite">
-          {step?.caption ? text(step.caption) : ''}
+          <span className="demo__line">{step?.caption ? text(step.caption) : ''}</span>
+          {turnMsg && (
+            <span key={`${status}-${turn.tries}`} className={`demo__turn${status !== 'idle' ? ` demo__turn--${status}` : ''}`}>
+              {' '}
+              {turnMsg}
+            </span>
+          )}
         </p>
       </div>
       <div className="demo__stage">
@@ -188,25 +206,22 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
         {demo.scene.kind === 'chord' && <ChordScene scene={demo.scene} {...common} />}
         {demo.scene.kind === 'rhythm' && <RhythmScene scene={demo.scene} {...common} />}
         {sparkle && (
-          <div key={`${view.n}-${turn}`} className="demo__sparkle" aria-hidden="true">
+          <div key={`${view.n}-${status}`} className="demo__sparkle" aria-hidden="true">
             {Array.from({ length: SPARKS }, (_, k) => (
               <span key={k} className="demo__spark" style={{ ['--a' as string]: `${(360 / SPARKS) * k}deg`, ['--k' as string]: k % 4 }} />
             ))}
           </div>
         )}
       </div>
-      <p className={`demo__turn${turn !== 'idle' ? ` demo__turn--${turn}` : ''}`} aria-live="polite">
-        {turnMsg}
-      </p>
       <div className="demo__controls" role="group" aria-label={t('demo.player.controls')}>
         <Button variant="primary" className="demo__ctrl demo__ctrl--play" aria-label={t(auto ? 'demo.player.pause' : 'demo.player.play')} onClick={togglePlay}>
           <span aria-hidden="true">{auto ? '⏸' : '▶'}</span>
         </Button>
         <Button variant="ghost" className="demo__ctrl" aria-label={t('demo.player.prev')} disabled={view.i === 0} onClick={() => go(view.i - 1)}>
-          <span aria-hidden="true">◀</span>
+          <span aria-hidden="true">⏮</span>
         </Button>
         <Button variant="ghost" className="demo__ctrl" aria-label={t('demo.player.next')} disabled={final} onClick={() => go(view.i + 1)}>
-          <span aria-hidden="true">▶</span>
+          <span aria-hidden="true">⏭</span>
         </Button>
         <Button variant="ghost" className="demo__ctrl" aria-label={t('demo.player.replay')} onClick={replay}>
           <span aria-hidden="true">↺</span>
