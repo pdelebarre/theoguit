@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { noteAt, samePos, type FretPos, type StringNum } from '../../theory';
 import { useNoteFormatter } from '../../i18n/useNoteFormatter';
@@ -64,11 +64,36 @@ export function Fretboard({
     }
   };
 
+  // Bring what the learner must see (the revealed answer, else the hint glow) into view:
+  // on a phone the board scrolls sideways and fret 10 would be off-screen.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const correct = marks.filter((m) => m.style === 'correct').map((m) => m.pos);
+  const focusPos = correct.length ? [...correct, ...selected] : glow;
+  const focusKey = focusPos.map(key).join(',');
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !focusKey || typeof el.scrollTo !== 'function') return;
+    const xs = focusKey.split(',').map((k) => cx(Number(k.split(':')[1])));
+    const lo = Math.min(...xs);
+    const hi = Math.max(...xs);
+    // Centre the span when it fits; otherwise centre the first target (the answer).
+    const centre = hi - lo + CELL <= el.clientWidth ? (lo + hi) / 2 : (xs[0] ?? lo);
+    let smooth = true;
+    try {
+      smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      smooth = true;
+    }
+    el.scrollTo({ left: Math.max(0, centre - el.clientWidth / 2), behavior: smooth ? 'smooth' : 'auto' });
+    // cx depends only on `min`, already part of the key via positions; recompute on range change too.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusKey, min]);
+
   const wires = frets.filter((f) => f >= 1);
   const midY = height / 2;
 
   return (
-    <div className="fretboard" role="group" aria-label={t('fretboard.label')}>
+    <div className="fretboard" role="group" aria-label={t('fretboard.label')} ref={scrollRef}>
       <div className="fretboard__inner" style={{ width, height }}>
         <svg className="fretboard__svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           <rect className="fretboard__wood" x={0} y={0} width={width} height={height} rx={6} />
