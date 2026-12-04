@@ -1088,6 +1088,33 @@
       "stopped": "Métronome arrêté",
       "tempo": "{{bpm}} BPM, {{name}}",
       "meter": "Mesure {{meter}}"
+    },
+    "sound": "Son",
+    "soundTitle": "Choisis un son",
+    "click": "Clic",
+    "bandHint": "Batterie, basse et clavier jouent avec toi. Toi, tu joues la guitare.",
+    "chordNow": "Maintenant",
+    "chordNext": "Ensuite",
+    "meterLocked": "Fixé par le style",
+    "announceStyle": "{{name}} : {{bpm}} BPM, {{meter}}",
+    "announceClick": "Clic",
+    "styles": {
+      "rock": "Rock",
+      "pop": "Pop",
+      "country": "Country",
+      "folk": "Folk",
+      "blues": "Blues shuffle",
+      "jazz": "Jazz swing",
+      "funk": "Funk",
+      "reggae": "Reggae",
+      "bossa": "Bossa nova",
+      "disco": "Disco",
+      "punk": "Punk",
+      "metal": "Métal",
+      "hiphop": "Hip-hop",
+      "waltz": "Valse",
+      "ballad": "Ballade 6/8",
+      "polka": "Polka"
     }
   },
   "tools": {

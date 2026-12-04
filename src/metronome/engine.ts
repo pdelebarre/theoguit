@@ -1,5 +1,7 @@
 import { accentOf, beatsPerBar, clampBpm, DEFAULT_BPM, DEFAULT_METER, type Accent, type Meter } from './logic';
 import { preferPlayback } from '../audio/session';
+import { createToneBand, type Band, type BandTone } from './band';
+import { eventsForBeat, type Style } from './styles';
 
 /** The slice of Tone.js the metronome uses (the real module is cast to it; tests pass a fake clock). */
 export interface ClickSynth {
@@ -28,8 +30,10 @@ export interface MetronomeEngine {
   stop(): void;
   setBpm(bpm: number): void;
   setMeter(m: Meter): void;
-  /** Called when a beat is scheduled; delayMs = time from now until its click is heard. Returns an unsubscribe. */
-  onBeat(cb: (beat: number, accent: Accent, delayMs: number) => void): () => void;
+  /** A backing track instead of the click (null: the click). Sets the style's meter; a new bar starts on the next beat. */
+  setStyle(style: Style | null): void;
+  /** Called when a beat is scheduled; delayMs = time from now until it is heard; bar counts from 0. Returns an unsubscribe. */
+  onBeat(cb: (beat: number, accent: Accent, delayMs: number, bar: number) => void): () => void;
   dispose(): void;
 }
 
@@ -55,9 +59,27 @@ function loadTone(): Promise<ToneLike> {
  * clock every click due in the next 100 ms, at exact times. Each beat's time is the previous
  * beat's time plus the current interval, so tempo and meter changes apply from the next beat.
  */
-export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): MetronomeEngine {
+export function createMetronomeEngine(deps: { tone?: ToneLike; band?: (tone: ToneLike) => Band } = {}): MetronomeEngine {
   let bpm = DEFAULT_BPM;
   let meter: Meter = DEFAULT_METER;
+  let style: Style | null = null;
+  let band: Band | null = null;
+  let bar = 0;
+  /** Building the band failed this run: the click plays, without retrying on every beat. */
+  let bandFailed = false;
+  const makeBand = deps.band ?? ((t: ToneLike) => createToneBand(t as unknown as BandTone));
+  /** The band, built on first need; null (the click plays) if it cannot be built. */
+  const ensureBand = (): Band | null => {
+    if (!band && tone && !bandFailed) {
+      try {
+        band = makeBand(tone);
+      } catch {
+        band = null;
+        bandFailed = true;
+      }
+    }
+    return band;
+  };
   let tone: ToneLike | null = deps.tone ?? null;
   let synth: ClickSynth | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -69,7 +91,7 @@ export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): Metronome
   /** Audio time of the last scheduled click (null before the first one) and the next beat index. */
   let lastTime: number | null = null;
   let beat = 0;
-  const listeners = new Set<(beat: number, accent: Accent, delayMs: number) => void>();
+  const listeners = new Set<(beat: number, accent: Accent, delayMs: number, bar: number) => void>();
 
   function tick(): void {
     if (!running || !tone || !synth) return;
@@ -81,20 +103,28 @@ export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): Metronome
       if (time < now) time = now + START_DELAY_S / 5;
       if (time >= now + LOOKAHEAD_S) break;
       const accent = accentOf(meter, beat);
-      const { freq, velocity } = CLICK[accent];
-      try {
-        synth.triggerAttackRelease(freq, CLICK_LEN_S, time, velocity);
-      } catch {
-        /* audio failure must never break the screen */
+      const b = style ? ensureBand() : null;
+      if (style && b) {
+        const beatLen = 60 / bpm;
+        for (const e of eventsForBeat(style, bar, beat)) b.play(e, time + e.at * beatLen, beatLen);
+      } else {
+        const { freq, velocity } = CLICK[accent];
+        try {
+          synth.triggerAttackRelease(freq, CLICK_LEN_S, time, velocity);
+        } catch {
+          /* audio failure must never break the screen */
+        }
       }
       const delayMs = Math.max(0, (time - heard) * 1000);
       lastTime = time;
       const current = beat;
+      const currentBar = bar;
       beat = (beat + 1) % beatsPerBar(meter);
+      if (beat === 0) bar++;
       // A listener may stop() or dispose(): the loop condition then ends scheduling at once.
       for (const cb of [...listeners]) {
         try {
-          cb(current, accent, delayMs);
+          cb(current, accent, delayMs, currentBar);
         } catch {
           /* a UI bug must not stop the clicks */
         }
@@ -110,6 +140,15 @@ export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): Metronome
     timer = null;
     lastTime = null;
     beat = 0;
+    bar = 0;
+    bandFailed = false;
+    const playing = band;
+    band = null;
+    try {
+      playing?.dispose(tone?.immediate() ?? 0);
+    } catch {
+      /* ignore */
+    }
     // Silence clicks already handed to the audio clock: release now, then drop the synth with them.
     const s = synth;
     synth = null;
@@ -170,9 +209,26 @@ export function createMetronomeEngine(deps: { tone?: ToneLike } = {}): Metronome
       bpm = clampBpm(n);
     },
     setMeter(m) {
-      if (m === meter) return;
+      if (m === meter || style) return; // a style keeps its own meter
       meter = m;
       beat = 0; // the next scheduled beat starts a new bar
+    },
+    setStyle(next) {
+      if (next === style) return;
+      style = next;
+      if (!next && band) {
+        // Back to the click: fade the band out now rather than keeping its synths until Stop.
+        const playing = band;
+        band = null;
+        try {
+          playing.dispose(tone?.immediate() ?? 0);
+        } catch {
+          /* ignore */
+        }
+      }
+      if (next) meter = next.meter;
+      beat = 0; // the next scheduled beat starts a new bar, from the top of the progression
+      bar = 0;
     },
     onBeat(cb) {
       listeners.add(cb);

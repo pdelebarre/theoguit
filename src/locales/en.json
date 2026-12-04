@@ -1088,6 +1088,33 @@
       "stopped": "Metronome off",
       "tempo": "{{bpm}} BPM, {{name}}",
       "meter": "{{meter}} time"
+    },
+    "sound": "Sound",
+    "soundTitle": "Choose a sound",
+    "click": "Click",
+    "bandHint": "Drums, bass and keys play along. You bring the guitar.",
+    "chordNow": "Now",
+    "chordNext": "Next",
+    "meterLocked": "Set by the style",
+    "announceStyle": "{{name}}: {{bpm}} BPM, {{meter}}",
+    "announceClick": "Click",
+    "styles": {
+      "rock": "Rock",
+      "pop": "Pop",
+      "country": "Country",
+      "folk": "Folk",
+      "blues": "Blues shuffle",
+      "jazz": "Jazz swing",
+      "funk": "Funk",
+      "reggae": "Reggae",
+      "bossa": "Bossa nova",
+      "disco": "Disco",
+      "punk": "Punk",
+      "metal": "Metal",
+      "hiphop": "Hip-hop",
+      "waltz": "Waltz",
+      "ballad": "6/8 ballad",
+      "polka": "Polka"
     }
   },
   "tools": {

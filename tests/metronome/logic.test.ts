@@ -173,37 +173,45 @@ describe('tap tempo', () => {
 
 describe('settings persistence', () => {
   it('defaults when nothing is stored', () => {
-    expect(loadSettings(memoryStorage())).toEqual({ bpm: 96, meter: '4/4' });
+    expect(loadSettings(memoryStorage())).toEqual({ bpm: 96, meter: '4/4', style: null });
+  });
+
+  it('remembers the backing-track style; junk style values are dropped', () => {
+    const s = memoryStorage();
+    saveSettings({ bpm: 92, meter: '4/4', style: 'blues' }, s);
+    expect(loadSettings(s)).toEqual({ bpm: 92, meter: '4/4', style: 'blues' });
+    const raw = (v: unknown) => memoryStorage({ 'theoguit.metronome': JSON.stringify({ bpm: 90, meter: '4/4', style: v }) });
+    for (const bad of [42, '', 'Rock!', '<script>', 'x'.repeat(30), null]) expect(loadSettings(raw(bad)).style).toBeNull();
   });
 
   it('round-trips', () => {
     const s = memoryStorage();
-    saveSettings({ bpm: 132, meter: '6/8' }, s);
-    expect(loadSettings(s)).toEqual({ bpm: 132, meter: '6/8' });
+    saveSettings({ bpm: 132, meter: '6/8', style: null }, s);
+    expect(loadSettings(s)).toEqual({ bpm: 132, meter: '6/8', style: null });
   });
 
   it('corrupt JSON gives defaults', () => {
-    expect(loadSettings(memoryStorage({ 'theoguit.metronome': '{oops' }))).toEqual({ bpm: 96, meter: '4/4' });
+    expect(loadSettings(memoryStorage({ 'theoguit.metronome': '{oops' }))).toEqual({ bpm: 96, meter: '4/4', style: null });
   });
 
   it('wrong shapes give defaults per field; bpm is clamped', () => {
     const s = (v: unknown) => memoryStorage({ 'theoguit.metronome': JSON.stringify(v) });
-    expect(loadSettings(s(null))).toEqual({ bpm: 96, meter: '4/4' });
-    expect(loadSettings(s([1, 2]))).toEqual({ bpm: 96, meter: '4/4' });
-    expect(loadSettings(s({ bpm: 'fast', meter: '5/4' }))).toEqual({ bpm: 96, meter: '4/4' });
-    expect(loadSettings(s({ bpm: 999, meter: '3/4' }))).toEqual({ bpm: 240, meter: '3/4' });
+    expect(loadSettings(s(null))).toEqual({ bpm: 96, meter: '4/4', style: null });
+    expect(loadSettings(s([1, 2]))).toEqual({ bpm: 96, meter: '4/4', style: null });
+    expect(loadSettings(s({ bpm: 'fast', meter: '5/4' }))).toEqual({ bpm: 96, meter: '4/4', style: null });
+    expect(loadSettings(s({ bpm: 999, meter: '3/4' }))).toEqual({ bpm: 240, meter: '3/4', style: null });
   });
 
   it('throwing storage: load gives defaults, save does not throw', () => {
     const s = throwingStorage();
-    expect(loadSettings(s)).toEqual({ bpm: 96, meter: '4/4' });
-    expect(() => saveSettings({ bpm: 100, meter: '3/4' }, s)).not.toThrow();
+    expect(loadSettings(s)).toEqual({ bpm: 96, meter: '4/4', style: null });
+    expect(() => saveSettings({ bpm: 100, meter: '3/4', style: null }, s)).not.toThrow();
   });
 
   it('defaults to localStorage', () => {
     localStorage.clear();
-    saveSettings({ bpm: 70, meter: '2/4' });
-    expect(loadSettings()).toEqual({ bpm: 70, meter: '2/4' });
+    saveSettings({ bpm: 70, meter: '2/4', style: null });
+    expect(loadSettings()).toEqual({ bpm: 70, meter: '2/4', style: null });
     localStorage.clear();
   });
 });
