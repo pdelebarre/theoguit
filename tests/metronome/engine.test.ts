@@ -105,6 +105,20 @@ afterEach(() => {
 });
 
 describe('metronome engine', () => {
+  it('asks iOS to play through the silent switch: audio session "playback" on start', async () => {
+    const session = { type: 'auto' };
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, value: session });
+    try {
+      const f = fakeTone();
+      const e = createMetronomeEngine({ tone: f.tone });
+      await e.start();
+      expect(session.type).toBe('playback');
+      e.dispose();
+    } finally {
+      delete (navigator as Navigator & { audioSession?: unknown }).audioSession;
+    }
+  });
+
   it('starts the audio context and resolves true', async () => {
     const f = fakeTone();
     const e = createMetronomeEngine({ tone: f.tone });

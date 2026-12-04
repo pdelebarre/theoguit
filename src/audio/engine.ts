@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import type { AudioCue } from '../content/types';
 import { midi } from '../theory';
+import { preferPlayback } from './session';
 
 export interface AudioEngine {
   /** Call from a user gesture: unlocks (or re-resumes) the audio context. */
@@ -101,6 +102,7 @@ export function createToneEngine(): AudioEngine {
 
   /** Synchronous part first (gesture), then boot or wait for the resume. */
   async function ensure(): Promise<Started | null> {
+    preferPlayback(); // iPhone: play through the silent switch, like the speaker in AirPods mode
     const resumed = kick();
     starting ??= boot().then((r) => {
       if (!r) starting = null; // allow a retry on the next user gesture

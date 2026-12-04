@@ -134,6 +134,31 @@ describe('openMic', () => {
       expect(close).toHaveBeenCalled();
     });
 
+    it('audio session: play-and-record while the mic is open, playback after stop', async () => {
+      const session = { type: 'auto' };
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: session });
+      try {
+        const mic = await openMic();
+        expect(session.type).toBe('play-and-record');
+        mic.stop();
+        expect(session.type).toBe('playback');
+      } finally {
+        delete (navigator as Navigator & { audioSession?: unknown }).audioSession;
+      }
+    });
+
+    it('audio session: back to playback when opening the mic fails', async () => {
+      const session = { type: 'auto' };
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: session });
+      setMedia({ getUserMedia: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')) });
+      try {
+        await expect(openMic()).rejects.toMatchObject({ code: 'denied' });
+        expect(session.type).toBe('playback');
+      } finally {
+        delete (navigator as Navigator & { audioSession?: unknown }).audioSession;
+      }
+    });
+
     it('polls ~20 Hz with a 16 kHz frame, and stop releases the tracks and closes the context', async () => {
       const mic = await openMic();
       expect(constraints).toEqual({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
