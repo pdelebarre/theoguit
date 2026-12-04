@@ -13,11 +13,13 @@ import {
   signedSemitones,
   yoursFromNote,
 } from './help-util';
+import { chromaticOffsets, noteStep, notesDemo, voiced, yoursAmong } from './demo-util';
 import type { Rng } from '../rng';
-import type { Exercise, Option, Template, Text } from '../types';
+import type { Answer, Demo, DemoStep, Exercise, Option, Template, Text } from '../types';
 import {
   BEATS,
   MUSICAL_ALPHABET,
+  NATURAL_SEMITONES,
   fromMidi,
   midi,
   nextLetter,
@@ -53,6 +55,37 @@ const stepSuffix = (ex: Exercise): string => cap(ex.prompt.text.key.split('.').p
 
 /** Beats as text: whole numbers plain, halves as a vulgar fraction. */
 const fmtBeats = (b: number): string => (Number.isInteger(b) ? String(b) : `${Math.floor(b) || ''}½`);
+
+const HALF_GAP: Text = { key: 'demo.gap.half' };
+const nP = (note: Note) => ({ note: stripOctave(note) });
+
+/** Show me for a chromatic walk of `semis` half steps from `x` to `right` (sharp-flat, step-apply). */
+function walkDemo(ex: Exercise, answer: Answer | undefined, dir: 1 | -1, semis: number): Demo {
+  const x = promptNote(ex);
+  const right = noteParam(correctText(ex));
+  const prefer = x.acc > 0 ? 'sharp' : x.acc < 0 ? 'flat' : dir === 1 ? 'sharp' : 'flat';
+  const notes = chromaticPath(x, semis, dir, prefer, right);
+  const voices = voiced(notes, chromaticOffsets(notes.length, dir));
+  const half = dir === 1 ? 'demo.halfUp' : 'demo.halfDown';
+  const steps: DemoStep[] = notes.map((n, i) =>
+    noteStep(voices, i, i === 0
+      ? { key: 'demo.start', params: { note: nP(n) } }
+      : i === semis && semis === 2
+        ? { key: dir === 1 ? 'demo.wholeUp' : 'demo.wholeDown', params: { note: nP(n) } }
+        : { key: half, params: { note: nP(n) } }),
+  );
+  return notesDemo({ kind: 'notes', layout: 'line', notes, gaps: Array<Text>(semis).fill(HALF_GAP) }, steps, [semis], yoursAmong(notes, ex, answer));
+}
+
+/** Show me for a bar of note values: beats add up value by value, the last step states the result. */
+function rhythmDemo(values: NoteValue[], last: Text): Demo {
+  let run = 0;
+  const steps: DemoStep[] = values.map((v, i) => {
+    run += BEATS[v];
+    return { focus: [i], caption: i === values.length - 1 ? last : { key: 'demo.beats', params: { total: fmtBeats(run), count: Math.max(1, run) } } };
+  });
+  return { scene: { kind: 'rhythm', values, beatsPerBar: 4 }, steps, answerFocus: values.map((_, i) => i) };
+}
 
 const NATURALS: Note[] = MUSICAL_ALPHABET.map((letter) => ({ letter, acc: 0 }));
 const SINGLE_ACCIDENTALS = ['C#', 'D#', 'F#', 'G#', 'A#', 'Db', 'Eb', 'Gb', 'Ab', 'Bb'].map(parseNote);
@@ -97,6 +130,21 @@ const alphabetNext: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    const [, letter, n] = ex.itemId.split(':') as [string, Letter, string];
+    const count = Number(n);
+    const notes = Array.from({ length: 7 }, (_, i): Note => ({ letter: nextLetter(letter, i), acc: 0 }));
+    const voices = voiced(notes, notes.map((x) => (NATURAL_SEMITONES[x.letter] - NATURAL_SEMITONES[letter] + 12) % 12));
+    const steps = Array.from({ length: count + 1 }, (_, i): DemoStep => {
+      const note = nP(notes[i] as Note);
+      if (i === 0) return noteStep(voices, i, { key: 'demo.start', params: { note } });
+      if (i === count) return noteStep(voices, i, { key: 'demo.land', params: { count, note } });
+      // G is followed by A again: the alphabet loops.
+      if ((notes[i - 1] as Note).letter === 'G') return noteStep(voices, i, { key: 'demo.wrap', params: { from: nP(notes[i - 1] as Note), note } });
+      return noteStep(voices, i, { key: 'demo.count', params: { count: i, note } });
+    });
+    return notesDemo({ kind: 'notes', layout: 'circle', notes }, steps, [count], yoursAmong(notes, ex, answer));
+  },
 };
 
 // T1-2 -------------------------------------------------------------------------------------------
@@ -139,6 +187,9 @@ const sharpFlat: Template = {
     if (c) lines.push(yoursFromNote(noteParam(c), x));
     return lines;
   },
+  demo(ex, answer) {
+    return walkDemo(ex, answer, ex.prompt.text.key.endsWith('.up') ? 1 : -1, 1);
+  },
 };
 
 // T1-3 -------------------------------------------------------------------------------------------
@@ -178,6 +229,22 @@ const enharmonic: Template = {
       lines.push({ key: 'help.enharmonic.yours', params: { note: noteP(chosen), from: noteP(x), count: Math.abs(signedSemitones(x, chosen)) } });
     }
     return lines;
+  },
+  demo(ex, answer) {
+    const x = promptNote(ex);
+    const right = noteParam(correctText(ex));
+    const low: Note = x.acc > 0 ? { letter: x.letter, acc: 0 } : { letter: nextLetter(x.letter, -1), acc: 0 };
+    const high: Note = x.acc > 0 ? { letter: nextLetter(x.letter, 1), acc: 0 } : { letter: x.letter, acc: 0 };
+    const notes = [low, stripOctave(x), right, high];
+    const voices = voiced(notes, [0, 1, 1, 2]);
+    const steps: DemoStep[] = [
+      noteStep(voices, 0, { key: 'demo.start', params: { note: nP(low) } }),
+      noteStep(voices, 1, { key: 'demo.halfUp', params: { note: nP(x) } }),
+      noteStep(voices, 3, { key: 'demo.halfUp', params: { note: nP(high) } }),
+      noteStep(voices, 2, { key: 'demo.sameSound', params: { a: nP(x), b: nP(right) } }),
+    ];
+    const gaps = [HALF_GAP, { key: 'demo.gap.same' }, HALF_GAP];
+    return notesDemo({ kind: 'notes', layout: 'line', notes, gaps }, steps, [2], yoursAmong(notes, ex, answer));
   },
 };
 
@@ -223,6 +290,20 @@ const stepIdentify: Template = {
     }
     return lines;
   },
+  demo(ex) {
+    const a = promptNote(ex, 'a');
+    const b = promptNote(ex, 'b');
+    const semis = (pitchClass(b) - pitchClass(a) + 12) % 12;
+    const notes = chromaticPath(a, semis, 1, a.acc < 0 ? 'flat' : 'sharp', b);
+    const voices = voiced(notes, chromaticOffsets(notes.length));
+    const kind = correctText(ex).key === 'ex.common.halfStep' ? 'half' : correctText(ex).key === 'ex.common.wholeStep' ? 'whole' : 'neither';
+    const steps = notes.map((n, i): DemoStep => noteStep(voices, i, i === 0
+      ? { key: 'demo.start', params: { note: nP(n) } }
+      : i === semis
+        ? { key: `demo.stepKind.${kind}`, params: { count: semis } }
+        : { key: 'demo.halfCount', params: { note: nP(n), count: i } }));
+    return notesDemo({ kind: 'notes', layout: 'line', notes, gaps: Array<Text>(semis).fill(HALF_GAP) }, steps, [0, semis], undefined, false);
+  },
 };
 
 // T2-2 / T2-3 ------------------------------------------------------------------------------------
@@ -265,6 +346,10 @@ const stepApply: Template = {
     if (c) lines.push(yoursFromNote(noteParam(c), x));
     return lines;
   },
+  demo(ex, answer) {
+    const suffix = stepSuffix(ex);
+    return walkDemo(ex, answer, suffix.endsWith('Up') ? 1 : -1, suffix.startsWith('Whole') ? 2 : 1);
+  },
 };
 
 // T3-1 -------------------------------------------------------------------------------------------
@@ -303,6 +388,12 @@ const rhythmBeats: Template = {
       lines.push(name ? { key: `help.rhythm-beats.yours${cap(name)}` } : { key: 'help.rhythm-beats.yoursOther', params: { count: beats } });
     }
     return lines;
+  },
+  demo(ex) {
+    const v = ex.itemId.split(':')[1] as NoteValue;
+    const b = BEATS[v];
+    const last: Text = v === 'whole' ? { key: 'demo.wholeBar' } : b < 1 ? { key: 'demo.eachHalf' } : { key: 'demo.eachLasts', params: { total: fmtBeats(b), count: b } };
+    return rhythmDemo(Array<NoteValue>(4 / b).fill(v), last);
   },
 };
 
@@ -392,6 +483,15 @@ const rhythmBar: Template = {
       }
     }
     return lines;
+  },
+  demo(ex) {
+    const values = ex.prompt.media?.kind === 'rhythm' ? ex.prompt.media.values : [];
+    const t = total(values);
+    const params = { total: fmtBeats(t), count: t };
+    const last: Text = !ex.prompt.text.key.endsWith('.complete')
+      ? { key: 'demo.barSum', params }
+      : t === 4 ? { key: 'demo.fullBar', params } : { key: 'demo.notFullBar', params };
+    return rhythmDemo(values, last);
   },
 };
 

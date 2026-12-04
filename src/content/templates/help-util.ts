@@ -104,7 +104,7 @@ export function fretPathWhy(string: number, fret: number, answer: Note): Text {
 export function fretWalk(string: number, fret: number, answer: Note): { from: number; path: Note[] } {
   const from = nearestLandmark(fret);
   const dir = fret >= from ? 1 : -1;
-  const prefer = answer.acc < 0 ? 'flat' : answer.acc > 0 ? 'sharp' : dir === 1 ? 'sharp' : 'flat';
+  const prefer = answer.acc < 0 ? 'flat' : 'sharp';
   const start = noteAt({ string: string as StringNum, fret: from });
   return { from, path: chromaticPath(start, Math.abs(fret - from), dir, prefer, answer) };
 }

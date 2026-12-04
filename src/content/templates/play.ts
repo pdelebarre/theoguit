@@ -1,6 +1,6 @@
 import { chordNotes, noteAt, pitchClass, type ChordQuality, type Note, type PitchClass } from '../../theory';
 import type { Rng } from '../rng';
-import type { Exercise, MicTarget, Param, Template, Text } from '../types';
+import type { Answer, Demo, Exercise, MicTarget, Param, Template, Text } from '../types';
 import { chordParam, listP, noteAltP, noteP, promptNote, promptNumber, ruleP, stripOctave } from './help-util';
 import { noteOnStringLow, openChordName } from './guitar-l1';
 import { noteOnStringUpper, powerName } from './guitar-l2';
@@ -31,6 +31,10 @@ const play = (id: string, skillId: string, itemId: string, rng: Rng, text: Exerc
   fallback,
 });
 
+/** Show me for a play exercise: its fallback's replay (the learner's screen answer, when there is one, is marked). */
+const fallbackDemo = (base: Template) => (ex: Exercise, answer?: Answer): Demo | null =>
+  ex.type === 'play' ? base.demo(ex.fallback, answer?.type === 'play' ? undefined : answer) : null;
+
 function playNote(id: string, skillId: string, base: Template): Template {
   return {
     id,
@@ -47,6 +51,7 @@ function playNote(id: string, skillId: string, base: Template): Template {
     }),
     // Mic path: the note's place on the string, explained as for the tap version.
     explain: (ex): Text[] => (ex.type === 'play' ? (base.explain?.(ex.fallback) ?? []).slice(0, 1) : []),
+    demo: fallbackDemo(base),
   };
 }
 
@@ -67,6 +72,7 @@ const playChord: Template = {
     const chord = chordParam(ex.prompt.text);
     return [{ key: 'help.play-chord.why', params: { chord: { chord }, list: listP(chordNotes(chord.root, chord.q).map(stripOctave)) } }];
   },
+  demo: fallbackDemo(openChordName),
 };
 
 const playPower: Template = {
@@ -85,6 +91,7 @@ const playPower: Template = {
     const [root, fifth] = chordNotes(chord.root, '5').map(stripOctave) as [Note, Note];
     return [{ key: 'help.play-power.why', params: { chord: { chord }, root: noteAltP(root), fifth: noteAltP(fifth) } }];
   },
+  demo: fallbackDemo(powerName),
 };
 
 export const PLAY_TEMPLATES: Template[] = [

@@ -1,11 +1,13 @@
 import { buildOptions } from '../options';
 import type { Rng } from '../rng';
-import type { Exercise, Option, Param, Template, Text } from '../types';
+import type { Answer, Demo, DemoStep, Exercise, Option, Param, Template, Text } from '../types';
+import { atPitch, boardDemo, fretPathScene, fretPoint, fretStep, nP, pointSounds, yoursOnBoard, type FretPoint } from './demo-util';
 import {
   chordParam,
   chosenText,
   correctText,
   fretPathWhy,
+  LANDMARK_FRETS,
   listP,
   nearestLandmark,
   noteP,
@@ -14,6 +16,7 @@ import {
   promptNote,
   promptNumber,
   ruleP,
+  signedSemitones,
   yoursFromNote,
 } from './help-util';
 import {
@@ -26,6 +29,7 @@ import {
   parseNote,
   pitchClass,
   positionsOf,
+  samePos,
   voicingNotes,
   type ChordQuality,
   type FretPos,
@@ -66,6 +70,28 @@ function noteDistractors(correct: Note, prefer: 'sharp' | 'flat'): Option[] {
 const acceptFor = (pc: ReturnType<typeof pitchClass>, string: StringNum): FretPos[] =>
   positionsOf(pc, { strings: [string], minFret: 0, maxFret: MAX });
 
+/** The learner's tapped spot when it is wrong (not one of `accept`). */
+function wrongTap(accept: FretPos[], answer: Answer | undefined): FretPos | null {
+  if (answer?.type !== 'fret-tap' || accept.some((p) => samePos(p, answer.pos))) return null;
+  return answer.pos;
+}
+
+/** A picked note shown on the answer's string: the fret `d` half steps away, when it is on the neck. */
+function pickedOnString(pos: FretPos, answerNote: Note, picked: Note): FretPos | null {
+  const fret = pos.fret + signedSemitones(answerNote, picked);
+  return fret >= 0 && fret <= MAX ? { string: pos.string, fret } : null;
+}
+
+/** Show me for "name the note at this spot": the landmark walk to it; a wrong pick shows on the same string. */
+function namedSpotDemo(ex: Exercise, pos: FretPos, answer: Answer | undefined): Demo {
+  const answerNote = noteParam(correctText(ex));
+  const { points, steps } = fretPathScene(pos.string, pos.fret, answerNote);
+  const picked = chosenText(ex, answer);
+  const at = picked ? pickedOnString(pos, answerNote, noteParam(picked)) : null;
+  const yours = picked && at ? yoursOnBoard(points, at, noteParam(picked)) : undefined;
+  return boardDemo({ points, steps, answerFocus: [points.length - 1], yours });
+}
+
 // G1-1 -------------------------------------------------------------------------------------------
 const stringName: Template = {
   id: 'string-name',
@@ -105,7 +131,7 @@ const stringName: Template = {
   },
   hint(ex): Text {
     if (ex.type === 'choice') return { key: 'help.string-name.hintWhich', params: { lines: ruleP('stringLines') } };
-    return { key: 'help.string-name.hintTap', params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning') } };
+    return { key: 'help.string-name.hintTap', params: { note: noteP(promptNote(ex)), tuning: ruleP('tuning'), e: noteP(stripOctave(STANDARD_TUNING[6])) } };
   },
   explain(ex, answer): Text[] {
     const open = (n: number): Text['params'] => ({ note: noteP(stripOctave(STANDARD_TUNING[n as StringNum])) });
@@ -129,6 +155,31 @@ const stringName: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    const open = (string: number): FretPoint => fretPoint({ string: string as StringNum, fret: 0 });
+    if (ex.type === 'choice') {
+      // Count from string 1 (the thinnest) up to the marked one.
+      const n = optionNumber(correctText(ex), 'n');
+      const points = Array.from({ length: n }, (_, i) => open(i + 1));
+      const steps = points.map((p, i) => fretStep(points, i, i === n - 1
+        ? { key: 'demo.string.marked', params: { n } }
+        : { key: 'demo.string.count', params: { n: i + 1, note: nP(p.note) } }));
+      const picked = chosenText(ex, answer);
+      const yours = picked ? yoursOnBoard(points, open(optionNumber(picked, 'n')).pos) : undefined;
+      return boardDemo({ points, steps, answerFocus: [n - 1], yours, fretRange: [0, 5] });
+    }
+    if (ex.type !== 'fret-tap') return null;
+    // Walk the tuning from string 6 to the asked open string.
+    const target = ex.accept[0] as FretPos;
+    const points = Array.from({ length: 7 - target.string }, (_, i) => open(6 - i));
+    const steps = points.map((p, i) => fretStep(points, i, i === points.length - 1
+      ? { key: 'demo.string.found', params: { n: p.pos.string, note: nP(p.note) } }
+      : { key: 'demo.string.count', params: { n: p.pos.string, note: nP(p.note) } }));
+    const w = wrongTap(ex.accept, answer);
+    return boardDemo({ points, steps, answerFocus: [points.length - 1], yours: w ? yoursOnBoard(points, w) : undefined, accepted: ex.accept, fretRange: ex.fretRange });
+  },
+  // The two E strings frame the tuning the hint recites; the asked string is always one of 2-5.
+  hintMarks: (ex) => (ex.type === 'fret-tap' ? [{ string: 6, fret: 0 }, { string: 1, fret: 0 }] : []),
 };
 
 // G1-2 -------------------------------------------------------------------------------------------
@@ -164,6 +215,16 @@ const fretCount: Template = {
       lines.push({ key: m < n ? 'help.fret-count.yoursLower' : 'help.fret-count.yoursHigher', params: { m, count: Math.abs(m - n) } });
     }
     return lines;
+  },
+  demo(ex, answer) {
+    if (ex.prompt.media?.kind !== 'fretboard') return null;
+    // Count from the nut: one fret at a time, each sounding its note.
+    const mark = (ex.prompt.media.marks[0] as { pos: FretPos }).pos;
+    const points = Array.from({ length: mark.fret }, (_, i) => fretPoint({ string: mark.string, fret: i + 1 }));
+    const steps = points.map((_, i) => fretStep(points, i, { key: i === mark.fret - 1 ? 'demo.fretCount.found' : 'demo.fretCount.step', params: { n: i + 1 } }));
+    const picked = chosenText(ex, answer);
+    const yours = picked ? yoursOnBoard(points, { string: mark.string, fret: optionNumber(picked, 'n') }) : undefined;
+    return boardDemo({ points, steps, answerFocus: [mark.fret - 1], yours });
   },
 };
 
@@ -208,8 +269,7 @@ export function noteOnString(strings: StringNum[], skillId: string, id: string, 
     explain(ex, answer): Text[] {
       if (ex.type !== 'fret-tap') return [];
       const note = promptNote(ex);
-      // The accepted fret closest to a landmark: the shortest walk.
-      const pos = [...ex.accept].sort((a, b) => Math.abs(a.fret - nearestLandmark(a.fret)) - Math.abs(b.fret - nearestLandmark(b.fret)) || a.fret - b.fret)[0] as FretPos;
+      const pos = shortestWalk(ex.accept);
       const lines: Text[] = [fretPathWhy(pos.string, pos.fret, note)];
       if (answer?.type === 'fret-tap') {
         const tapped = plainNoteAt(answer.pos, note.acc < 0 ? 'flat' : 'sharp');
@@ -217,8 +277,29 @@ export function noteOnString(strings: StringNum[], skillId: string, id: string, 
       }
       return lines;
     },
+    demo(ex, answer) {
+      if (ex.type !== 'fret-tap') return null;
+      const note = promptNote(ex);
+      const pos = shortestWalk(ex.accept);
+      const { points, steps } = fretPathScene(pos.string, pos.fret, note);
+      const w = wrongTap(ex.accept, answer);
+      const yours = w ? yoursOnBoard(points, w, plainNoteAt(w, note.acc < 0 ? 'flat' : 'sharp')) : undefined;
+      return boardDemo({ points, steps, answerFocus: [points.length - 1], yours, accepted: ex.accept, strings: ex.strings });
+    },
+    // The landmarks the hint starts from: open string, fret 5, fret 12. All or nothing: when one of them is an answer,
+    // leaving it out would point at it, so nothing glows.
+    hintMarks(ex) {
+      if (ex.type !== 'fret-tap') return [];
+      const string = ex.accept[0]?.string as StringNum;
+      const marks = LANDMARK_FRETS.map((fret) => ({ string, fret }));
+      return marks.some((p) => ex.accept.some((a) => samePos(a, p))) ? [] : marks;
+    },
   };
 }
+
+/** The accepted fret closest to a landmark: the shortest walk (what `explain` describes). */
+const shortestWalk = (accept: FretPos[]): FretPos =>
+  [...accept].sort((a, b) => Math.abs(a.fret - nearestLandmark(a.fret)) - Math.abs(b.fret - nearestLandmark(b.fret)) || a.fret - b.fret)[0] as FretPos;
 
 /** "Name the marked note": same items as note-on-string, answered by choosing the note name. */
 export function nameMarkedNote(strings: StringNum[], skillId: string, id: string): Template {
@@ -255,6 +336,9 @@ export function nameMarkedNote(strings: StringNum[], skillId: string, id: string
       if (picked) lines.push(yoursFromNote(noteParam(picked), answerNote));
       return lines;
     },
+    demo(ex, answer) {
+      return namedSpotDemo(ex, { string: promptNumber(ex, 'string') as StringNum, fret: promptNumber(ex, 'fret') }, answer);
+    },
   };
 }
 
@@ -286,6 +370,36 @@ function chordOptions(rng: Rng, name: ChordName): { options: Option[]; correct: 
   return buildOptions(rng, chordOpt(name), picks.map(chordOpt), 4);
 }
 
+const chordNameOf = (c: { root: Note; q: ChordQuality }): ChordName => `${c.root.letter}${c.q === 'min' ? 'm' : ''}` as ChordName;
+const chordLabel = (c: { root: Note; q: ChordQuality }): Text => ({ key: 'demo.chord.name', params: { chord: { chord: c } } });
+
+/**
+ * Show me for an open chord: its diagram, then root, third (bright or dark) and fifth, each at its lowest pitch in the
+ * voicing, then a strum. `picked` (another open chord) is shown beside it.
+ */
+export function openChordDemo(name: ChordName, picked?: { root: Note; q: ChordQuality }): Demo {
+  const c = chordParts(name);
+  const voicing = OPEN_CHORDS[name];
+  const sounding = voicingNotes(voicing);
+  const tones = chordNotes(c.root, c.q).map(stripOctave);
+  const toneSound = (t: Note): Note => atPitch(t, midi(sounding.find((n) => pitchClass(n) === pitchClass(t)) as Note));
+  const keys = ['demo.chord.root', c.q === 'min' ? 'demo.chord.thirdMinor' : 'demo.chord.thirdMajor', 'demo.chord.fifth'];
+  const steps: DemoStep[] = tones.map((t, i) => ({ focus: [i], caption: { key: keys[i] as string, params: { note: nP(t) } }, sound: { type: 'note', note: toneSound(t) } }));
+  steps.push({ focus: tones.map((_, i) => i), caption: { key: 'demo.chord.done', params: { chord: { chord: c } } }, sound: { type: 'chord', notes: sounding } });
+  const yours = picked && chordNameOf(picked) !== name ? { voicing: OPEN_CHORDS[chordNameOf(picked)], name: chordLabel(picked) } : undefined;
+  return {
+    scene: { kind: 'chord', correct: { voicing, name: chordLabel(c), tones }, ...(yours ? { yours } : {}) },
+    steps,
+    answerFocus: tones.map((_, i) => i),
+  };
+}
+
+/** The open chord a wrong chord-name pick names, if any. */
+function pickedChord(ex: Exercise, answer: Answer | undefined): { root: Note; q: ChordQuality } | undefined {
+  const p = chosenText(ex, answer);
+  return p?.params?.chord ? (chordParam(p) as { root: Note; q: ChordQuality }) : undefined;
+}
+
 export const openChordName: Template = {
   id: 'open-chord-name',
   skillId: 'G3-1',
@@ -312,6 +426,7 @@ export const openChordName: Template = {
     }
     return lines;
   },
+  demo: (ex, answer) => openChordDemo(chordNameOf(itemChord(ex)), pickedChord(ex, answer)),
 };
 
 const openChordEar: Template = {
@@ -346,6 +461,7 @@ const openChordEar: Template = {
     }
     return lines;
   },
+  demo: (ex, answer) => openChordDemo(chordNameOf(itemChord(ex)), pickedChord(ex, answer)),
 };
 
 // G4 ---------------------------------------------------------------------------------------------
@@ -401,6 +517,21 @@ const tabRead: Template = {
     }
     return lines;
   },
+  demo(ex, answer) {
+    if (ex.prompt.media?.kind !== 'tab') return null;
+    const pos = ex.prompt.media.positions[0] as FretPos;
+    if (ex.prompt.text.key === 'ex.tab-read.note') return namedSpotDemo(ex, pos, answer);
+    // Count the lines from the top (string 1) down to the string, then press the fret.
+    const points = Array.from({ length: pos.string }, (_, i) => fretPoint({ string: (i + 1) as StringNum, fret: 0 }));
+    if (pos.fret > 0) points.push(fretPoint(pos));
+    const last = points.length - 1;
+    const steps = points.map((p, i) => fretStep(points, i, i < last
+      ? { key: 'demo.tab.line', params: { n: p.pos.string } }
+      : pos.fret === 0 ? { key: 'demo.tab.foundOpen', params: { string: pos.string } } : { key: 'demo.tab.found', params: { string: pos.string, fret: pos.fret } }));
+    const picked = chosenText(ex, answer);
+    const yours = picked ? yoursOnBoard(points, { string: optionNumber(picked, 'string') as StringNum, fret: optionNumber(picked, 'fret') }) : undefined;
+    return boardDemo({ points, steps, answerFocus: [last], yours });
+  },
 };
 
 const diagramRead: Template = {
@@ -444,6 +575,24 @@ const diagramRead: Template = {
       else lines.push({ key: 'help.diagram-read.yoursFret', params: { string, m: optionNumber(picked, 'n') } });
     }
     return lines;
+  },
+  demo(ex, answer) {
+    if (ex.prompt.media?.kind !== 'chord-diagram') return null;
+    // Strum the diagram string by string (6 to 1), the asked string last; a muted one ends on the whole chord without it.
+    const string = promptNumber(ex, 'string') as StringNum;
+    const frets = ex.prompt.media.voicing.frets;
+    const asked = frets[6 - string] ?? null;
+    const others = frets.flatMap((f, i) => (f === null || 6 - i === string ? [] : [fretPoint({ string: (6 - i) as StringNum, fret: f })]));
+    const points = asked === null ? others : [...others, fretPoint({ string, fret: asked })];
+    const steps: DemoStep[] = others.map((p, i) =>
+      fretStep(points, i, p.pos.fret === 0 ? { key: 'demo.diagram.open', params: { string: p.pos.string } } : { key: 'demo.diagram.fret', params: { string: p.pos.string, fret: p.pos.fret } }));
+    const all = points.map((_, i) => i);
+    if (asked === null) steps.push({ focus: all, caption: { key: 'demo.diagram.foundMuted', params: { string } }, sound: { type: 'chord', notes: pointSounds(points) } });
+    else steps.push(fretStep(points, points.length - 1, asked === 0 ? { key: 'demo.diagram.foundOpen', params: { string } } : { key: 'demo.diagram.foundFret', params: { string, fret: asked } }));
+    const picked = chosenText(ex, answer);
+    const pf = !picked || picked.key === 'ex.common.muted' ? null : picked.key === 'ex.common.open' ? 0 : optionNumber(picked, 'n');
+    const yours = pf === null ? undefined : yoursOnBoard(points, { string, fret: pf });
+    return boardDemo({ points, steps, answerFocus: asked === null ? all : [points.length - 1], yours, fretRange: [0, 4], noTap: asked === null });
   },
 };
 

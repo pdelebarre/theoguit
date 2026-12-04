@@ -26,4 +26,23 @@
 .hint__btn { align-self: flex-start; min-height: 44px; }
 .hint__text { margin: 0; padding: 10px 14px; border-radius: var(--radius); border: 2px dashed var(--c-border, currentColor); background: var(--c-surface); }
 .feedback__why { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
-.feedback .btn { margin-top: 8px; }
+.feedback__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.feedback__actions .btn { flex: 1 1 auto; min-height: 48px; padding: 0 16px; }
+
+/* "▶ Show me": the playful call to action (wiggles once, then idles with a soft glow). */
+.feedback__showme { animation: showme-wiggle 900ms 250ms ease-in-out both; }
+.feedback__showme-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; padding-left: 2px; box-sizing: border-box;
+  background: var(--c-on-secondary); color: var(--c-secondary); font-size: 0.8rem;
+}
+@keyframes showme-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-3deg) scale(1.04); }
+  40% { transform: rotate(3deg) scale(1.04); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(1deg); }
+}
+.feedback__demo { min-width: 0; }
+.feedback__demo .demo { margin-top: 0; }
+.feedback__loading { margin: 0; padding: 12px; color: var(--c-muted); font-weight: 700; text-align: center; }

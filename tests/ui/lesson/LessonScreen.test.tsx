@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from 'i18next';
 import { initI18n, renderText } from '../../../src/i18n';
@@ -14,6 +14,7 @@ import { MicOpenError } from '../../../src/mic/input';
 import type { MicLib } from '../../../src/ui/mic/micSession';
 import { getTemplate } from '../../../src/content/templates';
 import { createRng } from '../../../src/content/rng';
+import { demoFor } from '../../../src/content/help';
 import { createFakeMic, silentFrame, type FakeMic } from '../mic/fakeMic';
 
 const mk = (id: string): Exercise => ({
@@ -162,6 +163,58 @@ describe('LessonScreen', () => {
     expect(screen.queryByRole('button', { name: 'Review the lesson card' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByRole('button', { name: /Hint$/ })).toBeEnabled();
+  });
+
+  it('Show me and a right Your-turn tap change neither the results nor the XP', async () => {
+    let ex: Exercise | null = null;
+    for (let seed = 1; seed < 100 && !ex; seed++) {
+      const e = getTemplate('note-on-string').generate(createRng(seed));
+      if (e.type === 'fret-tap') ex = e;
+    }
+    if (!ex || ex.type !== 'fret-tap') throw new Error('expected fret-tap');
+    const tap = ex;
+    const s = tap.accept[0]!.string;
+    const wrongFret = [...Array(13).keys()].find((f) => !tap.accept.some((p) => p.fret === f))!;
+    const cellIn = (root: HTMLElement, fret: number) => within(root).getByRole('button', { name: `String ${s}, fret ${fret}` });
+    const run = async (showMe: boolean) => {
+      act(() => appStore.getState().resetProgress());
+      const spy = vi.spyOn(appStore.getState(), 'finishLesson');
+      const view = render(
+        <AudioProvider engine={engine}>
+          <MemoryRouter initialEntries={['/lesson/L1']}>
+            <Routes>
+              <Route path="/lesson/:id" element={<LessonScreen lessonId="L1" mode="lesson" exercises={[tap]} />} />
+              <Route path="/done" element={<EndScreen />} />
+            </Routes>
+          </MemoryRouter>
+        </AudioProvider>,
+      );
+      const board = () => document.querySelector('.exercise > .fretboard') as HTMLElement;
+      fireEvent.click(cellIn(board(), wrongFret));
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      if (showMe) {
+        fireEvent.click(screen.getByRole('button', { name: /Show me/ }));
+        const heading = await screen.findByRole('heading', { name: /Show me/ });
+        const player = heading.closest('section') as HTMLElement;
+        const next = within(player).getByRole('button', { name: 'Next step' });
+        while (!(next as HTMLButtonElement).disabled) fireEvent.click(next);
+        const target = demoFor(tap, { type: 'fret-tap', pos: { string: s, fret: wrongFret } })!.tapTarget as { string: number; fret: number }[];
+        fireEvent.click(cellIn(player, target[0]!.fret));
+        expect(within(player).getByText(/Nailed it!/)).toBeInTheDocument();
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      fireEvent.click(cellIn(board(), tap.accept[0]!.fret));
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const out = { results: spy.mock.calls[0]![0].results, xp: appStore.getState().progress.xpTotal, end: screen.getByText(/\d+ XP/).textContent };
+      spy.mockRestore();
+      view.unmount();
+      return out;
+    };
+    const plain = await run(false);
+    const shown = await run(true);
+    expect(shown).toEqual(plain);
+    expect(plain.results.map((r) => r.firstTry)).toEqual([false]);
   });
 
   it('hint, wrong, then correct on the retry: 5 XP for that exercise (not double-penalised)', () => {

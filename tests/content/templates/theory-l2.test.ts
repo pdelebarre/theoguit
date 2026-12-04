@@ -2,10 +2,12 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { createRng } from '../../../src/content/rng';
 import { TEMPLATES, getTemplate } from '../../../src/content/templates';
 import type { Exercise, Option, Param, Text } from '../../../src/content/types';
-import { noteToString, parseNote, pitchClass, type Note } from '../../../src/theory';
+import { INTERVALS, midi, noteToString, parseNote, pitchClass, type IntervalName, type Note } from '../../../src/theory';
+
+const midiOf = (n: Note): number => midi(n);
 import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
-import { EN, FR, checkFrench, checkHelpContract, initHelpI18n, optText, mentions, render } from './helpTestUtil';
+import { EN, FR, checkDemoContract, checkFrench, checkHelpContract, demoOf, initHelpI18n, optText, mentions, orderSequence, render, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -557,5 +559,164 @@ describe('key-from-sig one-flat hint', () => {
       }
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe('show me demos', () => {
+  beforeAll(initHelpI18n);
+  const IDS2 = ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear', 'scale-step-pattern', 'scale-degree', 'scale-order', 'key-sig-count', 'key-from-sig'];
+  const notesScene = (ex: Exercise) => {
+    const d = demoOf(ex);
+    if (d.scene.kind !== 'notes') throw new Error('notes scene expected');
+    return { d, scene: d.scene };
+  };
+  const rising = (xs: number[]): boolean => xs.every((x, i) => i === 0 || x > (xs[i - 1] as number));
+  const runL2 = (id: string, s: number): Exercise => getTemplate(id).generate(createRng(s));
+  const correctOf = (ex: Exercise): Text => {
+    if (ex.type !== 'choice') throw new Error('choice expected');
+    return optText(ex.options[ex.correct]);
+  };
+
+  it('contract: valid steps, answer last, captions in en+fr, yours marks the pick (200 seeds)', () => {
+    checkDemoContract(IDS2);
+  });
+
+  it('intervals: rising notes spanning exactly the interval, the last caption names its size', () => {
+    for (const id of ['interval-semitones', 'interval-name', 'interval-above', 'interval-ear']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = runL2(id, s);
+        const { d, scene } = notesScene(ex);
+        const c = correctOf(ex);
+        const iv = (id === 'interval-semitones' || id === 'interval-above'
+          ? (ex.prompt.text.params?.interval as { interval: IntervalName }).interval
+          : (c.params?.interval as { interval: IntervalName }).interval);
+        const semis = INTERVALS[iv].semitones;
+        const m = stepMidis(d);
+        expect(rising(m), `${id}#${s}`).toBe(true);
+        expect((m.at(-1) as number) - (m[0] as number), `${id}#${s}`).toBe(semis);
+        const last = d.steps.at(-1)?.caption;
+        expect(last?.params?.count).toBe(semis);
+        expect(last?.params?.interval).toEqual({ interval: iv });
+        expect(d.answerFocus).toEqual([scene.notes.length - 1]);
+        if (id === 'interval-ear') {
+          const cue = ex.prompt.media?.kind === 'audio' && ex.prompt.media.cue.type === 'notes-seq' ? ex.prompt.media.cue.notes : [];
+          expect(m[0]).toBe(midiOf(cue[0] as Note));
+        }
+      }
+    }
+  });
+
+  it('scale-degree and scale-order: the major scale, rising, from the tonic', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('scale-degree', s);
+      const { d } = notesScene(ex);
+      expect(rising(stepMidis(d))).toBe(true);
+      expect(d.steps).toHaveLength(ex.prompt.text.params?.deg as number);
+
+      const o = runL2('scale-order', s);
+      const od = notesScene(o);
+      for (const ctx of [EN, FR]) {
+        const shown = od.scene.notes.map((n) => render({ key: 'ex.common.note', params: { note: { note: n } } }, ctx)).join(' → ');
+        expect(shown).toBe(orderSequence(o, ctx));
+      }
+      expect(od.d.answerFocus).toEqual([0, 1, 2, 3, 4, 5, 6]);
+      expect(rising(stepMidis(od.d))).toBe(true);
+    }
+  });
+
+  it('scale-step-pattern: the two answer notes are one or two half steps apart, as the right answer says', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('scale-step-pattern', s);
+      const { d } = notesScene(ex);
+      const sound = new Map(d.steps.map((st) => [st.focus.at(-1), st.sound?.type === 'note' ? midiOf(st.sound.note) : NaN]));
+      const [a, b] = d.answerFocus.map((i) => sound.get(i) as number);
+      const gap = (b as number) - (a as number);
+      expect(gap).toBe(correctOf(ex).key === 'ex.common.wholeStep' ? 2 : 1);
+      expect(rising(stepMidis(d))).toBe(true);
+    }
+  });
+
+  const letters = (notes: Note[]): string => notes.map((n) => n.letter).join('');
+  const captionKeys = (ex: Exercise): string[] => demoOf(ex).steps.map((st) => st.caption?.key ?? '');
+
+  it('interval-semitones: the full chromatic path, one chip per half step, even past a fifth', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('interval-semitones', s);
+      const iv = (ex.prompt.text.params?.interval as { interval: IntervalName }).interval;
+      const { d, scene } = notesScene(ex);
+      expect(scene.notes, `#${s} ${iv}`).toHaveLength(INTERVALS[iv].semitones + 1);
+      expect(stepMidis(d).slice(1).map((m, i) => m - (stepMidis(d)[i] as number))).toEqual(Array(INTERVALS[iv].semitones).fill(1));
+    }
+    for (const id of ['interval-name', 'interval-above']) {
+      for (let s = 0; s < SEEDS; s++) {
+        const ex = runL2(id, s);
+        const iv = (id === 'interval-above' ? ex.prompt.text.params?.interval : correctOf(ex).params?.interval) as { interval: IntervalName };
+        if (INTERVALS[iv.interval].semitones > 7) expect(notesScene(ex).scene.notes, `${id}#${s}`).toHaveLength(2);
+      }
+    }
+  });
+
+  it('key-sig-count: names every accidental in the literal order, then counts them in a final step', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('key-sig-count', s);
+      const { d, scene } = notesScene(ex);
+      const c = correctOf(ex);
+      const count = c.key === 'ex.common.noAccidentals' ? 0 : (c.params?.count as number);
+      const keys = captionKeys(ex);
+      if (!count) {
+        expect(keys).toEqual(['demo.keyHasNone']);
+        continue;
+      }
+      const flat = c.key === 'ex.common.flats';
+      expect(letters(scene.notes)).toBe((flat ? 'BEADGCF' : 'FCGDAEB').slice(0, count));
+      expect(keys).toEqual([...Array(count).fill(flat ? 'demo.flatN' : 'demo.sharpN'), flat ? 'demo.keyHasFlats' : 'demo.keyHasSharps']);
+      d.steps.slice(0, count).forEach((st, i) => {
+        expect(st.caption?.params?.n).toBe(i + 1);
+        expect(st.focus).toEqual([i]);
+      });
+      expect(d.steps.at(-1)?.caption?.params?.count).toBe(count);
+      expect(d.steps.at(-1)?.focus).toEqual(scene.notes.map((_, i) => i));
+    }
+  });
+
+  it('key-from-sig: sharps in order then a half step up; flats in order then the second-to-last; one flat is F', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('key-from-sig', s);
+      const { d, scene } = notesScene(ex);
+      const key = noteOf(correctOpt(ex));
+      const [, n, kind] = /^key-from-sig:([0-6])([sf])$/.exec(ex.itemId) as unknown as [string, string, string];
+      const count = Number(n);
+      const answer = scene.notes[d.answerFocus[0] as number] as Note;
+      expect(noteToString(answer), `#${s}`).toBe(noteToString(key));
+      const m = stepMidis(d);
+      if (count === 0) {
+        expect(noteToString(key)).toBe('C');
+      } else if (kind === 's') {
+        expect(letters(scene.notes.slice(0, count))).toBe('FCGDAEB'.slice(0, count));
+        expect(d.answerFocus).toEqual([count]);
+        expect((m.at(-1) as number) - (m[count - 1] as number), `#${s} half step above the last sharp`).toBe(1);
+      } else if (count === 1) {
+        expect(noteToString(key)).toBe('F');
+        expect(letters(scene.notes)).toBe('BF');
+      } else {
+        expect(letters(scene.notes)).toBe('BEADGCF'.slice(0, count));
+        expect(d.answerFocus).toEqual([count - 2]);
+        expect(m.at(-1), `#${s} second-to-last flat sounds last`).toBe(m[count - 2]);
+      }
+      // Accidentals are heard in their written order before the answer.
+      expect(d.steps.slice(0, count).map((st) => st.focus[0])).toEqual(Array.from({ length: count }, (_, i) => i));
+    }
+  });
+
+  it('key-sig-count: the accidentals shown are exactly the counted ones', () => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = runL2('key-sig-count', s);
+      const { scene } = notesScene(ex);
+      const c = correctOf(ex);
+      const count = c.key === 'ex.common.noAccidentals' ? 0 : (c.params?.count as number);
+      const sign = c.key === 'ex.common.flats' ? -1 : 1;
+      expect(scene.notes.filter((n) => n.acc === sign).length, `#${s}`).toBe(count);
+      expect(scene.notes.filter((n) => n.acc !== 0 && n.acc !== sign)).toHaveLength(0);
+    }
   });
 });

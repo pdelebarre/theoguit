@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hintFor } from '../../content/help';
+import { hintFor, hintMarksFor } from '../../content/help';
+import type { FretPos } from '../../theory';
 import type { Answer, Exercise } from '../../content/types';
 import { useText } from '../../i18n';
 import { appStore, useAppStore } from '../../store/appStore';
@@ -33,18 +34,18 @@ export interface ExerciseViewProps {
   onReviewCard?: () => void;
 }
 
-function Body({ exercise, onChange, revealed }: { exercise: Exercise; onChange: (a: Answer | null) => void; revealed: boolean }) {
+function Body({ exercise, onChange, revealed, glow }: { exercise: Exercise; onChange: (a: Answer | null) => void; revealed: boolean; glow: FretPos[] }) {
   switch (exercise.type) {
     case 'choice':
       return <ChoiceExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
     case 'fret-tap':
-      return <FretTapExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
+      return <FretTapExercise exercise={exercise} onChange={onChange} revealed={revealed} glow={glow} />;
     case 'fret-build':
-      return <FretBuildExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
+      return <FretBuildExercise exercise={exercise} onChange={onChange} revealed={revealed} glow={glow} />;
     case 'order':
       return <OrderExercise exercise={exercise} onChange={onChange} revealed={revealed} />;
     case 'play':
-      return <Body exercise={exercise.fallback} onChange={onChange} revealed={revealed} />;
+      return <Body exercise={exercise.fallback} onChange={onChange} revealed={revealed} glow={glow} />;
   }
 }
 
@@ -86,6 +87,8 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
   const shown = exercise.type === 'play' && !playView ? exercise.fallback : exercise;
   // The hint follows the displayed form: the play template's own hint names the chord, so it is for the mic view only.
   const hint = showHint ? hintFor(shown) : null;
+  // Once used, the hint also glows its landmarks on the answer board (never an accepted spot; see hintMarks).
+  const glow = useMemo(() => (hint && hintUsed ? hintMarksFor(shown) : []), [hint, hintUsed, shown]);
   let body;
   if (listening && exercise.type === 'play' && session?.mic && session.lib) {
     body = (
@@ -108,7 +111,7 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
       </div>
     );
   } else if (!playView) {
-    body = <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} />;
+    body = <Body exercise={exercise} onChange={setAnswer} revealed={!!feedback} glow={glow} />;
   }
   return (
     <section className="exercise">
@@ -128,7 +131,16 @@ function Inner({ exercise, onSubmit, feedback, onContinue, answered, showHint, o
         </div>
       )}
       {body}
-      {feedback && <FeedbackPanel exerciseId={exercise.id} feedback={feedback} exercise={exercise} answer={answered} {...(onReviewCard ? { onReviewCard } : {})} />}
+      {feedback && (
+        <FeedbackPanel
+          exerciseId={exercise.id}
+          feedback={feedback}
+          exercise={exercise}
+          answer={answered}
+          showMe={!!showHint}
+          {...(onReviewCard ? { onReviewCard } : {})}
+        />
+      )}
       {feedback ? (
         <Button size="lg" onClick={onContinue}>{t('lesson.continue')}</Button>
       ) : (

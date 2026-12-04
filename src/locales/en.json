@@ -420,6 +420,7 @@
   },
   "fretboard": {
     "cell": "String {{string}}, fret {{fret}}",
+    "cellHint": "String {{string}}, fret {{fret}}, hint landmark",
     "label": "Guitar fretboard",
     "chord": "Chord diagram",
     "tab": "Guitar tab",
@@ -799,7 +800,7 @@
     },
     "string-name": {
       "hintWhich": "{{lines}} Strings are numbered from the thinnest, highest-sounding one up to the thickest, lowest-sounding one. Compare the marked string with the other five.",
-      "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} Then tap the matching string, without pressing any fret.",
+      "hintTap": "Look for {{note}} in the tuning of the open strings. {{tuning}} The two {{e}} strings, 6 and 1, frame it: count in from either end. Then tap the matching string, without pressing any fret.",
       "whyWhich": "String {{n}}: strings are numbered from the thinnest (1) to the thickest (6), and this string sounds {{note}} when played open.",
       "yoursWhich": "String {{m}} is the {{note}} string, not the marked one.",
       "whyTap": "{{note}} is the open note of string {{n}}. {{tuning}}",
@@ -883,7 +884,7 @@
       "yoursOut": "{{note}} is not in the {{tonic}} major scale."
     },
     "power-build": {
-      "hint": "{{shape}} To find the root of {{chord}}, start from the open notes. {{tuning}}",
+      "hint": "{{shape}} To find the root of {{chord}}, start from a landmark of its string. {{tuning}} {{adjacent}} {{octave}}",
       "why": "{{chord}} = {{root}} + {{fifth}}: tap the root {{root}} and the fifth {{fifth}} (adding the octave {{root}} is fine).",
       "yoursExtra": "{{note}} is not in {{chord}}: it only has {{root}} and {{fifth}}.",
       "yoursMissing": "{{note}} is still missing."
@@ -925,6 +926,142 @@
       "stringJump": "From a string to the next thinner one, the same fret sounds 5 half steps higher (4 from string 3 to string 2).",
       "stringLines": "On the diagram, string 1 is the top line and string 6 the bottom line.",
       "powerShape": "A power chord is a root plus its fifth: with the root on string 6 or string 5, the fifth is on the next thinner string, two frets higher."
+    }
+  },
+  "demo": {
+    "showMe": "Show me",
+    "loading": "Warming up the fretboard…",
+    "gap": {
+      "half": "half",
+      "whole": "whole",
+      "same": "same sound",
+      "semis_one": "{{count}} half step",
+      "semis_other": "{{count}} half steps"
+    },
+    "start": "Start on {{note}}!",
+    "count": "{{count}}: {{note}}",
+    "wrap": "After {{from}}, back to {{note}}!",
+    "land": "{{count}}: there's {{note}}!",
+    "halfUp": "Half step up: {{note}}!",
+    "halfDown": "Half step down: {{note}}!",
+    "wholeUp": "Two half steps up, a whole step: {{note}}!",
+    "wholeDown": "Two half steps down, a whole step: {{note}}!",
+    "halfCount_one": "{{note}}: {{count}} half step",
+    "halfCount_other": "{{note}}: {{count}} half steps",
+    "sameSound": "Same key, two names: {{a}} = {{b}}!",
+    "stepKind": {
+      "half": "One half step: that's a half step!",
+      "whole": "Two half steps: a whole step!",
+      "neither_one": "{{count}} half step: neither!",
+      "neither_other": "{{count}} half steps: neither one!"
+    },
+    "intervalDone_one": "{{count}} half step up to {{note}}: {{interval}}!",
+    "intervalDone_other": "{{count}} half steps up to {{note}}: {{interval}}!",
+    "scaleStart": "{{note}} major, here we go!",
+    "degree": "Degree {{n}}: {{note}}",
+    "degreeFound": "Degree {{n}} is {{note}}!",
+    "scaleDone": "All 7 notes of {{note}} major!",
+    "scaleGap": {
+      "whole": "Degree {{from}} → {{to}}: a whole step!",
+      "half": "Degree {{from}} → {{to}}: just a half step!"
+    },
+    "sharpN": "Sharp {{n}}: {{note}}",
+    "flatN": "Flat {{n}}: {{note}}",
+    "keyHasSharps_one": "{{note}} major has {{count}} sharp!",
+    "keyHasSharps_other": "{{note}} major has {{count}} sharps!",
+    "keyHasFlats_one": "{{note}} major has {{count}} flat!",
+    "keyHasFlats_other": "{{note}} major has {{count}} flats!",
+    "keyHasNone": "{{note}} major: no sharps, no flats!",
+    "keyFromSharps": "Last sharp + a half step: {{note}} major!",
+    "keyFromFlats": "Second-to-last flat: {{note}} major!",
+    "keyFromFlat": "One flat? That's {{note}} major!",
+    "keyFromNone": "No sharps, no flats: {{note}} major!",
+    "beats_one": "{{total}} beat…",
+    "beats_other": "{{total}} beats…",
+    "eachLasts_one": "Each one lasts {{total}} beat!",
+    "eachLasts_other": "Each one lasts {{total}} beats!",
+    "eachHalf": "Each one lasts half a beat!",
+    "wholeBar": "One note fills the whole bar: 4 beats!",
+    "fullBar": "Exactly 4 beats: a full bar!",
+    "notFullBar_one": "{{total}} beat, not 4: not a full bar!",
+    "notFullBar_other": "{{total}} beats, not 4: not a full bar!",
+    "barSum_one": "{{total}} beat in all!",
+    "barSum_other": "{{total}} beats in all!",
+    "string": {
+      "count": "String {{n}}: {{note}}",
+      "marked": "String {{n}}: that's the marked one!",
+      "found": "{{note}}? Open string {{n}}!"
+    },
+    "fretCount": {
+      "step": "Fret {{n}}…",
+      "found": "Fret {{n}}: there's the dot!"
+    },
+    "fret": {
+      "open": "Open string {{string}}: {{note}}",
+      "at": "Fret {{fret}}: {{note}}",
+      "twelve": "Fret 12: {{note}}, the open note again",
+      "found": "Fret {{fret}}: there's {{note}}!",
+      "openFound": "Open string {{string}}: it's {{note}}!",
+      "twelveFound": "Fret 12: {{note}} again, an octave up!"
+    },
+    "tab": {
+      "line": "Line {{n}} from the top: string {{n}}",
+      "found": "String {{string}}, fret {{fret}}: got it!",
+      "foundOpen": "String {{string}}, 0 = open: got it!"
+    },
+    "diagram": {
+      "fret": "String {{string}}: fret {{fret}}",
+      "open": "String {{string}}: open",
+      "foundFret": "String {{string}}: a dot on fret {{fret}}!",
+      "foundOpen": "String {{string}}: an o, it rings open!",
+      "foundMuted": "String {{string}}: an x, keep it quiet!"
+    },
+    "chord": {
+      "name": "{{chord}}",
+      "root": "Root: {{note}}",
+      "thirdMajor": "Major third: {{note}}, bright!",
+      "thirdMinor": "Minor third: {{note}}, darker!",
+      "fifth": "Fifth: {{note}}",
+      "done": "All together: {{chord}}!"
+    },
+    "anywhere": {
+      "all": "Every {{note}} in frets 0 to 5!"
+    },
+    "shape": {
+      "root": "Root: {{note}}",
+      "string": "Next string, same fret: +{{jump}}, {{total}} half steps in all",
+      "fretUp_one": "One fret up: {{count}} half step in all",
+      "fretUp_other": "One fret up: {{count}} half steps in all",
+      "fretDown_one": "One fret down: {{count}} half step in all",
+      "fretDown_other": "One fret down: {{count}} half steps in all"
+    },
+    "missing": {
+      "found": "Degree {{n}} has no dot: {{note}} goes here!"
+    },
+    "power": {
+      "root": "Root: {{note}}",
+      "lowest": "Lowest dot: the root, {{note}}",
+      "fifth": "Next string, 2 frets up: the fifth, {{note}}",
+      "octave": "Top dot: {{note}} again, an octave up!",
+      "done": "{{root}} + {{fifth}} = {{chord}}!"
+    },
+    "player": {
+      "title": "Show me",
+      "pause": "Pause",
+      "play": "Play",
+      "prev": "Previous step",
+      "next": "Next step",
+      "replay": "Replay",
+      "controls": "Show me controls",
+      "yourTurn": "Your turn: tap it!",
+      "nailed": "Nailed it!",
+      "almost": "Almost! Look for the glow",
+      "answer": "Answer",
+      "yourPick": "Your pick",
+      "tones": "Chord tones",
+      "beat": "Beat {{n}}",
+      "bar": "One bar, {{count}} beats",
+      "steps": "All the steps"
     }
   }
 }
