@@ -133,6 +133,7 @@
     "resetConfirm": "Yes, reset everything",
     "resetCancel": "Keep my progress",
     "tuner": "Open the tuner",
+    "metronome": "Open the metronome",
     "micSetup": "Set up the microphone again"
   },
   "achievement": {
@@ -1062,6 +1063,33 @@
       "beat": "Beat {{n}}",
       "bar": "One bar, {{count}} beats",
       "steps": "All the steps"
+    }
+  },
+  "metronome": {
+    "title": "Metronome",
+    "start": "Start",
+    "stop": "Stop",
+    "slower": "Slower",
+    "faster": "Faster",
+    "tempoLabel": "Tempo (BPM)",
+    "tap": "Tap tempo",
+    "meter": "Time signature",
+    "meterLabel": "{{meter}} time",
+    "failed": "Sound isn't available right now. Try again.",
+    "hint": "Tip: press Space to start or stop.",
+    "tempo": {
+      "largo": "Largo",
+      "adagio": "Adagio",
+      "andante": "Andante",
+      "moderato": "Moderato",
+      "allegro": "Allegro",
+      "presto": "Presto"
+    },
+    "announce": {
+      "started": "Metronome on, {{bpm}} BPM",
+      "stopped": "Metronome off",
+      "tempo": "{{bpm}} BPM, {{name}}",
+      "meter": "{{meter}} time"
     }
   }
 }
