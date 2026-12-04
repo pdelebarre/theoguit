@@ -6,13 +6,21 @@ interface Click {
   freq: number;
   time: number;
   velocity: number;
+  /** Still waiting to sound when its synth was disposed (so it never played). */
+  cancelled: boolean;
 }
 
-/** A fake Tone: an audio clock we move by hand, and synths that record what they were asked to play. */
+/** Tone.now() runs ahead of the context's currentTime by Tone's own lookAhead (0.1 s by default). */
+const TONE_LOOKAHEAD = 0.1;
+
+/**
+ * A fake Tone: an audio clock we move by hand (`immediate()` = currentTime, `now()` = currentTime +
+ * Tone's lookAhead, like the real one), and synths that record what they were asked to play.
+ */
 function fakeTone(opts: { startRejects?: boolean } = {}) {
   let t = 5;
   const clicks: Click[] = [];
-  const synths: { disposed: boolean }[] = [];
+  const synths: { disposed: boolean; releases: number[]; releasedBeforeDispose: boolean }[] = [];
   const ctx = { state: 'suspended' };
   const start = vi.fn(() => {
     if (opts.startRejects) return Promise.reject(new Error('blocked'));
@@ -21,6 +29,9 @@ function fakeTone(opts: { startRejects?: boolean } = {}) {
   });
   class Synth {
     disposed = false;
+    releases: number[] = [];
+    releasedBeforeDispose = false;
+    mine: Click[] = [];
     constructor() {
       synths.push(this);
     }
@@ -29,19 +40,26 @@ function fakeTone(opts: { startRejects?: boolean } = {}) {
     }
     triggerAttackRelease(freq: number, _dur: number, time: number, velocity: number) {
       if (this.disposed) throw new Error('used after dispose');
-      clicks.push({ freq, time, velocity });
+      const c = { freq, time, velocity, cancelled: false };
+      clicks.push(c);
+      this.mine.push(c);
       return this;
     }
-    triggerRelease() {
+    triggerRelease(time: number) {
+      this.releases.push(time);
       return this;
     }
     dispose() {
+      this.releasedBeforeDispose = this.releases.length > 0;
+      // anything not yet sounding is dropped with the synth
+      for (const c of this.mine) if (c.time > t) c.cancelled = true;
       this.disposed = true;
       return this;
     }
   }
   const tone: ToneLike = {
-    now: () => t,
+    now: () => t + TONE_LOOKAHEAD,
+    immediate: () => t,
     start,
     getContext: () => ctx,
     Synth: Synth as unknown as ToneLike['Synth'],
@@ -52,7 +70,12 @@ function fakeTone(opts: { startRejects?: boolean } = {}) {
     synths,
     start,
     ctx,
+    /** Tone.now(): the earliest time Tone itself would schedule at. */
     get now() {
+      return t + TONE_LOOKAHEAD;
+    },
+    /** The context's currentTime: what is being heard right now. */
+    get heard() {
       return t;
     },
     /** Moves only the audio clock, as when the main thread is frozen. */
@@ -153,13 +176,15 @@ describe('metronome engine', () => {
     const f = fakeTone();
     const e = createMetronomeEngine({ tone: f.tone });
     const got: { delayMs: number; at: number }[] = [];
-    e.onBeat((_b, _a, delayMs) => got.push({ delayMs, at: f.now }));
+    e.onBeat((_b, _a, delayMs) => got.push({ delayMs, at: f.heard }));
     await e.start();
     f.advance(2);
     expect(got).toHaveLength(f.clicks.length);
     got.forEach((g, i) => {
       expect(g.delayMs).toBeGreaterThanOrEqual(0);
+      // measured from what is heard now (currentTime), not from Tone.now() which runs 100 ms ahead
       expect(g.at + g.delayMs / 1000).toBeCloseTo(f.clicks[i]!.time, 9);
+      expect(g.delayMs).toBeGreaterThanOrEqual(TONE_LOOKAHEAD * 1000 - 1e-6);
     });
     e.dispose();
   });
@@ -247,8 +272,12 @@ describe('metronome engine', () => {
     f.advance(1.3);
     const n = f.clicks.length;
     e.stop();
-    // the synth that may hold a scheduled-ahead click is released
-    expect(f.synths.every((s) => s.disposed)).toBe(true);
+    // the clicks already handed to the audio clock are released, then dropped with the synth
+    const pending = f.clicks.filter((c) => c.time > f.heard);
+    expect(pending.length).toBeGreaterThan(0);
+    expect(pending.every((c) => c.cancelled)).toBe(true);
+    expect(f.synths.every((s) => s.disposed && s.releasedBeforeDispose)).toBe(true);
+    expect(f.synths[0]!.releases[0]).toBeCloseTo(f.heard, 9);
     f.advance(3);
     expect(f.clicks).toHaveLength(n);
     expect(cb).toHaveBeenCalledTimes(n);
@@ -272,6 +301,36 @@ describe('metronome engine', () => {
     expect(beats[0]).toBe(0);
     expect(f.clicks.at(-1)!.time).toBeGreaterThan(restartAt);
     expect(f.start).toHaveBeenCalledTimes(1); // context already running
+    e.dispose();
+  });
+
+  it('a listener that stops on the first beat leaves no timer and no further beats', async () => {
+    const f = fakeTone();
+    const e = createMetronomeEngine({ tone: f.tone });
+    e.setBpm(240);
+    const cb = vi.fn(() => e.stop());
+    e.onBeat(cb);
+    expect(await e.start()).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+    f.advance(2);
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(f.clicks.filter((c) => !c.cancelled)).toHaveLength(0);
+    e.dispose();
+  });
+
+  it('a listener that stops mid-run ends the scheduling loop at once', async () => {
+    const f = fakeTone();
+    const e = createMetronomeEngine({ tone: f.tone });
+    e.setBpm(240);
+    let n = 0;
+    e.onBeat(() => {
+      if (++n === 3) e.stop();
+    });
+    await e.start();
+    f.advance(2);
+    expect(n).toBe(3);
+    expect(f.clicks).toHaveLength(3);
+    expect(vi.getTimerCount()).toBe(0);
     e.dispose();
   });
 
@@ -324,7 +383,8 @@ describe('metronome engine', () => {
     f.advance(1);
     e.dispose();
     expect(f.synths.length).toBeGreaterThan(0);
-    expect(f.synths.every((s) => s.disposed)).toBe(true);
+    expect(f.synths.every((s) => s.disposed && s.releasedBeforeDispose)).toBe(true);
+    expect(f.clicks.filter((c) => c.time > f.heard).every((c) => c.cancelled)).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
     const n = f.clicks.length;
     expect(await e.start()).toBe(false);
