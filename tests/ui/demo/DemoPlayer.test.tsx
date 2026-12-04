@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, cleanup, render, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { AudioProvider, type AudioEngine } from '../../../src/audio/engine';
 import { initI18n, NoteContextProvider, renderText } from '../../../src/i18n';
@@ -89,7 +89,7 @@ describe('DemoPlayer playback', () => {
     expect(DefaultDemoPlayer).toBe(DemoPlayer);
   });
 
-  it('auto-advances every 700 ms, playing each step sound, captions in a polite live region', () => {
+  it('auto-advances every 700 ms (450 ms past 6 steps), playing each step sound, captions in a polite live region', () => {
     const { audio, onDone } = mount(d);
     expect(caption()).toHaveAttribute('aria-live', 'polite');
     expect(caption()).toHaveTextContent(captionText(d, 0));
@@ -105,6 +105,23 @@ describe('DemoPlayer playback', () => {
     tick(5000);
     expect(audio.play).toHaveBeenCalledTimes(soundCount);
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('long demos (more than 6 steps) step every 450 ms, short ones every 700 ms', () => {
+    expect(d.steps.length).toBeGreaterThan(6);
+    mount(d);
+    tick(449);
+    expect(caption()).toHaveTextContent(captionText(d, 0));
+    tick(1);
+    expect(caption()).toHaveTextContent(captionText(d, 1));
+    cleanup();
+    const short = demoOf(gen('note-on-string'));
+    expect(short.steps.length).toBeLessThanOrEqual(6);
+    mount(short);
+    tick(450);
+    expect(caption()).toHaveTextContent(captionText(short, 0));
+    tick(250);
+    expect(caption()).toHaveTextContent(captionText(short, 1));
   });
 
   it('mascot thinks while playing, celebrates with a sparkle on the last step', () => {

@@ -327,11 +327,12 @@ const scalePosition: Template = {
   },
   demo(ex, answer) {
     if (ex.type !== 'fret-build') return null;
-    // One step per degree (its spots together), climbing from the marked root; the degrees you missed come last.
+    // One step per degree (its spots together), starting on the tonic; the degrees you missed come last.
     const scale = spelledScale(ex);
     const tapped = new Set(answer?.type === 'fret-build' ? answer.positions.map(pcOf) : scale.map(pitchClass));
-    const degrees = [1, 2, 3, 4, 5, 6, 7];
-    const order = [...degrees.filter((d) => tapped.has(pitchClass(scale[d - 1] as Note))), ...degrees.filter((d) => !tapped.has(pitchClass(scale[d - 1] as Note)))];
+    const others = [2, 3, 4, 5, 6, 7];
+    const got = (d: number) => tapped.has(pitchClass(scale[d - 1] as Note));
+    const order = [1, ...others.filter(got), ...others.filter((d) => !got(d))];
     const { points, steps } = degreeSteps(scale, order, ex.fretRange, () => 'demo.degree');
     const allIdx = points.map((_, i) => i);
     steps.push({ focus: allIdx, caption: { key: 'demo.scaleDone', params: { note: nP(scale[0] as Note) } } });
@@ -580,7 +581,7 @@ const rootFind: Template = {
     const [root, fifth] = chordNotes(chord.root, '5').map(plain) as [Note, Note];
     const points = [fretPoint(rootPos, root), fretPoint(fifthPos, fifth), fretPoint(octavePos, root)];
     const w = wrongTap(ex.accept, answer);
-    const yours = w ? yoursOnBoard(points, w, spell(pcOf(w), root.acc < 0 ? 'flat' : 'sharp')) : undefined;
+    const yours = w ? yoursOnBoard(points, w, pcOf(w) === pitchClass(fifth) ? fifth : spell(pcOf(w), root.acc < 0 ? 'flat' : 'sharp')) : undefined;
     return boardDemo({ points, steps: powerSteps(points, chord, 'demo.power.lowest', true), answerFocus: [0, 2], yours, accepted: ex.accept, strings: ex.strings });
   },
   // Every dot here is either an answer or the fifth (marking it would give the answer away): nothing glows.

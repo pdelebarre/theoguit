@@ -13,8 +13,10 @@ import { RhythmScene } from './scenes/RhythmScene';
 import { isChipTargets, isFretTargets, type SceneTurn, type TurnStatus } from './scenes/types';
 import './demo.css';
 
-/** Auto-advance pace. */
+/** Auto-advance pace; long demos (more than 6 steps) go quicker. */
 export const STEP_MS = 700;
+export const LONG_STEP_MS = 450;
+const LONG_DEMO = 6;
 const SPARKS = 12;
 
 function prefersReducedMotion(): boolean {
@@ -94,9 +96,9 @@ export function DemoPlayer({ demo, onDone }: DemoPlayerProps) {
     const id = setTimeout(() => {
       if (view.i + 1 >= last) setPlaying(false);
       show(view.i + 1);
-    }, STEP_MS);
+    }, demo.steps.length > LONG_DEMO ? LONG_STEP_MS : STEP_MS);
     return () => clearTimeout(id);
-  }, [auto, view, last, show]);
+  }, [auto, view, last, show, demo.steps.length]);
 
   const final = view.i === last;
   const tappable = (demo.tapTarget?.length ?? 0) > 0;

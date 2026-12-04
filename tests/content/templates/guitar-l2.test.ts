@@ -9,6 +9,8 @@ import en from '../../../src/locales/en.json';
 import fr from '../../../src/locales/fr.json';
 import { hintMarksFor } from '../../../src/content/help';
 import type { Demo } from '../../../src/content/types';
+import type { Answer } from '../../../src/content/types';
+import { pitchClass } from '../../../src/theory';
 import { EN, FR, acceptedPositions, checkDemoContract, checkFrench, checkGuitarDemoContract, checkHelpContract, checkTapHints, demoOf, initHelpI18n, render, stepMidis } from './helpTestUtil';
 
 const SEEDS = 200;
@@ -717,10 +719,12 @@ describe('show me demos', () => {
       expect(stepPcs(d), `#${s}`).toEqual(degPcs.map((pc) => [pc]));
       for (const [k, st] of d.steps.slice(0, 7).entries()) expect(keys(st.focus.map((i) => sc.points[i]!.pos))).toEqual(keys(all.filter((p) => pcAt(p) === degPcs[k])));
       expect(d.steps[7]!.focus).toHaveLength(all.length);
-      // Missing the tonic: its degree comes last, after degrees 2-7.
+      // Always starts on the tonic, even when missed; the other missed degrees come last.
       const tonicPc = degPcs[0] as number;
       const dm = demoOf(ex, { type: 'fret-build', positions: all.filter((p) => pcAt(p) !== tonicPc) });
-      expect(stepPcs(dm), `#${s}`).toEqual([...degPcs.slice(1), tonicPc].map((pc) => [pc]));
+      expect(stepPcs(dm), `#${s}`).toEqual(degPcs.map((pc) => [pc]));
+      const dm3 = demoOf(ex, { type: 'fret-build', positions: all.filter((p) => pcAt(p) !== degPcs[2]) });
+      expect(stepPcs(dm3), `#${s}`).toEqual([0, 1, 3, 4, 5, 6, 2].map((k) => [degPcs[k] as number]));
       expect(hintMarksFor(ex)).toEqual([]);
     }
   });
@@ -807,5 +811,51 @@ describe('show me polish', () => {
     expect(render({ key: 'demo.shape.fretDown', params: { count: 6 } }, FR)).toBe('Une case plus bas\u00a0: 6 demi-tons en tout');
     expect(render({ key: 'demo.shape.string', params: { jump: 5, total: 5 } }, FR)).toBe('Corde suivante, même case\u00a0: +5, soit 5 demi-tons en tout');
     expect(render({ key: 'demo.fret.twelve', params: { note: { note: { letter: 'E', acc: 0 } } } }, FR)).toBe('Case 12\u00a0: Mi, comme la corde à vide');
+  });
+});
+
+describe('one spelling per fret per exercise', () => {
+  beforeAll(initHelpI18n);
+  const notesIn = (t: Text): Note[] => Object.values(t.params ?? {}).flatMap((p) => (typeof p !== 'object' ? [] : 'note' in p ? [p.note] : 'notes' in p ? p.notes : 'list' in p ? p.list : []));
+  /** Every note spelled in the Why/yours lines, the demo captions, points and yours chip. */
+  function spelled(ex: Exercise, answer: Answer): Note[] {
+    const t = getTemplate(ex.templateId);
+    const out = (t.explain?.(ex, answer) ?? []).flatMap(notesIn);
+    const d = demoOf(ex, answer);
+    for (const st of d.steps) if (st.caption) out.push(...notesIn(st.caption));
+    if (d.scene.kind === 'fretboard') {
+      out.push(...d.scene.points.map((p) => p.note));
+      const y = d.yours;
+      if (y && !Array.isArray(y)) out.push(y.note);
+    }
+    if (d.scene.kind === 'notes') out.push(...d.scene.notes);
+    return out;
+  }
+  const wrongAnswers = (ex: Exercise): Answer[] => {
+    const scr = ex.type === 'play' ? ex.fallback : ex;
+    if (scr.type === 'choice') return scr.options.map((_, index) => ({ type: 'choice' as const, index })).filter((a) => a.index !== scr.correct);
+    if (scr.type !== 'fret-tap') return [];
+    const ok = new Set(scr.accept.map((p) => `${p.string}:${p.fret}`));
+    const out: Answer[] = [];
+    for (const string of (scr.strings ?? [6, 5, 4, 3, 2, 1]) as FretPos['string'][]) {
+      for (let fret = scr.fretRange[0]; fret <= scr.fretRange[1]; fret += 2) if (!ok.has(`${string}:${fret}`)) out.push({ type: 'fret-tap', pos: { string, fret } });
+    }
+    return out.filter((_, i) => i % 5 === 0);
+  };
+
+  it.each(['note-on-string', 'note-on-string-upper', 'name-marked-note', 'tab-read', 'play-note-low', 'play-note-upper', 'note-anywhere'])('%s: a pitch class has one spelling', (id) => {
+    for (let s = 0; s < SEEDS; s++) {
+      const ex = run(id, s);
+      const answers: Array<Answer | undefined> = [undefined, ...wrongAnswers(ex)];
+      for (const a of answers) {
+        const seen = new Map<number, string>();
+        for (const n of spelled(ex, a as Answer)) {
+          const k = `${n.letter}${n.acc}`;
+          const prev = seen.get(pitchClass(n));
+          expect(prev === undefined || prev === k, `${id}#${s} ${JSON.stringify(a)}: ${prev} vs ${k}`).toBe(true);
+          seen.set(pitchClass(n), k);
+        }
+      }
+    }
   });
 });
