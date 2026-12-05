@@ -53,3 +53,6 @@
   .game__play[data-result] { animation: none; }
   .game__timebar > span { transition: none; }
 }
+.game__mic { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.game__listening { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800; }
+.game__notice { margin: 0; font-weight: 700; }

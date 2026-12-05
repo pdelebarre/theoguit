@@ -1197,6 +1197,8 @@
     "playAgain": "Rejouer",
     "backToGames": "Jeux",
     "micFallback": "Je n'entends pas la guitare : cette partie se joue en touchant l'écran.",
-    "answers": "Réponses"
+    "answers": "Réponses",
+    "useTaps": "Jouer en touchant l'écran",
+    "startListening": "Écouter"
   }
 }

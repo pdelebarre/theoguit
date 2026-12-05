@@ -18,7 +18,9 @@ import { Mascot } from '../Mascot';
 import { E2E, correctAnswerFor } from '../e2eHook';
 import { OptionContent, PromptView } from '../exercises/PromptView';
 import { Fretboard, type FretMark } from '../fretboard/Fretboard';
+import { MicProvider, useMicSession, type MicProviderProps } from '../mic/micSession';
 import { GameEnd, type GameOutcome } from './GameEnd';
+import { GameMic } from './GameMic';
 import '../exercises/exercises.css';
 import './games.css';
 
@@ -59,8 +61,23 @@ interface Flash {
   answer: Answer | null;
 }
 
-/** One note game: a ready screen, fast questions answered by tap, then the end screen. */
-export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
+export interface GameScreenProps {
+  mode: Mode;
+  range: Range;
+  /** Test seams for the mic session. */
+  mic?: Omit<MicProviderProps, 'children'>;
+}
+
+/** One note game: a ready screen, fast questions answered by tap or on the guitar, then the end screen. */
+export function GameScreen({ mic, ...props }: GameScreenProps) {
+  return (
+    <MicProvider {...mic}>
+      <GameBody {...props} />
+    </MicProvider>
+  );
+}
+
+function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
   const { t } = useTranslation();
   const text = useText();
   const fmt = useNoteFormatter();
@@ -71,7 +88,10 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
   const rng = useMemo(() => createRng(Date.now()), []);
 
   const [phase, setPhase] = useState<'ready' | 'play' | 'end'>('ready');
-  const [input] = useState<Input>(micMode ? 'mic' : 'tap');
+  const session = useMicSession();
+  const [input, setInput] = useState<Input>(micMode ? 'mic' : 'tap');
+  const [micNotice, setMicNotice] = useState(false);
+  const [tries, setTries] = useState(0);
   const [game, setGame] = useState<GameState | null>(null);
   const gameRef = useRef<GameState | null>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
@@ -113,10 +133,11 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
 
   const toEnd = useCallback(
     (s: GameState) => {
+      session?.close();
       finish(s, true);
       setPhase('end');
     },
-    [finish],
+    [finish, session],
   );
 
   /** After the flash: the next question shows (or the end screen). */
@@ -130,25 +151,52 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
     }, ms);
   };
 
-  const start = () => {
-    void audio.ensureStarted();
+  const begin = (inp: Input) => {
     finished.current = false;
     const at = Date.now();
-    apply(createGame({ mode, range, input, kinds: roundKinds(range, input, skills) }, rng, at));
+    apply(createGame({ mode, range, input: inp, kinds: roundKinds(range, inp, skills) }, rng, at));
     setNow(at);
     setOutcome(null);
     showFlash(null);
     setPhase('play');
   };
 
+  /** The mic could not start (or the learner chose taps): this game goes on by tap and counts as a tap game. */
+  const toTaps = (notice: boolean) => {
+    session?.close();
+    setInput('tap');
+    if (notice) setMicNotice(true);
+    const s = gameRef.current;
+    if (s && !s.over) apply({ ...s, input: 'tap' });
+  };
+
+  const start = () => {
+    void audio.ensureStarted();
+    if (input !== 'mic' || !session) return begin(input);
+    // Opened from the tap itself (iOS needs the gesture).
+    void session.open().then((r) => {
+      if (r === 'on') return begin('mic');
+      if (r === 'cancelled') return;
+      setInput('tap');
+      setMicNotice(true);
+      begin('tap');
+    });
+  };
+
   const submit = (a: Answer) => {
     const s = gameRef.current;
-    // During a flash only a Coaching fix tap counts (the wrong flash stays until the right fret is tapped).
+    if (s) respond(isRight(s.question, a), a);
+  };
+
+  /** One answer, right or not; `a` is null for a miss heard on the guitar. */
+  const respond = (ok: boolean, a: Answer | null) => {
+    const s = gameRef.current;
+    // During a flash only a Coaching fix counts (the wrong flash stays until the right fret is found).
     if (!s || s.over || s.pausedAt !== null || (flashRef.current && !s.fixing)) return;
     const at = Date.now();
     const q = s.question;
-    const ok = isRight(q, a);
-    void audio.play({ type: 'note', note: noteAt(soundPos(q, a, ok)) });
+    // On the guitar the learner hears their own note; playing it back would also reach the mic.
+    if (s.input === 'tap' && a) void audio.play({ type: 'note', note: noteAt(soundPos(q, a, ok)) });
     if (s.fixing) {
       if (!ok) return;
       apply(fix(s, rng, at + RIGHT_MS));
@@ -165,6 +213,14 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
   };
   const submitRef = useRef(submit);
   submitRef.current = submit;
+  const respondRef = useRef(respond);
+  respondRef.current = respond;
+  const onMic = useCallback((right: boolean) => {
+    setTries((n) => n + 1);
+    const q = gameRef.current?.question;
+    if (!q) return;
+    respondRef.current(right, right && q.type === 'fret-tap' ? { type: 'fret-tap', pos: q.accept[0]! } : null);
+  }, []);
 
   // The clock: Race ends, a High score question runs out (a miss, with the wrong flash).
   useEffect(() => {
@@ -191,7 +247,7 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
     if (phase !== 'play' || mode === 'coach') return;
     const onVis = () => {
       const s = gameRef.current;
-      if (s && document.visibilityState === 'hidden') apply(pause(s, Date.now()));
+      if (s && document.visibilityState === 'hidden') apply(pause(s, Date.now())); // the mic session closes itself
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -228,6 +284,7 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
   }, []);
 
   const quit = () => {
+    session?.close();
     const s = gameRef.current;
     if (mode === 'coach' || !s || phase !== 'play') {
       if (s && phase === 'play' && s.results.length > 0) finish(s, false);
@@ -319,7 +376,8 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
             strings={shown.strings}
             marks={marks}
             glow={fixing ? shown.accept : []}
-            onTap={(p) => submit({ type: 'fret-tap', pos: p })}
+            readOnly={game.input === 'mic'}
+            onTap={game.input === 'tap' ? (p) => submit({ type: 'fret-tap', pos: p }) : undefined}
           />
         )}
         {shown.type === 'choice' && (
@@ -337,6 +395,13 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
           </div>
         )}
       </div>
+      {game.input === 'mic' && shown.type === 'fret-tap' && (
+        <div className="game__mic">
+          <GameMic question={shown} attempt={`${game.asked}:${game.fixing}:${tries}`} active={game.pausedAt === null && (!flash || game.fixing)} onResult={onMic} />
+          <button type="button" className="game__quit" onClick={() => toTaps(false)}>{t('games.useTaps')}</button>
+        </div>
+      )}
+      {micNotice && <p className="game__notice" role="status">{t('games.micFallback')}</p>}
       <p className="game__status" aria-hidden="true">
         {fixing ? t('games.fixIt') : wrongFlash ? resultText : cheer || resultText}
       </p>
@@ -349,7 +414,16 @@ export function GameScreen({ mode, range }: { mode: Mode; range: Range }) {
         <div className="dialog-backdrop">
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="game-paused">
             <h2 id="game-paused">{t('games.paused')}</h2>
-            <Button size="lg" autoFocus onClick={() => apply(resume(game, Date.now()))}>{t('games.resume')}</Button>
+            <Button
+              size="lg"
+              autoFocus
+              onClick={() => {
+                if (game.input === 'mic') void session?.open();
+                apply(resume(game, Date.now()));
+              }}
+            >
+              {t('games.resume')}
+            </Button>
           </div>
         </div>
       )}

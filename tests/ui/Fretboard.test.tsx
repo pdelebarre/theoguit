@@ -167,3 +167,10 @@ describe('TabView and RhythmView', () => {
     expect(container.querySelectorAll('[data-note]')).toHaveLength(4);
   });
 });
+
+describe('Fretboard readOnly', () => {
+  it('has no tap targets', () => {
+    render(<Fretboard fretRange={[0, 3]} strings={[6]} readOnly />);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+});

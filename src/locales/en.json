@@ -1197,6 +1197,8 @@
     "playAgain": "Play again",
     "backToGames": "Games",
     "micFallback": "Can't hear the guitar, so this game uses taps.",
-    "answers": "Answers"
+    "answers": "Answers",
+    "useTaps": "Use taps instead",
+    "startListening": "Start listening"
   }
 }
