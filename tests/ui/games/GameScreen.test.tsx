@@ -217,4 +217,26 @@ describe('GameScreen', () => {
     expect(live.textContent).toMatch(/Find|Which note|string/i);
     expect(live.textContent).not.toMatch(/\d:\d\d/);
   });
+
+  it('the Quit dialog pauses the clock; Keep playing resumes it', () => {
+    renderGame('race');
+    start();
+    wait(10_000);
+    act(() => void fireEvent.click(screen.getByRole('button', { name: 'Quit' })));
+    wait(120_000);
+    expect(screen.queryByText('Game over')).toBeNull();
+    act(() => void fireEvent.click(screen.getByRole('button', { name: 'Keep playing' })));
+    expect(screen.getByText('0:50')).toBeInTheDocument();
+  });
+
+  it('Coaching: the hint during a fix is announced', () => {
+    renderGame('coach');
+    start();
+    const first = right();
+    tapAnswer(wrongOf(first));
+    const live = document.querySelector('[aria-live="polite"]')!;
+    const hint = document.querySelector('.game__hint');
+    expect(hint).not.toBeNull();
+    expect(live.textContent).toContain(hint!.textContent);
+  });
 });

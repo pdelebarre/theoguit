@@ -17,7 +17,8 @@ vi.mock('../../../src/ui/e2eHook', async (orig) => ({ ...(await orig<typeof impo
 const lvl = { level: 1 as const, lastPracticed: '2026-12-01', intervalDays: 1, lowReviews: 0 };
 
 /** A fake mic whose frames carry the detector state the fake detector should report. */
-function fakeMic(opts: { calibrated?: boolean } = {}) {
+function fakeMic(opts: { calibrated?: boolean; failAfter?: number } = {}) {
+  let opens = 0;
   let listener: ((f: Frame) => void) | null = null;
   const stop = vi.fn();
   const mic: MicInput = {
@@ -31,7 +32,7 @@ function fakeMic(opts: { calibrated?: boolean } = {}) {
   };
   const targets: unknown[] = [];
   const lib: MicLib = {
-    openMic: vi.fn(() => Promise.resolve(mic)),
+    openMic: vi.fn(() => (++opens > (opts.failAfter ?? Infinity) ? Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })) : Promise.resolve(mic))),
     loadCalibration: () => (opts.calibrated === false ? null : ({ noiseRms: 0.001 } as ReturnType<MicLib['loadCalibration']>)),
     createDetector: ((target: unknown, _c: unknown, o: unknown) => {
       targets.push({ target, o });
@@ -135,5 +136,53 @@ describe('GameScreen with the guitar', () => {
     act(() => void fireEvent.click(screen.getByRole('button', { name: 'Use taps instead' })));
     expect(f.stop).toHaveBeenCalled();
     expect(screen.getAllByRole('button', { name: /^String \d, fret \d+$/ }).length).toBeGreaterThan(0);
+  });
+
+  it('the games ask the detector never to time out', async () => {
+    const f = fakeMic();
+    renderGame('race', f);
+    await start();
+    expect(f.targets.at(-1)).toMatchObject({ o: { closeAfterMs: 600, timeoutMs: Infinity } });
+  });
+
+  it('the previous note still ringing is not a miss; another wrong note is', async () => {
+    const f = fakeMic();
+    renderGame('race', f);
+    await start();
+    const firstPc = (f.targets.at(-1) as { target: { pc: number } }).target.pc;
+    f.hear({ state: 'correct' });
+    wait(400);
+    f.hear({ state: 'close', heard: [], missing: [], extra: [firstPc] });
+    expect(board()?.getAttribute('data-result')).toBe('');
+    f.hear({ state: 'close', heard: [], missing: [], extra: [(firstPc + 6) % 12] });
+    expect(board()?.getAttribute('data-result')).toBe('wrong');
+  });
+
+  it('the mic failing after a pause: says so and goes on by tap', async () => {
+    const f = fakeMic({ failAfter: 1 });
+    renderGame('race', f);
+    await start();
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Resume' })));
+    expect(screen.getByText("Can't hear the guitar, so this game uses taps.")).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^String \d, fret \d+$/ }).length).toBeGreaterThan(0);
+  });
+
+  it('Coaching: answers played on the guitar are not recorded, even after switching to taps', async () => {
+    const f = fakeMic();
+    renderGame('coach', f);
+    await start();
+    f.hear({ state: 'correct' });
+    wait(400);
+    act(() => void fireEvent.click(screen.getByRole('button', { name: 'Use taps instead' })));
+    const a = window.__theoguitAnswer!()!;
+    if (a.type !== 'fret-tap') throw new Error('find it expected');
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^String ${a.pos.string}, fret ${a.pos.fret}(,|$)`) }));
+    wait(400);
+    act(() => void fireEvent.click(screen.getByRole('button', { name: 'Quit' })));
+    const items = appStore.getState().progress.items;
+    expect(Object.values(items).reduce((n, x) => n + x.seen, 0)).toBe(1);
   });
 });

@@ -45,6 +45,8 @@ export interface GameResult {
   itemId: string;
   skillId: string;
   firstTry: boolean;
+  /** How it was answered (a game can switch from the guitar to taps). */
+  input: Input;
 }
 
 export interface GameState extends GameConfig {
@@ -141,7 +143,7 @@ export function answer(s: GameState, correct: boolean, now: number, rng: Rng, ne
   const n: GameState = {
     ...s,
     asked: i + 1,
-    results: [...s.results, { itemId: s.question.itemId, skillId: s.question.skillId, firstTry: correct }],
+    results: [...s.results, { itemId: s.question.itemId, skillId: s.question.skillId, firstTry: correct, input: s.input }],
   };
   if (correct) {
     n.right = s.right + 1;

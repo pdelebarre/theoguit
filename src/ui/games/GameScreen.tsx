@@ -124,7 +124,8 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
       const newBest = complete && saveIfBest(key, value, day);
       const right = s.results.filter((r) => r.firstTry).length;
       const xp = grantGameXp(right, day);
-      const records = mode === 'coach' && s.input === 'tap' ? s.results : [];
+      // Coaching tap answers only: a guitar answer does not say which fret was played.
+      const records = mode === 'coach' ? s.results.filter((r) => r.input === 'tap').map((r) => ({ itemId: r.itemId, skillId: r.skillId, firstTry: r.firstTry })) : [];
       appStore.getState().finishGame({ records, xp });
       setOutcome({ value, best: Math.max(before, value), newBest, xp, capped: xp < right, missed: s.missed });
     },
@@ -180,6 +181,14 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
       setInput('tap');
       setMicNotice(true);
       begin('tap');
+    });
+  };
+
+  /** Reopen the mic from a tap; if it cannot start any more, go on by tap and say so. */
+  const listen = () => {
+    if (!session) return toTaps(true);
+    void session.open().then((r) => {
+      if (r === 'error' || r === 'setup') toTaps(true);
     });
   };
 
@@ -284,14 +293,21 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
   }, []);
 
   const quit = () => {
-    session?.close();
     const s = gameRef.current;
     if (mode === 'coach' || !s || phase !== 'play') {
+      session?.close();
       if (s && phase === 'play' && s.results.length > 0) finish(s, false);
       navigate('/games');
       return;
     }
+    // The clock stops while the learner decides.
+    apply(pause(s, Date.now()));
     setQuitting(true);
+  };
+  const keepPlaying = () => {
+    setQuitting(false);
+    const s = gameRef.current;
+    if (s) apply(resume(s, Date.now()));
   };
 
   if (phase === 'end' && outcome) {
@@ -397,7 +413,13 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
       </div>
       {game.input === 'mic' && shown.type === 'fret-tap' && (
         <div className="game__mic">
-          <GameMic question={shown} attempt={`${game.asked}:${game.fixing}:${tries}`} active={game.pausedAt === null && (!flash || game.fixing)} onResult={onMic} />
+          <GameMic
+            question={shown}
+            attempt={`${game.asked}:${game.fixing}:${tries}`}
+            active={game.pausedAt === null && (!flash || game.fixing)}
+            onResult={onMic}
+            onListen={listen}
+          />
           <button type="button" className="game__quit" onClick={() => toTaps(false)}>{t('games.useTaps')}</button>
         </div>
       )}
@@ -408,9 +430,9 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
       {hint && <p className="game__hint">{text(hint)}</p>}
       {cheer && <Mascot mood="celebrate" size={64} className="game__plec" />}
       <div className="sr-only" aria-live="polite">
-        {[resultText, fixing ? t('games.fixIt') : '', text(shown.prompt.text)].filter(Boolean).join(' ')}
+        {[resultText, fixing ? t('games.fixIt') : '', hint ? text(hint) : '', cheer, text(shown.prompt.text)].filter(Boolean).join(' ')}
       </div>
-      {game.pausedAt !== null && (
+      {game.pausedAt !== null && !quitting && (
         <div className="dialog-backdrop">
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="game-paused">
             <h2 id="game-paused">{t('games.paused')}</h2>
@@ -418,7 +440,7 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
               size="lg"
               autoFocus
               onClick={() => {
-                if (game.input === 'mic') void session?.open();
+                if (game.input === 'mic') listen();
                 apply(resume(game, Date.now()));
               }}
             >
@@ -433,8 +455,11 @@ function GameBody({ mode, range }: Omit<GameScreenProps, 'mic'>) {
           body={t('games.quitBody')}
           cancelLabel={t('games.quitCancel')}
           confirmLabel={t('games.quitConfirm')}
-          onCancel={() => setQuitting(false)}
-          onConfirm={() => navigate('/games')}
+          onCancel={keepPlaying}
+          onConfirm={() => {
+            session?.close();
+            navigate('/games');
+          }}
         />
       )}
     </section>

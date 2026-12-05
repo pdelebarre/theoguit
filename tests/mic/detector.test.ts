@@ -390,3 +390,17 @@ describe('close time option (games)', () => {
     expect(firstClose()).toBeGreaterThanOrEqual(CLOSE_AFTER_MS - 100);
   });
 });
+
+describe('timeout option (games)', () => {
+  it('with timeoutMs Infinity it never times out, and a right note later is still correct', () => {
+    const silence = framesOf(fixture('note-E2')).map((f, i) => ({ ...f, rms: 0, time: i * 50 }));
+    const long = Array.from({ length: 300 }, (_, i) => ({ ...silence[0]!, time: i * 50 })); // 15 s of silence
+    const right = framesOf(fixture('note-E2')).map((f) => ({ ...f, time: f.time + 16_000 }));
+    const d = createDetector(note('E'), CALIB, { timeoutMs: Infinity });
+    const states = [...long, ...right].map((f) => d.push(f));
+    expect(states.some((s) => s.state === 'timeout')).toBe(false);
+    expect(states.at(-1)!.state).toBe('correct');
+    const dflt = createDetector(note('E'), CALIB);
+    expect(long.map((f) => dflt.push(f)).at(-1)!.state).toBe('timeout');
+  });
+});
