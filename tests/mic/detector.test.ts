@@ -374,3 +374,19 @@ describe('close feedback', () => {
     expect(s.extra).toContain(pc('E'));
   });
 });
+
+describe('close time option (games)', () => {
+  it('a steady wrong note is close at closeAfterMs, not before; default stays CLOSE_AFTER_MS', () => {
+    const frames = framesOf(fixture('note-E2'));
+    const firstClose = (opts?: { closeAfterMs?: number }) => {
+      const d = createDetector(note('G'), CALIB, opts);
+      const states = frames.map((f) => d.push(f));
+      const i = states.findIndex((s) => s.state === 'close');
+      return i < 0 ? Infinity : frames[i]!.time - frames[0]!.time;
+    };
+    const fast = firstClose({ closeAfterMs: 600 });
+    expect(fast).toBeGreaterThanOrEqual(600 - 100);
+    expect(fast).toBeLessThan(1000);
+    expect(firstClose()).toBeGreaterThanOrEqual(CLOSE_AFTER_MS - 100);
+  });
+});

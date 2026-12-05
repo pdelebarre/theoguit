@@ -241,9 +241,10 @@ const allPositions = (strings: StringNum[]): FretPos[] =>
 /**
  * "Tap X on string s": every fret 0-12 of that string with the right pitch class is accepted.
  * With `withAccidentals`, sharps and flats are asked too (spelled either way at random).
+ * `maxFret` limits the frets asked (games); the accepted answers still span frets 0-12.
  */
-export function noteOnString(strings: StringNum[], skillId: string, id: string, withAccidentals = false): Template {
-  const pool = withAccidentals ? allPositions(strings) : naturalPositions(strings);
+export function noteOnString(strings: StringNum[], skillId: string, id: string, withAccidentals = false, maxFret = MAX): Template {
+  const pool = (withAccidentals ? allPositions(strings) : naturalPositions(strings)).filter((p) => p.fret <= maxFret);
   return {
     id,
     skillId,
@@ -302,8 +303,8 @@ const shortestWalk = (accept: FretPos[]): FretPos =>
   [...accept].sort((a, b) => Math.abs(a.fret - nearestLandmark(a.fret)) - Math.abs(b.fret - nearestLandmark(b.fret)) || a.fret - b.fret)[0] as FretPos;
 
 /** "Name the marked note": same items as note-on-string, answered by choosing the note name. */
-export function nameMarkedNote(strings: StringNum[], skillId: string, id: string): Template {
-  const pool = naturalPositions(strings);
+export function nameMarkedNote(strings: StringNum[], skillId: string, id: string, maxFret = MAX): Template {
+  const pool = naturalPositions(strings).filter((p) => p.fret <= maxFret);
   return {
     id,
     skillId,
@@ -343,7 +344,7 @@ export function nameMarkedNote(strings: StringNum[], skillId: string, id: string
 }
 
 export const noteOnStringLow = noteOnString([6, 5], 'G2-1', 'note-on-string');
-const nameMarkedNoteLow = nameMarkedNote([6, 5], 'G2-2', 'name-marked-note');
+export const nameMarkedNoteLow = nameMarkedNote([6, 5], 'G2-2', 'name-marked-note');
 
 // G3 ---------------------------------------------------------------------------------------------
 type ChordName = keyof typeof OPEN_CHORDS;
