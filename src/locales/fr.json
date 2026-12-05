@@ -1196,6 +1196,7 @@
     "xpCapped": "XP des jeux du jour atteint : les leçons en rapportent plus.",
     "playAgain": "Rejouer",
     "backToGames": "Jeux",
-    "micFallback": "Je n'entends pas la guitare : cette partie se joue en touchant l'écran."
+    "micFallback": "Je n'entends pas la guitare : cette partie se joue en touchant l'écran.",
+    "answers": "Réponses"
   }
 }

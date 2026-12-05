@@ -1196,6 +1196,7 @@
     "xpCapped": "Daily game XP reached: lessons earn more.",
     "playAgain": "Play again",
     "backToGames": "Games",
-    "micFallback": "Can't hear the guitar, so this game uses taps."
+    "micFallback": "Can't hear the guitar, so this game uses taps.",
+    "answers": "Answers"
   }
 }
