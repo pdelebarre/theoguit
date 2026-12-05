@@ -137,3 +137,28 @@ describe('HomeScreen', () => {
   });
 });
 
+
+describe('HomeScreen games card', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  const guitarTab = () => fireEvent.click(screen.getByRole('tab', { name: 'Guitar' }));
+  const lvl = { level: 1 as const, lastPracticed: today, intervalDays: 1, lowReviews: 0 };
+
+  it('locked until G2-1, with its reason; not on the Theory tab', () => {
+    setProgress({});
+    renderHome();
+    act(() => guitarTab());
+    expect(screen.getByText(/Unlocks with Notes on strings 6 & 5/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Note games/ })).toBeNull();
+    act(() => fireEvent.click(screen.getByRole('tab', { name: 'Theory' })));
+    expect(screen.queryByText(/Note games/)).toBeNull();
+  });
+
+  it('opens the games once G2-1 is done', () => {
+    setProgress({ skills: { 'G2-1': lvl } });
+    renderHome();
+    act(() => guitarTab());
+    expect(screen.getByRole('link', { name: /Note games/ })).toHaveAttribute('href', '/games');
+  });
+});

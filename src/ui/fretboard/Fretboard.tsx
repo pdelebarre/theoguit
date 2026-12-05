@@ -17,6 +17,8 @@ export interface FretboardProps {
   marks?: FretMark[];
   selected?: FretPos[];
   onTap?: (p: FretPos) => void;
+  /** Display only: no tap targets at all (e.g. a game answered on the guitar). */
+  readOnly?: boolean;
   showNoteNames?: boolean;
   /** Hint landmarks: a pulsing 💡 ring, also named on the cell. Purely visual: tapping works as on any cell. */
   glow?: FretPos[];
@@ -32,6 +34,7 @@ export function Fretboard({
   marks = [],
   selected = [],
   onTap,
+  readOnly = false,
   showNoteNames = false,
   glow = [],
 }: FretboardProps) {
@@ -140,7 +143,7 @@ export function Fretboard({
             <circle key={key(p)} data-selected="true" className="fretboard__ring" cx={cx(p.fret)} cy={cy(p.string)} r={19} />
           ))}
         </svg>
-        {rows.flatMap((s) =>
+        {!readOnly && rows.flatMap((s) =>
           frets.map((f) => {
             const p = { string: s, fret: f };
             const isActive = samePos(p, active);

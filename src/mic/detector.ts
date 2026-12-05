@@ -66,10 +66,16 @@ function judge(target: MicTarget, f: Frame): ChordCheck {
 /**
  * State machine over analyser frames: `correct` once the target matches continuously for the hold
  * time (latched); `close` once non-silent sound has lasted CLOSE_AFTER_MS without being correct
- * (heard/missing from the latest non-matching sounding frame; it then stays the answer, updated by later sounding frames, until
+ * (`opts.closeAfterMs` / `opts.timeoutMs` override the times: the games use a shorter close time and no timeout) (heard/missing from the latest non-matching sounding frame; it then stays the answer, updated by later sounding frames, until
  * `correct` or `timeout`); `timeout` (latched) TIMEOUT_MS after the first frame without a correct answer.
  */
-export function createDetector(target: MicTarget, calib: { noiseRms: number }): { push(f: Frame): DetectState } {
+export function createDetector(
+  target: MicTarget,
+  calib: { noiseRms: number },
+  opts: { closeAfterMs?: number; timeoutMs?: number } = {},
+): { push(f: Frame): DetectState } {
+  const closeAfter = opts.closeAfterMs ?? CLOSE_AFTER_MS;
+  const timeoutMs = opts.timeoutMs ?? TIMEOUT_MS;
   const silenceRms = silenceFloor(calib.noiseRms);
   const holdMs = target.kind === 'note' ? NOTE_HOLD_MS : CHORD_HOLD_MS;
   let start: number | null = null;
@@ -90,13 +96,13 @@ export function createDetector(target: MicTarget, calib: { noiseRms: number }): 
         const v = judge(target, f);
         matchSince = v.ok ? (matchSince ?? f.time) : null;
         if (matchSince !== null && f.time - matchSince >= holdMs) return (done = { state: 'correct' });
-        if (f.time - start >= TIMEOUT_MS) return (done = { state: 'timeout' });
-        if (!v.ok && (v.missing.length > 0 || v.extra.length > 0) && f.time - soundSince >= CLOSE_AFTER_MS) {
+        if (f.time - start >= timeoutMs) return (done = { state: 'timeout' });
+        if (!v.ok && (v.missing.length > 0 || v.extra.length > 0) && f.time - soundSince >= closeAfter) {
           close = { state: 'close', heard: v.heard, missing: v.missing, extra: v.extra };
         }
         return close ?? { state: 'listening' };
       }
-      if (f.time - start >= TIMEOUT_MS) return (done = { state: 'timeout' });
+      if (f.time - start >= timeoutMs) return (done = { state: 'timeout' });
       return close ?? { state: 'listening' };
     },
   };

@@ -1,0 +1,58 @@
+/* Note games: hub */
+.games { display: flex; flex-direction: column; gap: 12px; }
+.games h1, .games h2 { margin: 0; }
+.games h2 { font-size: 1.1rem; }
+.games__ranges { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.games__range { display: flex; flex-direction: column; gap: 4px; }
+.games__range .chip { font: inherit; font-weight: 800; cursor: pointer; }
+.games__range .chip[aria-pressed='true'] { border-color: var(--c-secondary); background: var(--c-bg); }
+.games__range .chip:disabled { cursor: not-allowed; opacity: 0.6; }
+.games__lock { font-size: 0.85rem; font-weight: 700; color: var(--c-muted); }
+.games__input { margin: 0; font-weight: 700; }
+.games__modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.games__best { font-weight: 800; font-size: 0.9rem; color: var(--c-secondary); }
+
+/* Home card */
+.gamescard { margin: 0 0 12px; }
+.gamescard--locked { color: var(--c-muted); background: var(--c-surface); border-style: dashed; }
+
+/* Game screen */
+.game { display: flex; flex-direction: column; gap: 10px; }
+.game--ready, .game--end { align-items: center; text-align: center; }
+.game h1 { margin: 0; }
+.game__bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 800; }
+.game__quit { min-height: 44px; font: inherit; font-weight: 700; color: var(--c-secondary); background: none; border: 0; padding: 0; cursor: pointer; }
+.game__clock, .game__score, .game__count { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+.game__clock + .game__score { margin-left: 12px; }
+.game__penalty { color: var(--c-error); }
+.game__lives { color: var(--c-error); font-size: 1.2rem; letter-spacing: 2px; margin-left: auto; }
+.game__lost { opacity: 0.25; }
+.game__lives + .game__score { margin-left: 12px; }
+.game__combo { color: var(--c-secondary); }
+.game__timebar { height: 8px; border-radius: 4px; background: var(--c-border); overflow: hidden; }
+.game__timebar > span { display: block; height: 100%; background: var(--c-secondary); transition: width 100ms linear; }
+.game__play { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radius); padding: 6px; outline: 3px solid transparent; }
+.game__play[data-result='right'] { outline-color: var(--c-success); animation: game-pop 200ms ease-out; }
+.game__play[data-result='wrong'] { outline-color: var(--c-error); animation: game-shake 250ms ease-out; }
+.game__opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game__opt { position: relative; min-height: 56px; font: inherit; font-weight: 800; font-size: 1.2rem; color: var(--c-text); background: var(--c-surface); border: 2px solid var(--c-border); border-bottom-width: 4px; border-radius: var(--radius); cursor: pointer; }
+.game__opt[data-state='correct'] { border-color: var(--c-success); background: var(--c-success-bg, #e3f6ea); }
+.game__opt[data-state='wrong'] { border-color: var(--c-error); background: var(--c-danger-bg, #fbe5e2); }
+.game__key { position: absolute; top: 4px; left: 8px; font-size: 0.75rem; color: var(--c-muted); }
+.game__status { min-height: 1.5em; margin: 0; font-weight: 800; text-align: center; }
+.game__hint { margin: 0; font-weight: 700; color: var(--c-muted); }
+.game__plec { align-self: center; }
+.game__final { font-size: 1.4rem; font-weight: 900; margin: 0; }
+.game__newbest { font-size: 1.2rem; font-weight: 900; color: var(--c-secondary); margin: 0; }
+.game__xp, .game__capped { margin: 0; font-weight: 700; }
+.game__missed { margin: 0; padding-left: 1.2em; text-align: left; }
+.game__back { min-height: 44px; display: inline-flex; align-items: center; color: var(--c-secondary); font-weight: 700; }
+@keyframes game-pop { from { transform: scale(0.98); } }
+@keyframes game-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .game__play[data-result] { animation: none; }
+  .game__timebar > span { transition: none; }
+}
+.game__mic { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.game__listening { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800; }
+.game__notice { margin: 0; font-weight: 700; }

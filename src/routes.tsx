@@ -11,6 +11,8 @@ import { OnboardingScreen } from './ui/screens/OnboardingScreen';
 import { PlacementScreen } from './ui/screens/PlacementScreen';
 import { CalibrationScreen } from './ui/mic/CalibrationScreen';
 import { TunerScreen } from './ui/mic/TunerScreen';
+import { GameRoute } from './ui/games/GameRoute';
+import { GamesHub } from './ui/games/GamesHub';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 
 /** Lazy: the metronome screen (and its click engine) stays out of the entry chunk. */
@@ -39,6 +41,8 @@ export function AppRoutes() {
         <Route path="/achievements" element={<AchievementsScreen />} />
         <Route path="/tuner" element={<TunerScreen />} />
         <Route path="/metronome" element={<Suspense fallback={null}><MetronomeScreen /></Suspense>} />
+        <Route path="/games" element={<GamesHub />} />
+        <Route path="/games/:mode" element={<GameRoute />} />
         <Route path="/mic-setup" element={<CalibrationScreen />} />
         <Route path="/about" element={<AboutScreen />} />
         <Route path="*" element={<HomeScreen />} />

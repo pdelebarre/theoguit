@@ -374,3 +374,33 @@ describe('close feedback', () => {
     expect(s.extra).toContain(pc('E'));
   });
 });
+
+describe('close time option (games)', () => {
+  it('a steady wrong note is close at closeAfterMs, not before; default stays CLOSE_AFTER_MS', () => {
+    const frames = framesOf(fixture('note-E2'));
+    const firstClose = (opts?: { closeAfterMs?: number }) => {
+      const d = createDetector(note('G'), CALIB, opts);
+      const states = frames.map((f) => d.push(f));
+      const i = states.findIndex((s) => s.state === 'close');
+      return i < 0 ? Infinity : frames[i]!.time - frames[0]!.time;
+    };
+    const fast = firstClose({ closeAfterMs: 600 });
+    expect(fast).toBeGreaterThanOrEqual(600 - 100);
+    expect(fast).toBeLessThan(1000);
+    expect(firstClose()).toBeGreaterThanOrEqual(CLOSE_AFTER_MS - 100);
+  });
+});
+
+describe('timeout option (games)', () => {
+  it('with timeoutMs Infinity it never times out, and a right note later is still correct', () => {
+    const silence = framesOf(fixture('note-E2')).map((f, i) => ({ ...f, rms: 0, time: i * 50 }));
+    const long = Array.from({ length: 300 }, (_, i) => ({ ...silence[0]!, time: i * 50 })); // 15 s of silence
+    const right = framesOf(fixture('note-E2')).map((f) => ({ ...f, time: f.time + 16_000 }));
+    const d = createDetector(note('E'), CALIB, { timeoutMs: Infinity });
+    const states = [...long, ...right].map((f) => d.push(f));
+    expect(states.some((s) => s.state === 'timeout')).toBe(false);
+    expect(states.at(-1)!.state).toBe('correct');
+    const dflt = createDetector(note('E'), CALIB);
+    expect(long.map((f) => dflt.push(f)).at(-1)!.state).toBe('timeout');
+  });
+});
