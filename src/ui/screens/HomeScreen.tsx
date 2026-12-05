@@ -11,6 +11,8 @@ import { Button } from '../Button';
 import { Mascot } from '../Mascot';
 import { NoteIcon } from '../tools/NoteIcon';
 import '../tools/tools.css';
+import { rangeUnlocked } from '../../games/pools';
+import { GamesCard } from '../games/GamesCard';
 
 type Track = Unit['track'];
 const TAB_KEY = 'theoguit.homeTab';
@@ -172,6 +174,8 @@ export function HomeScreen() {
           <Link className="chip" to="/metronome"><NoteIcon />{t('tools.metronome')}</Link>
         </nav>
       )}
+
+      {tab === 'guitar' && <GamesCard unlocked={rangeUnlocked('low', progress.skills)} />}
 
       <div id="home-path" role="tabpanel" aria-labelledby={`tab-${tab}`} className="path">
         {units.map((unit) => {

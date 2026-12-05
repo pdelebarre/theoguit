@@ -1,0 +1,17 @@
+/* Note games: hub */
+.games { display: flex; flex-direction: column; gap: 12px; }
+.games h1, .games h2 { margin: 0; }
+.games h2 { font-size: 1.1rem; }
+.games__ranges { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.games__range { display: flex; flex-direction: column; gap: 4px; }
+.games__range .chip { font: inherit; font-weight: 800; cursor: pointer; }
+.games__range .chip[aria-pressed='true'] { border-color: var(--c-secondary); background: var(--c-bg); }
+.games__range .chip:disabled { cursor: not-allowed; opacity: 0.6; }
+.games__lock { font-size: 0.85rem; font-weight: 700; color: var(--c-muted); }
+.games__input { margin: 0; font-weight: 700; }
+.games__modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.games__best { font-weight: 800; font-size: 0.9rem; color: var(--c-secondary); }
+
+/* Home card */
+.gamescard { margin: 0 0 12px; }
+.gamescard--locked { color: var(--c-muted); background: var(--c-surface); border-style: dashed; }
