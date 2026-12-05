@@ -7,6 +7,9 @@ export const XP_PERFECT_BONUS = 10;
 /** Added per answer verified by the microphone (first try or not); never for overrides or the tap fallback. */
 export const XP_MIC_BONUS = 5;
 
+/** Most XP the note games give per day, all games together (so lessons still drive the bigger goals). */
+export const GAME_XP_PER_DAY = 20;
+
 /** Daily goals: Casual 20 XP (~5 min), Regular 50 (~10 min), Serious 100 (~20 min). */
 export const DAILY_GOALS = [20, 50, 100] as const;
 

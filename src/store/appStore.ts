@@ -26,6 +26,13 @@ export interface FinishOutput {
   streakIncreased: boolean;
 }
 
+export interface GameFinishInput {
+  /** Answers to record into note memory (Coaching tap answers only). */
+  records: { itemId: string; skillId: string; firstTry: boolean }[];
+  /** XP already capped by the daily game allowance. */
+  xp: number;
+}
+
 export interface AppState {
   progress: ProgressState;
   /** "Guitar in hand" mode for this session only (never saved or synced). */
@@ -33,6 +40,8 @@ export interface AppState {
   setMicMode(on: boolean): void;
   setSettings(p: Partial<ProgressState['settings']>): void;
   finishLesson(r: FinishInput, now?: Date): FinishOutput;
+  /** A note game ended: record its answers and add its XP. Never touches lesson levels or achievements. */
+  finishGame(r: GameFinishInput, now?: Date): void;
   applyPlacement(track: 'theory' | 'guitar', unitsPassed: number): void;
   markTestOut(unitId: string): void;
   resetProgress(): void;
@@ -159,6 +168,16 @@ export function createAppStore(
           newAchievements: earned,
           streakIncreased: next.streak.current > prev.streak.current,
         };
+      },
+
+      finishGame(r, at) {
+        const today = localDay(at ?? now());
+        let next = get().progress;
+        let items = next.items;
+        for (const x of r.records) items = recordItem(items, x.itemId, x.firstTry, today, x.skillId);
+        next = { ...next, items };
+        if (r.xp > 0) next = addXp(next, r.xp, today);
+        commitChange(next, at ?? now());
       },
 
       applyPlacement(track, unitsPassed) {
